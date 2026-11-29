@@ -1,128 +1,189 @@
-@extends('admin.layouts.app') @section('content')
-<div class="container-fluid flex-grow-1 container-p-y">
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <div>
-                        <h5 class="card-title mb-0">Expense Categories</h5>
-                        <small class="text-muted">Manage your expense categories</small>
-                    </div>
-                    <div>
-                        <a href="{{ route('admin.expenses.index') }}" class="btn btn-outline-secondary me-2">
-                            <i class="bx bx-arrow-back me-1"></i> Back to Expenses
-                        </a>
-                        @can('create expense categories')
-                        <button
-                            type="button"
-                            class="btn btn-primary"
-                            data-bs-toggle="modal"
-                            data-bs-target="#categoryModal"
-                        >
-                            <i class="bx bx-plus me-1"></i> Add Category
-                        </button>
-                        @endcan
-                    </div>
+@extends('admin.layouts.app')
+
+@section('content')
+@php
+    $totalCategories = method_exists($categories, 'total') ? $categories->total() : $categories->count();
+    $activeCount = $categories->where('status', 1)->count();
+    $inactiveCount = $categories->where('status', '!=', 1)->count();
+    $linkedExpensesCount = $categories->sum('expenses_count');
+@endphp
+
+<div class="container-fluid flex-grow-1 container-p-y fuel-outstanding-wrap">
+
+    {{-- Compact Hero Header --}}
+    <div class="fuel-hero mb-3">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 position-relative fuel-hero-inner">
+            <div class="d-flex align-items-center gap-3">
+                <span class="fuel-hero-icon"><i class="bx bx-category"></i></span>
+                <div>
+                    <h4 class="fw-bold text-white mb-1 fuel-hero-title">Expense Categories</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+                            <li class="breadcrumb-item"><a href="{{ route('admin.expenses.index') }}">Expenses</a></li>
+                            <li class="breadcrumb-item active">Expense Categories</li>
+                        </ol>
+                    </nav>
                 </div>
-                <div class="card-body">
-                    <div class="table-responsive text-nowrap">
-                        <table class="table table-hover" id="categoriesTable">
-                            <thead>
-                                <tr>
-                                    @if(auth()->user()->can('edit expense categories') || auth()->user()->can('delete expense categories'))
-                                    <th class="text-center text-nowrap" style="width: 80px;">Actions</th>
-                                    @endif
-                                    <th>Name</th>
-                                    <th>Description</th>
-                                    <th>Status</th>
-                                    <th>Expenses Count</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach($categories as $category)
-                                <tr>
-                                    @if(auth()->user()->can('edit expense categories') || auth()->user()->can('delete expense categories'))
-                                    <td class="text-center text-nowrap">
-                                        <div class="dropdown">
-                                            <button
-                                                class="btn p-0 dropdown-toggle hide-arrow"
-                                                type="button"
-                                                data-bs-toggle="dropdown"
-                                                data-bs-boundary="viewport"
-                                            >
-                                                <i class="bx bx-dots-vertical-rounded"></i>
-                                            </button>
-                                            <ul class="dropdown-menu">
-                                                @can('edit expense categories')
-                                                <li>
-                                                    <a
-                                                        class="dropdown-item"
-                                                        href="javascript:void(0);"
-                                                        data-bs-toggle="modal"
-                                                        data-bs-target="#categoryModal"
-                                                        data-id="{{ $category->id }}"
-                                                        data-name="{{ $category->name }}"
-                                                        data-description="{{ $category->description }}"
-                                                        data-status="{{ $category->status }}"
-                                                    >
-                                                        <i class="bx bx-edit-alt me-1"></i> Edit
-                                                    </a>
-                                                </li>
-                                                @endcan
-                                                @can('delete expense categories')
-                                                <li>
-                                                    <a
-                                                        class="dropdown-item text-danger delete-category"
-                                                        href="javascript:void(0);"
-                                                        data-id="{{ $category->id }}"
-                                                    >
-                                                        <i class="bx bx-trash me-1"></i> Delete
-                                                    </a>
-                                                </li>
-                                                @endcan
-                                            </ul>
-                                        </div>
-                                    </td>
-                                    @endif
-                                    <td class="fw-semibold">{{ $category->name }}</td>
-                                    <td>{{ Str::limit($category->description, 50) }}</td>
-                                    <td>
-                                        @if($category->status == 1)
-                                        <span class="badge bg-label-success">Active</span>
-                                        @else
-                                        <span class="badge bg-label-danger">Inactive</span>
-                                        @endif
-                                    </td>
-                                    <td><span class="badge bg-label-info">{{ $category->expenses_count }}</span></td>
-                                </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <a href="{{ route('admin.expenses.index') }}" class="btn btn-erp-glass-back btn-sm">
+                    <i class="bx bx-arrow-back me-1"></i> Back to Expenses
+                </a>
+                @can('create expense categories')
+                <button type="button" class="btn btn-erp-orange btn-sm" data-bs-toggle="modal" data-bs-target="#categoryModal">
+                    <i class="bx bx-plus me-1"></i> Add Category
+                </button>
+                @endcan
+            </div>
+        </div>
+    </div>
+
+    {{-- 4-Card KPI Strip --}}
+    <div class="row g-3 mb-3">
+        <div class="col-xl-3 col-sm-6">
+            <div class="erp-kpi-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="kpi-label">Total Categories</div>
+                        <div class="kpi-value">{{ $totalCategories }}</div>
+                        <div class="kpi-sub">Configured expense heads</div>
                     </div>
-                    <div class="mt-3">{{ $categories->links() }}</div>
+                    <div class="kpi-icon"><i class="bx bx-category-alt"></i></div>
                 </div>
             </div>
         </div>
+        <div class="col-xl-3 col-sm-6">
+            <div class="erp-kpi-card kpi-emerald">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="kpi-label">Active (Page)</div>
+                        <div class="kpi-value">{{ $activeCount }}</div>
+                        <div class="kpi-sub">Available for selection</div>
+                    </div>
+                    <div class="kpi-icon"><i class="bx bx-check-circle"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-sm-6">
+            <div class="erp-kpi-card kpi-amber">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="kpi-label">Inactive (Page)</div>
+                        <div class="kpi-value">{{ $inactiveCount }}</div>
+                        <div class="kpi-sub">Disabled categories</div>
+                    </div>
+                    <div class="kpi-icon"><i class="bx bx-pause-circle"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-sm-6">
+            <div class="erp-kpi-card kpi-featured">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="kpi-label">Linked Expenses (Page)</div>
+                        <div class="kpi-value">{{ $linkedExpensesCount }}</div>
+                        <div class="kpi-sub">Total mapped entries</div>
+                    </div>
+                    <div class="kpi-icon"><i class="bx bx-receipt"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Categories Table --}}
+    <div class="fuel-table-card">
+        <div class="px-3 py-2 border-bottom bg-light d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h6 class="mb-0 fw-bold text-dark"><i class="bx bx-table me-1 text-primary"></i>Category Directory</h6>
+            <span class="badge bg-label-primary fw-semibold">{{ $totalCategories }} Categor{{ $totalCategories === 1 ? 'y' : 'ies' }}</span>
+        </div>
+        <div class="table-responsive text-nowrap">
+            <table class="table fuel-table align-middle mb-0" id="categoriesTable">
+                <thead>
+                    <tr>
+                        @if(auth()->user()->can('edit expense categories') || auth()->user()->can('delete expense categories'))
+                        <th class="text-center text-nowrap">Actions</th>
+                        @endif
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th>Status</th>
+                        <th class="text-end">Expenses Count</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($categories as $category)
+                    <tr>
+                        @if(auth()->user()->can('edit expense categories') || auth()->user()->can('delete expense categories'))
+                        <td class="text-center text-nowrap">
+                            <div class="d-inline-flex align-items-center gap-1">
+                                @can('edit expense categories')
+                                <a
+                                    class="btn btn-tbl-action btn-tbl-edit"
+                                    href="javascript:void(0);"
+                                    title="Edit"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#categoryModal"
+                                    data-id="{{ $category->id }}"
+                                    data-name="{{ $category->name }}"
+                                    data-description="{{ $category->description }}"
+                                    data-status="{{ $category->status ? 1 : 0 }}"
+                                >
+                                    <i class="bx bx-edit-alt"></i>
+                                </a>
+                                @endcan
+                                @can('delete expense categories')
+                                <button
+                                    type="button"
+                                    class="btn btn-tbl-action btn-tbl-del delete-category"
+                                    title="Delete"
+                                    data-id="{{ $category->id }}"
+                                >
+                                    <i class="bx bx-trash"></i>
+                                </button>
+                                @endcan
+                            </div>
+                        </td>
+                        @endif
+                        <td class="fw-bold text-dark">{{ $category->name }}</td>
+                        <td class="text-muted">{{ Str::limit($category->description, 50) ?: '-' }}</td>
+                        <td>
+                            @if($category->status == 1)
+                            <span class="badge bg-label-success">Active</span>
+                            @else
+                            <span class="badge bg-label-danger">Inactive</span>
+                            @endif
+                        </td>
+                        <td class="text-end"><span class="badge bg-label-info">{{ $category->expenses_count }}</span></td>
+                    </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+        @if(method_exists($categories, 'links') && $categories->hasPages())
+        <div class="px-3 py-2 border-top bg-light">
+            {{ $categories->links() }}
+        </div>
+        @endif
     </div>
 </div>
 
 <!-- Add/Edit Modal -->
 <div class="modal fade" id="categoryModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="categoryModalTitle">Add Expense Category</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <div class="modal-content erp-modal-content">
+            <div class="modal-header erp-modal-header">
+                <h5 class="modal-title erp-modal-title" id="categoryModalTitle">Add Expense Category</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form id="categoryForm">
                 @csrf
                 <input type="hidden" name="id" id="categoryId" />
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label" for="categoryName">Name <span class="text-danger">*</span></label>
+                <div class="modal-body erp-modal-body">
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold text-dark mb-1" for="categoryName">Name <span class="text-danger">*</span></label>
                         <input
                             type="text"
-                            class="form-control"
+                            class="form-control form-control-sm"
                             name="name"
                             id="categoryName"
                             placeholder="Enter category name"
@@ -130,10 +191,10 @@
                         />
                         <div class="invalid-feedback"></div>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label" for="categoryDescription">Description</label>
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold text-dark mb-1" for="categoryDescription">Description</label>
                         <textarea
-                            class="form-control"
+                            class="form-control form-control-sm"
                             name="description"
                             id="categoryDescription"
                             rows="3"
@@ -141,9 +202,9 @@
                         ></textarea>
                         <div class="invalid-feedback"></div>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label" for="categoryStatus">Status <span class="text-danger">*</span></label>
-                        <select class="form-select" name="status" id="categoryStatus" required>
+                    <div>
+                        <label class="form-label small fw-bold text-dark mb-1" for="categoryStatus">Status <span class="text-danger">*</span></label>
+                        <select class="form-select form-select-sm" name="status" id="categoryStatus" required>
                             <option value="1">Active</option>
                             <option value="0">Inactive</option>
                         </select>
@@ -151,14 +212,16 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary" id="categorySaveBtn">Save</button>
+                    <button type="button" class="btn btn-outline-secondary erp-btn-cancel btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-erp-orange btn-sm" id="categorySaveBtn">Save</button>
                 </div>
             </form>
         </div>
     </div>
 </div>
-@endsection @section('script')
+@endsection
+
+@section('script')
 <script>
     $(document).ready(function () {
         let table = $("#categoriesTable").DataTable({
@@ -212,8 +275,17 @@
                 success: function (res) {
                     if (res.success) {
                         $("#categoryModal").modal("hide");
-                        showSuccessToast(res.message);
-                        setTimeout(() => location.reload(), 500);
+                        if (typeof Swal !== "undefined") {
+                            Swal.fire({
+                                icon: "success",
+                                title: res.message || "Saved successfully",
+                                toast: true,
+                                position: "top-end",
+                                showConfirmButton: false,
+                                timer: 1200
+                            });
+                        }
+                        setTimeout(() => location.reload(), 600);
                     }
                 },
                 error: function (xhr) {
@@ -224,6 +296,8 @@
                             input.addClass("is-invalid");
                             input.siblings(".invalid-feedback").text(msg[0]);
                         });
+                    } else if (typeof Swal !== "undefined") {
+                        Swal.fire("Error", xhr.responseJSON?.error || xhr.responseJSON?.message || "Something went wrong", "error");
                     }
                 },
             });
@@ -247,8 +321,17 @@
                         data: { _token: "{{ csrf_token() }}" },
                         success: function (res) {
                             if (res.success) {
-                                showSuccessToast(res.message);
-                                setTimeout(() => location.reload(), 500);
+                                if (typeof Swal !== "undefined") {
+                                    Swal.fire({
+                                        icon: "success",
+                                        title: res.message || "Deleted successfully",
+                                        toast: true,
+                                        position: "top-end",
+                                        showConfirmButton: false,
+                                        timer: 1200
+                                    });
+                                }
+                                setTimeout(() => location.reload(), 600);
                             }
                         },
                     });
