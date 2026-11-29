@@ -270,6 +270,16 @@
                         ];
                     @endphp
                     <div class="route-visualizer px-2">
+                        @if($bulty->distance_km !== null || $bulty->travel_time)
+                            <div class="text-center mb-2">
+                                <span class="badge bg-label-primary rounded-pill px-3 py-1">
+                                    <i class="bx bx-map-alt me-1"></i>
+                                    {{ $bulty->distance_km !== null ? number_format((float)$bulty->distance_km, 2) . ' km' : '' }}
+                                    {{ ($bulty->distance_km !== null && $bulty->travel_time) ? ' • ' : '' }}
+                                    {{ $bulty->travel_time ?? '' }}
+                                </span>
+                            </div>
+                        @endif
                         <div class="route-line"></div>
                         <div class="route-progress" style="width: {{ $progressPercent }}%"></div>
                         

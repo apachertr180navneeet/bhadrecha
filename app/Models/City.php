@@ -10,5 +10,10 @@ class City extends Model
 {
     use HasFactory, SoftDeletes;
 
-    protected $fillable = ['name', 'state', 'status'];
+    protected $fillable = ['name', 'state', 'latitude', 'longitude', 'status'];
+
+    protected $casts = [
+        'latitude' => 'float',
+        'longitude' => 'float',
+    ];
 }

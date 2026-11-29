@@ -15,7 +15,7 @@ class Bulty extends Model
 
     protected $fillable = [
         'company_id', 'branch_id', 'lr_no', 'e_lr_no', 'lr_date',
-        'from_city', 'to_city',
+        'from_city', 'to_city', 'distance_km', 'travel_time', 'travel_time_minutes',
         'consignor_id', 'consignee_id',
         'declared_value', 'freight_charges', 'gst_type', 'gst_amount', 'gst_master_id', 'other_charges',
         'damage_amount', 'shortage_amount',
@@ -36,6 +36,8 @@ class Bulty extends Model
     ];
 
     protected $casts = [
+        'distance_km' => 'decimal:2',
+        'travel_time_minutes' => 'integer',
         'declared_value' => 'decimal:2',
         'freight_charges' => 'decimal:2',
         'gst_amount' => 'decimal:2',

@@ -200,12 +200,18 @@
                                     @error('from_city') {{ $message }} @else Origin city is required @enderror
                                 </div>
                             </div>
-                            <div class="col-md-2 d-flex align-items-end justify-content-center pb-2">
+                            <div class="col-md-2 d-flex flex-column align-items-center justify-content-end pb-1">
+                                <div id="routeMetricsBadge" class="text-center mb-1 d-none" style="font-size: 0.72rem; line-height: 1.25;">
+                                    <span class="badge bg-label-primary rounded-pill px-2 py-1" id="routeMetricsText"></span>
+                                </div>
                                 <div class="route-visual w-100">
                                     <div class="route-dot"></div>
                                     <div class="route-line"></div>
                                     <div class="route-dot destination"></div>
                                 </div>
+                                <input type="hidden" name="distance_km" id="distance_km" value="{{ old('distance_km') }}">
+                                <input type="hidden" name="travel_time" id="travel_time" value="{{ old('travel_time') }}">
+                                <input type="hidden" name="travel_time_minutes" id="travel_time_minutes" value="{{ old('travel_time_minutes') }}">
                             </div>
                             <div class="col-md-5">
                                 <div class="d-flex justify-content-between align-items-center mb-1">
@@ -1914,6 +1920,52 @@
             });
         }
         initCityAjaxSelect2();
+
+        let routeCalcReq = null;
+        function updateRouteDistanceAndTime() {
+            const fromCity = $('select[name="from_city"]').val();
+            const toCity = $('select[name="to_city"]').val();
+            const $badge = $('#routeMetricsBadge');
+            const $text = $('#routeMetricsText');
+
+            if (!fromCity || !toCity) {
+                $badge.addClass('d-none');
+                $('#distance_km, #travel_time, #travel_time_minutes').val('');
+                return;
+            }
+
+            if (routeCalcReq && routeCalcReq.readyState !== 4) {
+                routeCalcReq.abort();
+            }
+
+            $badge.removeClass('d-none');
+            $text.html('<i class="bx bx-loader-alt bx-spin me-1"></i>Calculating...');
+
+            routeCalcReq = $.ajax({
+                url: '{{ route("admin.transport.bulties.calculate-route") }}',
+                method: 'GET',
+                data: { from_city: fromCity, to_city: toCity },
+                success: function(res) {
+                    if (res && res.success) {
+                        $('#distance_km').val(res.distance_km);
+                        $('#travel_time').val(res.travel_time);
+                        $('#travel_time_minutes').val(res.travel_time_minutes);
+                        $text.html(`<i class="bx bx-map-alt me-1"></i>${res.distance_km} km • ${res.travel_time}`);
+                    } else {
+                        $badge.addClass('d-none');
+                    }
+                },
+                error: function(xhr) {
+                    if (xhr.statusText === 'abort') return;
+                    $badge.addClass('d-none');
+                }
+            });
+        }
+
+        $(document).on('change', 'select[name="from_city"], select[name="to_city"]', updateRouteDistanceAndTime);
+        if ($('select[name="from_city"]').val() && $('select[name="to_city"]').val()) {
+            updateRouteDistanceAndTime();
+        }
 
         let targetCitySelect = null;
         $(document).on('click', '[data-bs-target="#addCityModal"]', function() {
