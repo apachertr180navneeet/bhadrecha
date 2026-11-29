@@ -8609,7 +8609,8 @@ a.erp-tb-dd-opt.active i {
     max-width: 640px;
 }
 
-.erp-modal-header {
+.erp-modal-header,
+.modal-header-premium {
     background: linear-gradient(135deg, #041E25 0%, #062E39 100%);
     border-bottom: 2px solid #FD5523;
     color: #FFFFFF;
@@ -8619,7 +8620,9 @@ a.erp-tb-dd-opt.active i {
     justify-content: space-between;
 }
 
-.erp-modal-header .btn-close {
+.erp-modal-header .btn-close,
+.modal-header-premium .btn-close {
+    position: static !important;
     margin: 0 !important;
     transform: none !important;
     background-color: rgba(255, 255, 255, 0.14) !important;
@@ -8629,7 +8632,8 @@ a.erp-tb-dd-opt.active i {
     box-shadow: none !important;
 }
 
-.erp-modal-header .btn-close:hover {
+.erp-modal-header .btn-close:hover,
+.modal-header-premium .btn-close:hover {
     background-color: rgba(253, 85, 35, 0.85) !important;
     opacity: 1 !important;
 }
