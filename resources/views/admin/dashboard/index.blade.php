@@ -266,6 +266,26 @@
         border-color: #FD5523;
         color: #FFFFFF !important;
     }
+    .erp-modal-close {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #FFFFFF;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        flex-shrink: 0;
+    }
+    .erp-modal-close:hover {
+        background: #FD5523;
+        border-color: #FD5523;
+        color: #FFFFFF;
+    }
 
     /* P&L Summary Strip */
     .erp-pnl-summary {
@@ -561,7 +581,7 @@
                 @csrf
                 <div class="erp-card-head-dark" style="padding: 1rem 1.25rem;">
                     <h6 id="importTripModalLabel" style="font-size: 0.95rem;"><i class="bx bx-import"></i> Import Builty &amp; Trips</h6>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="erp-modal-close" data-bs-dismiss="modal" aria-label="Close"><i class="bx bx-x"></i></button>
                 </div>
                 <div class="modal-body p-4">
                     <p class="text-muted small mb-3">Upload an Excel/CSV file to create or update <strong>Builty (LR)</strong> and <strong>Trip</strong> records together in the same sheet.</p>

@@ -109,6 +109,26 @@
         color: #FF784E;
         font-size: 1.05rem;
     }
+    .erp-modal-close {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #FFFFFF;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        flex-shrink: 0;
+    }
+    .erp-modal-close:hover {
+        background: #FD5523;
+        border-color: #FD5523;
+        color: #FFFFFF;
+    }
 
     .erp-status-pill {
         display: inline-flex;
@@ -552,7 +572,7 @@
         <div class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden;">
             <div class="erp-card-head-dark" style="padding: 1rem 1.25rem;">
                 <h6 style="font-size: 0.95rem;"><i class="bx bx-paper-plane"></i> Test Email Dispatch</h6>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="erp-modal-close" data-bs-dismiss="modal" aria-label="Close"><i class="bx bx-x"></i></button>
             </div>
             <form id="testEmailForm">
                 @csrf
