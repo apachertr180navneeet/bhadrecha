@@ -2447,11 +2447,23 @@
                 for (let p = 1; p <= totalPages; p++) {
                     setProgress(40 + Math.round(((p - 1) / totalPages) * 40), `Scanned PDF detected — running OCR (page ${p}/${totalPages})...`);
                     const page = await pdf.getPage(p);
-                    const viewport = page.getViewport({ scale: 2.0 });
+                    const baseViewport = page.getViewport({ scale: 1.0 });
+                    const ocrScale = baseViewport.width < 900 ? 2.8 : 2.2;
+                    const viewport = page.getViewport({ scale: ocrScale });
                     const canvas = document.createElement('canvas');
                     canvas.width = viewport.width;
                     canvas.height = viewport.height;
-                    await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+                    const ctx = canvas.getContext('2d');
+                    await page.render({ canvasContext: ctx, viewport }).promise;
+                    // Boost contrast & grayscale for cleaner OCR on scanned invoices
+                    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                    const d = imgData.data;
+                    for (let i = 0; i < d.length; i += 4) {
+                        const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                        const contrasted = Math.min(255, Math.max(0, (gray - 128) * 1.45 + 128));
+                        d[i] = d[i + 1] = d[i + 2] = contrasted;
+                    }
+                    ctx.putImageData(imgData, 0, 0);
                     const ocrText = await runOcrOnImage(canvas, `Running OCR on PDF page ${p}/${totalPages}...`);
                     combinedText += ocrText + '\n';
                 }
@@ -2517,11 +2529,17 @@
             if (masters.consignor) {
                 const c = masters.consignor;
                 if ($('#consignor_name').attr('data-user-edited') !== 'true') {
-                    $('#consignor_id').val(c.id);
-                    $('#consignor_name').val(c.name).addClass('is-valid');
-                    setFieldSafe('#consignor_phone', c.phone, true);
-                    setFieldSafe('#consignor_gstin', c.gstin, true);
-                    setFieldSafe('#consignor_address', c.address, true);
+                    $('#consignor_id').val(c.id || '');
+                    $('#consignor_name').val(c.name || '').addClass('is-valid');
+                    if ($('#consignor_phone').attr('data-user-edited') !== 'true') {
+                        $('#consignor_phone').val(c.phone || '').toggleClass('is-valid', !!c.phone);
+                    }
+                    if ($('#consignor_gstin').attr('data-user-edited') !== 'true') {
+                        $('#consignor_gstin').val(c.gstin || '').toggleClass('is-valid', !!c.gstin);
+                    }
+                    if ($('#consignor_address').attr('data-user-edited') !== 'true') {
+                        $('#consignor_address').val(c.address || '').toggleClass('is-valid', !!c.address);
+                    }
                     $('#collapse-parties').collapse('show');
                     filledCount++;
                 }
@@ -2531,11 +2549,17 @@
             if (masters.consignee) {
                 const c = masters.consignee;
                 if ($('#consignee_name').attr('data-user-edited') !== 'true') {
-                    $('#consignee_id').val(c.id);
-                    $('#consignee_name').val(c.name).addClass('is-valid');
-                    setFieldSafe('#consignee_phone', c.phone, true);
-                    setFieldSafe('#consignee_gstin', c.gstin, true);
-                    setFieldSafe('#consignee_address', c.address, true);
+                    $('#consignee_id').val(c.id || '');
+                    $('#consignee_name').val(c.name || '').addClass('is-valid');
+                    if ($('#consignee_phone').attr('data-user-edited') !== 'true') {
+                        $('#consignee_phone').val(c.phone || '').toggleClass('is-valid', !!c.phone);
+                    }
+                    if ($('#consignee_gstin').attr('data-user-edited') !== 'true') {
+                        $('#consignee_gstin').val(c.gstin || '').toggleClass('is-valid', !!c.gstin);
+                    }
+                    if ($('#consignee_address').attr('data-user-edited') !== 'true') {
+                        $('#consignee_address').val(c.address || '').toggleClass('is-valid', !!c.address);
+                    }
                     $('#collapse-parties').collapse('show');
                     filledCount++;
                 }
@@ -2545,6 +2569,7 @@
             if (Array.isArray(fields.items) && fields.items.length > 0) {
                 const firstRowHasUserEdit = $('#itemsContainer .item-row:first .item-name').attr('data-user-edited') === 'true';
                 if (!firstRowHasUserEdit) {
+                    $('#itemsContainer .item-row:gt(0)').remove();
                     fields.items.forEach((item, idx) => {
                         if (idx > 0) {
                             $('#addItemRow').trigger('click');
@@ -2574,24 +2599,29 @@
             if (setFieldSafe('[name="generation_date"]', fields.generation_date)) { filledCount++; refFilled = true; }
             if (setFieldSafe('[name="expiry_date"]', fields.expiry_date)) { filledCount++; refFilled = true; }
             if (setFieldSafe('[name="e_lr_no"]', fields.e_lr_no)) { filledCount++; refFilled = true; }
+            if (setFieldSafe('[name="bill_no"]', fields.bill_no)) { filledCount++; refFilled = true; }
             if (refFilled) $('#collapse-reference').collapse('show');
 
             // Other Entry
             let otherFilled = false;
             if (setFieldSafe('[name="po_no"]', fields.po_no)) { filledCount++; otherFilled = true; }
+            if (setFieldSafe('[name="gate_entry_no"]', fields.gate_entry_no)) { filledCount++; otherFilled = true; }
             if (setFieldSafe('[name="challan_no"]', fields.challan_no)) { filledCount++; otherFilled = true; }
+            if (setFieldSafe('[name="challan_date"]', fields.challan_date)) { filledCount++; otherFilled = true; }
             if (otherFilled) $('#collapse-other-entry').collapse('show');
 
-            // Vehicle & Driver (if matched)
+            // Vehicle & Driver (set even if master ID is not yet in DB)
             let vehFilled = false;
-            if (fields.vehicle_id && $('#vehicle_number').attr('data-user-edited') !== 'true') {
-                $('#vehicle_id').val(fields.vehicle_id);
+            if (fields.vehicle_number && $('#vehicle_number').attr('data-user-edited') !== 'true') {
+                $('#vehicle_id').val(fields.vehicle_id || '');
                 $('#vehicle_number').val(fields.vehicle_number).addClass('is-valid');
                 filledCount++; vehFilled = true;
             }
-            if (fields.driver_id && $('#driver_name').attr('data-user-edited') !== 'true') {
-                $('#driver_id').val(fields.driver_id);
-                $('#driver_name').val(fields.driver_name).addClass('is-valid');
+            if ((fields.driver_name || fields.driver_mobile) && $('#driver_name').attr('data-user-edited') !== 'true') {
+                $('#driver_id').val(fields.driver_id || '');
+                if (fields.driver_name) {
+                    $('#driver_name').val(fields.driver_name).addClass('is-valid');
+                }
                 setFieldSafe('#driver_mobile', fields.driver_mobile, true);
                 filledCount++; vehFilled = true;
             }

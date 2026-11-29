@@ -72,12 +72,12 @@ class BultyDocumentParserService
     {
         $fields = [
             'lr_no' => $this->extractLrNumber($text),
-            'e_lr_no' => $this->matchLabelValue($text, ['E-LR\s*No\.?', 'ELR\s*No\.?']),
+            'e_lr_no' => $this->matchCodeLabelValue($text, ['E-LR\s*No\.?', 'ELR\s*No\.?']),
             'lr_date' => $this->extractDateByLabels($text, [
                 'Lr\s*Dt\.?', 'LR\s*Date', 'L\.R\.?\s*Date', 'Bilty\s*Date', 'Bulty\s*Date',
                 'GR\s*Date', 'DC\s*Date', 'Document\s*Date', 'ShptDt', 'Dated',
             ]),
-            'invoice_number' => $this->matchLabelValue($text, [
+            'invoice_number' => $this->matchCodeLabelValue($text, [
                 'Tax\s*Invoice\s*No\.?', 'Gst\s*Inv\s*No\.?', 'Invoice\s*No\.?', 'Inv\.?\s*No\.?',
                 'DC\s*Number', 'Document\s*No\.?',
             ]),
@@ -87,10 +87,13 @@ class BultyDocumentParserService
             'eway_bill_no' => $this->extractEwayBill($text),
             'generation_date' => $this->extractDateByLabels($text, ['Generation\s*Date', 'E-?Way\s*Bill\s*Date', 'EWB\s*Date', 'Valid\s*From']),
             'expiry_date' => $this->extractDateByLabels($text, ['Expiry\s*Date', 'Valid\s*Until', 'Valid\s*Upto']),
-            'order_number' => $this->matchLabelValue($text, ['Order\s*No\.?', 'Buyer\'?s\s*Order\s*No\.?', 'Sales\s*Order\s*No\.?']),
-            'delivery_number' => $this->matchLabelValue($text, ['Delivery\s*No\.?', 'D\.I\.?\s*No\.?', 'D\.O\.?\s*No\.?', 'Shipment\s*No\.?', 'DN\s*No\.?']),
-            'challan_no' => $this->matchLabelValue($text, ['Challan\s*No\.?', 'DC\s*Number', 'D\.C\.?\s*No\.?']),
-            'po_no' => $this->matchLabelValue($text, ['P\.?O\.?\s*No\.?', 'Purchase\s*Order\s*No\.?']),
+            'order_number' => $this->matchCodeLabelValue($text, ['Order\s*No\.?', 'Buyer\'?s\s*Order\s*No\.?', 'Sales\s*Order\s*No\.?']),
+            'delivery_number' => $this->matchCodeLabelValue($text, ['Delivery\s*No\.?', 'D\.I\.?\s*No\.?', 'D\.O\.?\s*No\.?', 'Shipment\s*No\.?', 'DN\s*No\.?']),
+            'challan_no' => $this->matchCodeLabelValue($text, ['Challan\s*No\.?', 'DC\s*Number', 'D\.C\.?\s*No\.?']),
+            'challan_date' => $this->extractDateByLabels($text, ['Challan\s*Date', 'D\.?C\.?\s*Date']),
+            'po_no' => $this->matchCodeLabelValue($text, ['P\.?O\.?\s*No\.?', 'Purchase\s*Order\s*No\.?']),
+            'gate_entry_no' => $this->matchCodeLabelValue($text, ['Gate\s*Entry\s*No\.?', 'GE\s*No\.?']),
+            'bill_no' => $this->matchCodeLabelValue($text, ['Bill\s*No\.?']),
             'payment_type' => $this->extractPaymentType($text),
             'from_city' => null,
             'to_city' => null,
@@ -103,7 +106,7 @@ class BultyDocumentParserService
             'driver_mobile' => $this->extractPhoneNearLabel($text, ['Driver\s*Mobile', 'Driver\s*Phone', 'Driver\s*Contact']),
             'freight_charges' => $this->extractAmountByLabels($text, ['Total\s*Freight', 'TotalFreight', 'FREIGHT\s*Amt', 'Freight\s*Charges?', 'Basic\s*Freight']),
             'other_charges' => $this->extractAmountByLabels($text, ['Del\.?\s*Chrgs\.?', 'Other\s*Charges?', 'Hamali', 'Loading\s*Charges?']),
-            'declared_value' => $this->extractAmountByLabels($text, ['Value\s*of\s*Goods', 'Declared\s*Value', 'Net\s*Amt', 'Total\s*Amount', 'Taxable\s*Value']),
+            'declared_value' => $this->extractAmountByLabels($text, ['Value\s*of\s*Goods', 'Declared\s*Value', 'Net\s*Amt', 'Total\s*Amount', 'Taxable\s*Value', 'Invoice\s*Value', 'Total\s*Invoice\s*Value', 'Grand\s*Total']),
             'consignor' => $this->extractConsignor($text),
             'consignee' => $this->extractConsignee($text),
             'items' => [],
@@ -114,8 +117,10 @@ class BultyDocumentParserService
         }
 
         // Match cities in DB
-        $fields['from_city'] = $this->matchCityId($fields['from_city_name'] ?? $fields['consignor']['city'] ?? null);
-        $fields['to_city'] = $this->matchCityId($fields['to_city_name'] ?? $fields['consignee']['city'] ?? null);
+        $fields['from_city'] = $this->matchCityId($fields['from_city_name'] ?? $fields['consignor']['city'] ?? null)
+            ?? $this->matchCityIdFromAddress($fields['consignor']['address'] ?? null);
+        $fields['to_city'] = $this->matchCityId($fields['to_city_name'] ?? $fields['consignee']['city'] ?? null)
+            ?? $this->matchCityIdFromAddress($fields['consignee']['address'] ?? null);
 
         // Match vehicle / driver if already in DB
         if (!empty($fields['vehicle_number'])) {
@@ -208,7 +213,7 @@ class BultyDocumentParserService
 
     private function matchLabelValue(string $text, array $labels): ?string
     {
-        $pattern = '/(?:' . implode('|', $labels) . ')\s*[:\-]\s*\n?\s*([^\n\r]+)/i';
+        $pattern = '/\b(?:' . implode('|', $labels) . ')\s*[:\-]\s*\n?\s*([^\n\r]+)/i';
         if (preg_match($pattern, $text, $m)) {
             $val = trim($m[1]);
             $val = preg_split('/\s{2,}|\s+(?:Date|Dt\.?|GSTIN|GST\s*No|Phone|Mobile|Tel|Vehicle|Truck|E-?Way|Invoice|LR|PO\s*No)\b\s*[:\-]?/i', $val)[0];
@@ -220,9 +225,29 @@ class BultyDocumentParserService
         return null;
     }
 
+    private function matchCodeLabelValue(string $text, array $labels): ?string
+    {
+        $val = $this->matchLabelValue($text, $labels);
+        if (!$val) {
+            return null;
+        }
+        // Reference/document numbers must contain at least one digit, be concise, and not look like address/OCR prose
+        if (!preg_match('/\d/', $val) || mb_strlen($val) > 40) {
+            return null;
+        }
+        $tokens = preg_split('/\s+/', trim($val));
+        if (count($tokens) > 2) {
+            return null;
+        }
+        if (preg_match('/\b(?:road|street|highway|village|tehsil|dist|district|pin|india|near|front|box|post)\b/i', $val)) {
+            return null;
+        }
+        return $val;
+    }
+
     private function extractDateByLabels(string $text, array $labels): ?string
     {
-        $pattern = '/(?:' . implode('|', $labels) . ')\s*[:\-]?\s*\n?\s*(\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{2,4}|\d{4}[\/\-\.]\d{1,2}[\/\-\.]\d{1,2}|\d{1,2}[\s\-][A-Za-z]{3,9}[\s\-]\d{2,4})/i';
+        $pattern = '/\b(?:' . implode('|', $labels) . ')\s*[:\-]?\s*\n?\s*(\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{2,4}|\d{4}[\/\-\.]\d{1,2}[\/\-\.]\d{1,2}|\d{1,2}[\s\-][A-Za-z]{3,9}[\s\-]\d{2,4})/i';
         if (preg_match($pattern, $text, $m)) {
             return $this->normalizeDate($m[1]);
         }
@@ -252,7 +277,7 @@ class BultyDocumentParserService
 
     private function extractAmountByLabels(string $text, array $labels): ?float
     {
-        $pattern = '/(?:' . implode('|', $labels) . ')\s*[:\-]?\s*\n?\s*(?:₹|Rs\.?|INR)?\s*([\d,]+(?:\.\d{1,2})?)/i';
+        $pattern = '/\b(?:' . implode('|', $labels) . ')\s*[:\-]?\s*\n?\s*(?:₹|Rs\.?|INR)?\s*([\d,]+(?:\.\d{1,2})?)/i';
         if (preg_match($pattern, $text, $m)) {
             $num = (float) str_replace(',', '', $m[1]);
             return $num > 0 ? $num : null;
@@ -262,7 +287,7 @@ class BultyDocumentParserService
 
     private function extractPhoneNearLabel(string $text, array $labels): ?string
     {
-        $pattern = '/(?:' . implode('|', $labels) . ')\s*[:\-]?\s*(?:\+91[\s\-]?)?([6-9]\d{9})\b/i';
+        $pattern = '/\b(?:' . implode('|', $labels) . ')\s*[:\-]?\s*(?:\+91[\s\-]?)?([6-9]\d{9})\b/i';
         if (preg_match($pattern, $text, $m)) {
             return $m[1];
         }
@@ -303,31 +328,101 @@ class BultyDocumentParserService
 
         // 3. Fallback for Tax Invoice / Delivery Challan: issuer company at top (before Consignee/Buyer/Recipient)
         $topChunk = $text;
-        if (preg_match('/\n\s*(?:Consignee|Name\s*&\s*Address\s*of\s*(?:Consignee|Recipient)|Details\s*of\s*(?:Receiver|Consignee)|Buyer\s*\(Bill\s*to\))/i', $text, $cut, PREG_OFFSET_CAPTURE)) {
+        if (preg_match('/(?:\n\s*|\b)(?:Consignee|Name\s*&\s*Address\s*of\s*(?:Consignee|Recipient)|Details\s*of\s*(?:Receiver|Consignee)|Buyer\s*\(Bill\s*to\)|Whether\s*Tax\s*Payable)/i', $text, $cut, PREG_OFFSET_CAPTURE)) {
             $topChunk = substr($text, 0, $cut[0][1]);
         }
 
         $name = null;
+        $nameIdx = null;
         $gstin = null;
-        if (preg_match('/\b(\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d])\b/i', $topChunk, $gm)) {
-            $gstin = strtoupper($gm[1]);
+        $phone = null;
+        $pincode = null;
+        $address = null;
+
+        if (preg_match('/\b(\d{2}\s*[A-Z]{5}\s*\d{4}\s*[A-Z]\s*[A-Z\d]\s*Z\s*[A-Z\d])\b/i', $topChunk, $gm)) {
+            $gstin = strtoupper(preg_replace('/\s+/', '', $gm[1]));
         }
-        foreach (explode("\n", $topChunk) as $line) {
-            $l = trim($line);
+        if (preg_match('/(?:\+91[\s\-]?)?\b([6-9]\d{9})\b/', $topChunk, $pm)) {
+            $phone = $pm[1];
+        }
+        if (preg_match('/\b(\d{6})\b/', $topChunk, $pinM)) {
+            $pincode = $pinM[1];
+        }
+
+        $topLines = array_values(array_filter(array_map('trim', explode("\n", $topChunk)), fn($l) => $l !== ''));
+        $headerSkipPattern = '/^(?:for\s+|generated\s+by|tax\s+invoice|delivery\s+challan|original\s+for|duplicate\s+for|triplicate\s+for|e-?way\s*bill|irn\b|ack\b)/i';
+
+        foreach ($topLines as $idx => $l) {
             if (preg_match('/\b(?:PVT\.?\s*LTD\.?|PRIVATE\s+LIMITED|LIMITED|LTD\.?|CEMENT\s+WORKS|ROOFINGS|ENTERPRISES|INDUSTRIES|TRADERS|CORPORATION)\b/i', $l)
-                && !preg_match('/^(?:for\s+|generated\s+by|tax\s+invoice|delivery\s+challan|original\s+for)/i', $l)) {
-                $name = preg_replace('/\s*-\s*\d{4}-\d{2}$/', '', $l);
+                && !preg_match($headerSkipPattern, $l)) {
+                $candidate = preg_replace('/\s*-\s*\d{4}-\d{2}$/', '', $l);
+                // Strip trailing OCR noise after legal suffix (e.g. "Limited oie aie") unless it's "(UNIT : ...)"
+                $candidate = preg_replace('/\b(Private\s+Limited|Pvt\.?\s*Ltd\.?|Limited|Ltd\.?)\s+(?!\()[^\(]{1,20}$/i', '$1', $candidate);
+                // Clean OCR logo prefix noise before UltraTech Cement Limited
+                $candidate = preg_replace('/^ADIT[^\s]*\s+BIRLA\s+(?=UltraTech)/i', '', $candidate);
+                // If matched line is a parenthetical unit subtitle like "(UNIT : JK CEMENT LTD.)",
+                // combine with the preceding plant/company line if valid, or unwrap the unit name.
+                if (preg_match('/^\(.*\)$/', $candidate)) {
+                    $prev = $idx > 0 ? $topLines[$idx - 1] : '';
+                    if ($prev !== '' && mb_strlen($prev) > 2 && !preg_match($headerSkipPattern, $prev) && !preg_match('/^(?:GSTIN|PAN|CIN|IRN|Ack|Invoice|Date)/i', $prev)) {
+                        $candidate = $prev . ' ' . $candidate;
+                    } elseif (preg_match('/^\(\s*UNIT\s*[:\-]\s*(.+?)\s*\)$/i', $candidate, $um)) {
+                        $candidate = trim($um[1]);
+                    }
+                }
+                $name = $candidate;
+                $nameIdx = $idx;
                 break;
+            }
+        }
+
+        if ($nameIdx !== null) {
+            $addrLines = [];
+            foreach (array_slice($topLines, $nameIdx + 1) as $line) {
+                if (preg_match('/^(?:Tax\s*Invoice|Delivery\s*Challan|Invoice\s*No|Gst\s*Inv|Document\s*No|E-?Way\s*Bill|IRN\b|Ack\s*No|Vehicle|L\.?R\.?\s*No|Dated?\b|Whether\s*Tax\s*Payable|Reverse\s*Charge|Name\s*&\s*Address\s*of|Details\s*of\s*(?:Receiver|Consignee)|Place\s*of\s*Supply|Transporter|Description\s*of\s*Goods|HSN\b|Sl\.?\s*No|Sr\.?\s*No)/i', $line)) {
+                    break;
+                }
+                // Strip metadata labels and trailing values
+                $cleaned = preg_replace('/\b(?:TIN|GSTIN\/UIN|GSTIN|GST\s*No\.?|PAN|CIN|State\s*Name|State\s*Code|Phone|Mobile|Mob|Ph|Tel|Email|E-?mail|Website|Web)\b\s*[:\-]?\s*.*$/i', '', $line);
+                // If line starts with garbled OCR noise before TEHSIL:/VILLAGE:/DIST:, jump to the clean address keyword
+                if (preg_match('/\b(TEHSIL|VILLAGE|DIST\.?|DISTRICT|PLOT|ROAD|SECTOR)\s*:/i', $cleaned, $am, PREG_OFFSET_CAPTURE) && $am[0][1] > 0) {
+                    $cleaned = substr($cleaned, $am[0][1]);
+                }
+                // Filter pipe-separated OCR columns
+                $segments = array_map('trim', explode('|', $cleaned));
+                $keptSegments = [];
+                foreach ($segments as $seg) {
+                    $seg = trim($seg, " \t:,-");
+                    if ($seg === '' || mb_strlen($seg) <= 3 || preg_match('/^\d{2}[A-Z]{5}\d{4}[A-Z]/i', $seg)) {
+                        continue;
+                    }
+                    // Skip short garbled OCR fragments with mostly 1-2 char tokens and no address/pincode keywords
+                    if (!preg_match('/\b(?:TEHSIL|VILLAGE|DIST|ROAD|MARG|NAGAR|COLONY|SECTOR|PLOT|UNIT|INDIA|\d{6})\b/i', $seg)
+                        && preg_match('/^(?:[a-z0-9]{1,3}\s+){2,}[a-z0-9]{1,3}$/i', $seg)) {
+                        continue;
+                    }
+                    $keptSegments[] = $seg;
+                }
+                if (!empty($keptSegments)) {
+                    $joined = implode(', ', $keptSegments);
+                    $addrLines[] = $joined;
+                    if (count($addrLines) >= 6 || preg_match('/\b\d{6}\b/', $joined)) {
+                        break;
+                    }
+                }
+            }
+            if (!empty($addrLines)) {
+                $address = mb_substr(implode(', ', $addrLines), 0, 500);
             }
         }
 
         return [
             'name' => $name ? mb_substr(trim($name), 0, 200) : null,
             'gstin' => $gstin,
-            'phone' => null,
-            'address' => null,
+            'phone' => $phone,
+            'address' => $address,
             'city' => null,
-            'pincode' => null,
+            'pincode' => $pincode,
         ];
     }
 
@@ -419,6 +514,7 @@ class BultyDocumentParserService
             $nameIdx = 0;
             foreach ($lines as $idx => $line) {
                 $cand = preg_replace('/^(?:Name|M\/s\.?)\s*[:\-]\s*/i', '', $line);
+                $cand = preg_replace('/^\d{5,10}\s+(?=[A-Za-z])/', '', $cand);
                 $cand = preg_replace('/\b(?:TIN|GSTIN|GST\s*NO|GST|Phone|Mob|Mobile|Ph)\b.*$/i', '', $cand);
                 $cand = trim($cand, " \t:,-");
                 if ($cand !== '' && mb_strlen($cand) > 1) {
@@ -620,6 +716,22 @@ class BultyDocumentParserService
         return $partial?->id;
     }
 
+    private function matchCityIdFromAddress(?string $address): ?int
+    {
+        if (!$address || trim($address) === '') {
+            return null;
+        }
+        $addrLower = mb_strtolower($address);
+        $cities = City::where('status', 'active')->orderByRaw('LENGTH(name) DESC')->get(['id', 'name']);
+        foreach ($cities as $city) {
+            $name = mb_strtolower(trim($city->name));
+            if (mb_strlen($name) >= 3 && preg_match('/\b' . preg_quote($name, '/') . '\b/u', $addrLower)) {
+                return $city->id;
+            }
+        }
+        return null;
+    }
+
     private function matchConsignorOnly(array $data, ?int $companyId): ?array
     {
         $name = trim((string) ($data['name'] ?? ''));
@@ -635,9 +747,9 @@ class BultyDocumentParserService
             return [
                 'id' => $existing->id,
                 'name' => $existing->name,
-                'phone' => $existing->phone,
-                'gstin' => $existing->gstin,
-                'address' => $existing->address,
+                'phone' => $existing->phone ?: ($phone ?: ''),
+                'gstin' => $existing->gstin ?: $gstin,
+                'address' => $existing->address ?: ($data['address'] ?? ''),
                 'status' => 'existing',
             ];
         }
@@ -667,9 +779,9 @@ class BultyDocumentParserService
             return [
                 'id' => $existing->id,
                 'name' => $existing->name,
-                'phone' => $existing->phone,
-                'gstin' => $existing->gstin,
-                'address' => $existing->address,
+                'phone' => $existing->phone ?: ($phone ?: ''),
+                'gstin' => $existing->gstin ?: $gstin,
+                'address' => $existing->address ?: ($data['address'] ?? ''),
                 'status' => 'existing',
             ];
         }
