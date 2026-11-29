@@ -1,152 +1,137 @@
 @extends('admin.layouts.app')
 
 @section('content')
-<div class="container-fluid flex-grow-1 container-p-y">
+<div class="container-fluid flex-grow-1 container-p-y fuel-outstanding-wrap">
 
-    <!-- Header & Company Switcher -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h4 class="fw-bold py-1 mb-1">
-                <span class="text-muted fw-light">Administration /</span> Document Management Dashboard
-            </h4>
-            <p class="text-muted mb-0">Overview of document storage, uploads, expiring documents, and category breakdown.</p>
-        </div>
-
-        @if(auth()->user()->isSuperAdmin() && $companies->count() > 0)
-        <div class="d-flex align-items-center">
-            <label class="form-label mb-0 me-2 fw-semibold">Company:</label>
-            <form action="{{ route('admin.documents.dashboard') }}" method="GET" id="companySelectForm">
-                <select name="company_id" class="form-select form-select-sm" onchange="document.getElementById('companySelectForm').submit();">
-                    <option value="">All Companies</option>
-                    @foreach($companies as $comp)
-                        <option value="{{ $comp->id }}" {{ $companyId == $comp->id ? 'selected' : '' }}>
-                            {{ $comp->name }}
-                        </option>
-                    @endforeach
-                </select>
-            </form>
-        </div>
-        @endif
-    </div>
-
-    <!-- Stats Cards -->
-    <div class="row g-4 mb-4">
-        <div class="col-sm-6 col-lg-3">
-            <div class="card h-100 border-0 shadow-sm">
-                <div class="card-body">
-                    <div class="d-flex align-items-center mb-2">
-                        <div class="avatar me-3 bg-label-primary p-2 rounded">
-                            <i class="bx bx-file text-primary fs-3"></i>
-                        </div>
-                        <div>
-                            <span class="d-block text-muted small">Total Documents</span>
-                            <h3 class="mb-0 fw-bold">{{ number_format($metrics['total_documents']) }}</h3>
-                        </div>
-                    </div>
-                    <span class="badge bg-label-info small">+{{ $metrics['uploaded_today'] }} Uploaded Today</span>
+    {{-- Compact Hero Header --}}
+    <div class="fuel-hero mb-3">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 position-relative">
+            <div class="d-flex align-items-center gap-3">
+                <span class="fuel-hero-icon"><i class="bx bx-folder-open"></i></span>
+                <div>
+                    <h4 class="fw-bold text-white mb-1 fuel-hero-title">Document Vault Dashboard</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb fuel-breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+                            <li class="breadcrumb-item"><a href="{{ route('admin.documents.index') }}">Documents</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Overview</li>
+                        </ol>
+                    </nav>
                 </div>
             </div>
-        </div>
-
-        <div class="col-sm-6 col-lg-3">
-            <div class="card h-100 border-0 shadow-sm">
-                <div class="card-body">
-                    <div class="d-flex align-items-center mb-2">
-                        <div class="avatar me-3 bg-label-success p-2 rounded">
-                            <i class="bx bx-hard-drive text-success fs-3"></i>
-                        </div>
-                        <div>
-                            <span class="d-block text-muted small">Used Storage</span>
-                            <h3 class="mb-0 fw-bold">{{ $metrics['formatted_total_size'] }}</h3>
-                        </div>
-                    </div>
-                    <span class="badge bg-label-secondary small">{{ $metrics['formatted_trashed_size'] }} In Trash</span>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-sm-6 col-lg-3">
-            <div class="card h-100 border-0 shadow-sm">
-                <div class="card-body">
-                    <div class="d-flex align-items-center mb-2">
-                        <div class="avatar me-3 bg-label-warning p-2 rounded">
-                            <i class="bx bx-time text-warning fs-3"></i>
-                        </div>
-                        <div>
-                            <span class="d-block text-muted small">Expiring Soon (30d)</span>
-                            <h3 class="mb-0 fw-bold text-warning">{{ $metrics['expiring_30_days'] }}</h3>
-                        </div>
-                    </div>
-                    <a href="{{ route('admin.documents.reports.expiry') }}" class="small text-warning fw-semibold">View Expiry Report &rarr;</a>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-sm-6 col-lg-3">
-            <div class="card h-100 border-0 shadow-sm">
-                <div class="card-body">
-                    <div class="d-flex align-items-center mb-2">
-                        <div class="avatar me-3 bg-label-danger p-2 rounded">
-                            <i class="bx bx-error-circle text-danger fs-3"></i>
-                        </div>
-                        <div>
-                            <span class="d-block text-muted small">Expiring Today</span>
-                            <h3 class="mb-0 fw-bold text-danger">{{ $metrics['expiring_today'] }}</h3>
-                        </div>
-                    </div>
-                    <span class="badge bg-label-danger small">{{ $metrics['expiring_7_days'] }} Expiring in 7 Days</span>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Quick Action Bar -->
-    <div class="card mb-4 border-0 shadow-sm bg-gradient text-white" style="background: linear-gradient(135deg, #696cff 0%, #393b99 100%);">
-        <div class="card-body p-4 d-flex flex-wrap justify-content-between align-items-center">
-            <div>
-                <h5 class="text-white fw-bold mb-1"><i class="bx bx-cloud-upload me-2"></i> Centralized Document Vault</h5>
-                <p class="mb-0 text-white-50">Upload, organize into nested folders, set expiry reminders, and track document versions securely.</p>
-            </div>
-            <div class="mt-3 mt-md-0 d-flex gap-2">
-                <a href="{{ route('admin.documents.create') }}" class="btn btn-light text-primary fw-bold">
-                    <i class="bx bx-plus me-1"></i> Upload Document
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                @if(auth()->user()->isSuperAdmin() && $companies->count() > 0)
+                    <form action="{{ route('admin.documents.dashboard') }}" method="GET" id="companySelectForm" class="d-flex align-items-center">
+                        <select name="company_id"
+                                class="form-select form-select-sm"
+                                onchange="document.getElementById('companySelectForm').submit();"
+                                aria-label="Filter by Company">
+                            <option value="">All Companies</option>
+                            @foreach($companies as $comp)
+                                <option value="{{ $comp->id }}" {{ $companyId == $comp->id ? 'selected' : '' }}>
+                                    {{ $comp->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </form>
+                @endif
+                <a href="{{ route('admin.documents.index') }}" class="btn btn-erp-glass-back btn-sm">
+                    <i class="bx bx-folder-open me-1"></i>Document Explorer
                 </a>
-                <a href="{{ route('admin.documents.index') }}" class="btn btn-outline-light">
-                    <i class="bx bx-folder-open me-1"></i> Document Explorer
+                <a href="{{ route('admin.documents.create') }}" class="btn btn-erp-orange btn-sm">
+                    <i class="bx bx-cloud-upload me-1"></i>Upload Document
                 </a>
             </div>
         </div>
     </div>
 
-    <!-- Expiring Today Alerts Banner -->
+    {{-- KPI Summary Strip --}}
+    <div class="row g-3 mb-3">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="erp-kpi-card">
+                <div>
+                    <div class="kpi-label">Total Documents</div>
+                    <div class="kpi-value">{{ number_format($metrics['total_documents']) }}</div>
+                    <div class="kpi-sub">+{{ $metrics['uploaded_today'] }} uploaded today</div>
+                </div>
+                <span class="kpi-icon"><i class="bx bx-file"></i></span>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="erp-kpi-card">
+                <div>
+                    <div class="kpi-label">Used Storage</div>
+                    <div class="kpi-value">{{ $metrics['formatted_total_size'] }}</div>
+                    <div class="kpi-sub">{{ $metrics['formatted_trashed_size'] }} in trash</div>
+                </div>
+                <span class="kpi-icon"><i class="bx bx-hard-drive"></i></span>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="erp-kpi-card">
+                <div>
+                    <div class="kpi-label">Expiring Soon (30d)</div>
+                    <div class="kpi-value text-warning">{{ $metrics['expiring_30_days'] }}</div>
+                    <div class="kpi-sub">
+                        <a href="{{ route('admin.documents.reports.expiry') }}" class="text-warning fw-semibold text-decoration-none">
+                            View Expiry Report &rarr;
+                        </a>
+                    </div>
+                </div>
+                <span class="kpi-icon"><i class="bx bx-time"></i></span>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="erp-kpi-card">
+                <div>
+                    <div class="kpi-label">Expiring Today</div>
+                    <div class="kpi-value text-danger">{{ $metrics['expiring_today'] }}</div>
+                    <div class="kpi-sub">{{ $metrics['expiring_7_days'] }} expiring in 7 days</div>
+                </div>
+                <span class="kpi-icon"><i class="bx bx-error-circle"></i></span>
+            </div>
+        </div>
+    </div>
+
+    {{-- Expiring Today Alerts Banner --}}
     @if($expiringTodayDocs->count() > 0)
-    <div class="alert alert-danger d-flex align-items-center mb-4 shadow-sm" role="alert">
-        <i class="bx bx-error-alt fs-3 me-3"></i>
-        <div class="flex-grow-1">
-            <h6 class="alert-heading fw-bold mb-1">Attention Required: {{ $expiringTodayDocs->count() }} Documents Expire Today!</h6>
-            <p class="mb-0 small">Documents including: 
-                @foreach($expiringTodayDocs as $expDoc)
-                    <span class="badge bg-danger ms-1">{{ $expDoc->name }} ({{ $expDoc->document_number }})</span>
-                @endforeach
-            </p>
+        <div class="alert alert-danger d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3" role="alert">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bx bx-error-alt fs-4"></i>
+                <div>
+                    <div class="fw-bold small">Attention Required: {{ $expiringTodayDocs->count() }} Documents Expire Today</div>
+                    <div class="small">
+                        @foreach($expiringTodayDocs as $expDoc)
+                            <span class="badge bg-danger me-1">{{ $expDoc->name }} ({{ $expDoc->document_number }})</span>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+            <a href="{{ route('admin.documents.reports.expiry', ['timeframe' => 'today']) }}" class="btn btn-sm btn-danger">
+                Review Now
+            </a>
         </div>
-        <a href="{{ route('admin.documents.reports.expiry', ['timeframe' => 'today']) }}" class="btn btn-sm btn-danger ms-3">Review Now</a>
-    </div>
     @endif
 
-    <!-- Recent Uploads & Most Downloaded -->
-    <div class="row g-4 mb-4">
-        <div class="col-lg-7">
-            <div class="card h-100 border-0 shadow-sm">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="card-title mb-0 fw-bold"><i class="bx bx-history text-primary me-2"></i> Recently Uploaded Documents</h5>
-                    <a href="{{ route('admin.documents.index') }}" class="btn btn-sm btn-outline-primary">View All</a>
+    {{-- Recent Uploads & Most Downloaded --}}
+    <div class="row g-3 mb-3">
+        <div class="col-12 col-lg-7">
+            <div class="card fuel-table-card border-0 h-100">
+                <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bx bx-history text-primary"></i>
+                        <h6 class="mb-0 fw-semibold">Recently Uploaded Documents</h6>
+                    </div>
+                    <a href="{{ route('admin.documents.index') }}" class="btn btn-outline-primary btn-sm">
+                        View All
+                    </a>
                 </div>
+
                 <div class="table-responsive text-nowrap">
-                    <table class="table table-hover">
-                        <thead class="table-light">
+                    <table class="table fuel-table mb-0">
+                        <thead>
                             <tr>
-                                <th style="width: 70px;">Action</th>
+                                <th width="70">Action</th>
                                 <th>Doc Number</th>
                                 <th>Document Name</th>
                                 <th>Category</th>
@@ -156,25 +141,37 @@
                         </thead>
                         <tbody>
                             @forelse($recentUploads as $recent)
-                            <tr>
-                                <td>
-                                    <a href="{{ route('admin.documents.show', $recent->id) }}" class="btn btn-icon btn-sm btn-outline-primary"><i class="bx bx-right-arrow-alt"></i></a>
-                                </td>
-                                <td><span class="fw-semibold text-primary">{{ $recent->document_number }}</span></td>
-                                <td>
-                                    <div class="d-flex align-items-center">
-                                        <i class="bx bx-file-blank text-secondary fs-4 me-2"></i>
-                                        <span>{{ Str::limit($recent->name, 25) }}</span>
-                                    </div>
-                                </td>
-                                <td><span class="badge bg-label-info">{{ $recent->category?->name ?? 'N/A' }}</span></td>
-                                <td><small>{{ $recent->uploader?->full_name ?? 'System' }}</small></td>
-                                <td><small>{{ $recent->created_at->diffForHumans() }}</small></td>
-                            </tr>
+                                <tr>
+                                    <td>
+                                        <a href="{{ route('admin.documents.show', $recent->id) }}"
+                                           class="btn-tbl-action btn-tbl-view"
+                                           title="View Document">
+                                            <i class="bx bx-show"></i>
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <span class="fw-semibold text-primary">{{ $recent->document_number }}</span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <i class="bx bx-file-blank text-muted"></i>
+                                            <span class="fw-medium text-dark">{{ Str::limit($recent->name, 25) }}</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-label-info">{{ $recent->category?->name ?? 'N/A' }}</span>
+                                    </td>
+                                    <td class="text-muted small">{{ $recent->uploader?->full_name ?? 'System' }}</td>
+                                    <td class="text-muted small">{{ $recent->created_at->diffForHumans() }}</td>
+                                </tr>
                             @empty
-                            <tr>
-                                <td colspan="6" class="text-center text-muted py-4">No recent document uploads found.</td>
-                            </tr>
+                                <tr>
+                                    <td colspan="6" class="text-center py-5">
+                                        <span class="inv-empty-icon mb-2"><i class="bx bx-file"></i></span>
+                                        <div class="fw-semibold text-dark">No Recent Uploads</div>
+                                        <div class="text-muted small">Upload your first document to see activity here.</div>
+                                    </td>
+                                </tr>
                             @endforelse
                         </tbody>
                     </table>
@@ -182,54 +179,81 @@
             </div>
         </div>
 
-        <div class="col-lg-5">
-            <div class="card h-100 border-0 shadow-sm">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="card-title mb-0 fw-bold"><i class="bx bx-download text-success me-2"></i> Most Downloaded</h5>
-                </div>
-                <div class="card-body">
-                    <div class="list-group list-group-flush">
-                        @forelse($mostDownloaded as $popular)
-                        <div class="list-group-item d-flex justify-content-between align-items-center px-0">
-                            <div class="d-flex align-items-center me-3">
-                                <div class="avatar me-3 bg-label-success p-2 rounded">
-                                    <i class="bx bx-file text-success"></i>
-                                </div>
-                                <div>
-                                    <h6 class="mb-0 fw-semibold">{{ Str::limit($popular->name, 28) }}</h6>
-                                    <small class="text-muted">{{ $popular->category?->name }} &bull; v{{ $popular->version }}</small>
-                                </div>
-                            </div>
-                            <span class="badge bg-success rounded-pill">{{ $popular->downloads_count }} Downloads</span>
+        <div class="col-12 col-lg-5">
+            <div class="card billing-panel-card border-0 h-100">
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bx bx-download text-primary"></i>
+                            <h6 class="mb-0 fw-semibold">Most Downloaded</h6>
                         </div>
-                        @empty
-                        <p class="text-muted text-center py-4">No download history available yet.</p>
-                        @endforelse
+                        <span class="badge bg-label-success">Top Files</span>
                     </div>
+
+                    @if($mostDownloaded->count() > 0)
+                        <div class="d-flex flex-column gap-2">
+                            @foreach($mostDownloaded as $popular)
+                                <div class="billing-panel-box-white d-flex justify-content-between align-items-center gap-2">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="badge bg-label-success p-2">
+                                            <i class="bx bx-file"></i>
+                                        </span>
+                                        <div>
+                                            <div class="fw-semibold text-dark small">{{ Str::limit($popular->name, 28) }}</div>
+                                            <div class="small text-muted">
+                                                {{ $popular->category?->name ?? 'Uncategorized' }} &bull; v{{ $popular->version }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <span class="badge bg-label-success rounded-pill">
+                                        {{ $popular->downloads_count }} Downloads
+                                    </span>
+                                </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <div class="text-center py-5">
+                            <span class="inv-empty-icon mb-2"><i class="bx bx-download"></i></span>
+                            <div class="fw-semibold text-dark">No Download History</div>
+                            <div class="text-muted small">Most downloaded files will appear here.</div>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Category Breakdown Table -->
-    <div class="card border-0 shadow-sm">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <h5 class="card-title mb-0 fw-bold"><i class="bx bx-category text-warning me-2"></i> Category Distribution</h5>
-            <a href="{{ route('admin.documents.categories.index') }}" class="btn btn-sm btn-outline-warning">Manage Categories</a>
-        </div>
-        <div class="card-body">
-            <div class="row g-3">
-                @foreach($categoriesDistribution as $cat)
-                <div class="col-md-3 col-sm-6">
-                    <div class="p-3 border rounded bg-light d-flex align-items-center justify-content-between">
-                        <div>
-                            <h6 class="mb-1 fw-bold text-dark">{{ $cat->name }}</h6>
-                            <span class="badge bg-label-primary">{{ $cat->documents_count }} Files</span>
-                        </div>
-                        <i class="bx bx-folder fs-2 text-primary opacity-50"></i>
-                    </div>
+    {{-- Category Distribution --}}
+    <div class="card billing-panel-card border-0">
+        <div class="card-body p-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bx bx-category text-primary"></i>
+                    <h6 class="mb-0 fw-semibold">Category Distribution</h6>
                 </div>
-                @endforeach
+                <a href="{{ route('admin.documents.categories.index') }}" class="btn btn-outline-primary btn-sm">
+                    <i class="bx bx-cog me-1"></i>Manage Categories
+                </a>
+            </div>
+
+            <div class="row g-2">
+                @forelse($categoriesDistribution as $cat)
+                    <div class="col-12 col-sm-6 col-md-4 col-xl-3">
+                        <div class="billing-panel-box-white d-flex align-items-center justify-content-between h-100">
+                            <div>
+                                <div class="fw-semibold text-dark small mb-1">{{ $cat->name }}</div>
+                                <span class="badge bg-label-primary">{{ $cat->documents_count }} Files</span>
+                            </div>
+                            <span class="badge bg-label-secondary p-2">
+                                <i class="bx bx-folder fs-5"></i>
+                            </span>
+                        </div>
+                    </div>
+                @empty
+                    <div class="col-12 text-center py-4 text-muted small">
+                        No document categories found.
+                    </div>
+                @endforelse
             </div>
         </div>
     </div>
