@@ -62,11 +62,20 @@ class UserDevice extends Model
         return "{$browser} on {$os}";
     }
 
-    public static function pruneExpired(int $userId): void
+    public static function pruneExpired(?int $userId = null): void
     {
         $lifetimeMinutes = (int) config('session.lifetime', 120);
-        static::where('user_id', $userId)
-            ->where('last_active_at', '<', now()->subMinutes($lifetimeMinutes))
-            ->delete();
+        $midnight = now()->startOfDay();
+
+        $query = static::query();
+        if (!is_null($userId)) {
+            $query->where('user_id', $userId);
+        }
+
+        $query->where(function ($q) use ($lifetimeMinutes, $midnight) {
+            $q->where('last_active_at', '<', now()->subMinutes($lifetimeMinutes))
+                ->orWhere('logged_in_at', '<', $midnight)
+                ->orWhereNull('logged_in_at');
+        })->delete();
     }
 }

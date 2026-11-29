@@ -6,6 +6,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Models\UserDevice;
+use Carbon\Carbon;
 use Auth;
 
 class AdminMiddleware
@@ -20,9 +21,25 @@ class AdminMiddleware
 
         if ($user->roles->count() > 0 || $user->role === 'admin') {
             $sessionId = session()->getId();
+            $midnight = now()->startOfDay();
+
             $device = UserDevice::where('user_id', $user->id)
                 ->where('session_id', $sessionId)
                 ->first();
+
+            $loginAt = session('login_at') ? Carbon::parse(session('login_at')) : null;
+            $expiredAtMidnight = ($device && (!$device->logged_in_at || $device->logged_in_at->lt($midnight)))
+                || ($loginAt && $loginAt->lt($midnight));
+
+            if ($expiredAtMidnight) {
+                if ($device) {
+                    $device->delete();
+                }
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+                return redirect()->route('admin.login')->with('error', 'Your session expired at midnight (12:00 AM). Please sign in again.');
+            }
 
             if (!empty($user->device_limit) && $user->device_limit > 0 && !$device) {
                 Auth::logout();

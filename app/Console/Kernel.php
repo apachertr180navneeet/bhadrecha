@@ -13,6 +13,7 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule): void
     {
         $schedule->command('check:expiring-documents')->dailyAt('06:00');
+        $schedule->command('devices:midnight-logout')->dailyAt('00:00');
 
         // Automatically sync BlackBuck FASTag toll transactions daily at 02:00 AM
         $schedule->command('fastag:sync --queue')

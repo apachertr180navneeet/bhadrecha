@@ -75,6 +75,7 @@ class AdminAuthController extends Controller
 
                     session(['current_company_id' => $user->company_id]);
                     session(['current_branch_id' => $user->branch_id]);
+                    session(['login_at' => now()->toDateTimeString()]);
 
                     return redirect()->route("admin.dashboard")->with("success", "Welcome to your dashboard.");
                 }
@@ -155,6 +156,7 @@ class AdminAuthController extends Controller
             'current_company_id' => $user->company_id,
             'current_branch_id' => $user->branch_id,
             '2fa_verified' => true,
+            'login_at' => now()->toDateTimeString(),
         ]);
 
         return redirect()->route('admin.dashboard')->with('success', 'Welcome to your dashboard.');

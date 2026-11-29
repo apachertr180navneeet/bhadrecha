@@ -23,8 +23,7 @@ class DeviceLimitController extends Controller
     {
         $this->ensureTrueSuperAdmin();
 
-        $lifetimeMinutes = (int) config('session.lifetime', 120);
-        UserDevice::where('last_active_at', '<', now()->subMinutes($lifetimeMinutes))->delete();
+        UserDevice::pruneExpired();
 
         $query = User::with(['company', 'branch', 'roles', 'deviceLimitUpdatedByUser'])
             ->withCount('devices');
