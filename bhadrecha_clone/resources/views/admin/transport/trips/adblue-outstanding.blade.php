@@ -1,94 +1,105 @@
 @extends('admin.layouts.app')
 
 @section('content')
-<div class="container-fluid flex-grow-1 container-p-y">
+<div class="container-fluid flex-grow-1 container-p-y fuel-outstanding-wrap">
 @php
     $currentRoute = request()->routeIs('admin.reports.*') ? 'admin.reports.adblue-outstanding' : 'admin.transport.trips.adblue-outstanding';
+    $netOutstanding = ($openingBalanceAll ?? 0.0) + $totalAdBlueAmountAll - $totalPaymentAmountAll;
 @endphp
 
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
-        <div>
-            <h4 class="fw-bold mb-1">
-                @if(request()->routeIs('admin.reports.*')) AdBlue Outstanding Report @else AdBlue Outstanding Ledger @endif
-            </h4>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb breadcrumb-style1 mb-0">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
-                    @if(request()->routeIs('admin.reports.*'))
-                        <li class="breadcrumb-item"><a href="#">Reports</a></li>
-                        <li class="breadcrumb-item active">AdBlue Outstanding</li>
-                    @else
-                        <li class="breadcrumb-item"><a href="{{ route('admin.transport.trips.index') }}">Transport</a></li>
-                        <li class="breadcrumb-item active">AdBlue Outstanding</li>
-                    @endif
-                </ol>
-            </nav>
-        </div>
-        <div>
-            @if(!request()->routeIs('admin.reports.*'))
-            @can('create adblue outstanding')
-            <button type="button" class="btn btn-primary" onclick="openPaymentModal()">
-                <i class="bx bx-plus me-1"></i> Record AdBlue Payment (Credit)
-            </button>
-            @endcan
-            @endif
+    <!-- Hero Header -->
+    <div class="fuel-hero mb-3">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 position-relative fuel-hero-inner">
+            <div class="d-flex align-items-center gap-3">
+                <span class="fuel-hero-icon"><i class="bx bx-water"></i></span>
+                <div>
+                    <h4 class="fw-bold text-white mb-1 fuel-hero-title">
+                        @if(request()->routeIs('admin.reports.*')) AdBlue Outstanding Report @else AdBlue Outstanding Ledger @endif
+                    </h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+                            @if(request()->routeIs('admin.reports.*'))
+                                <li class="breadcrumb-item"><a href="#">Reports</a></li>
+                                <li class="breadcrumb-item active">AdBlue Outstanding</li>
+                            @else
+                                <li class="breadcrumb-item"><a href="{{ route('admin.transport.trips.index') }}">Transport</a></li>
+                                <li class="breadcrumb-item active">AdBlue Outstanding</li>
+                            @endif
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <button type="submit" form="filterForm" name="export" value="excel" class="btn btn-erp-export">
+                    <i class="bx bx-spreadsheet me-1"></i> Export Excel
+                </button>
+                @if(!request()->routeIs('admin.reports.*'))
+                @can('create adblue outstanding')
+                <button type="button" class="btn btn-erp-orange" onclick="openPaymentModal()">
+                    <i class="bx bx-plus me-1"></i> Record AdBlue Payment (Credit)
+                </button>
+                @endcan
+                @endif
+            </div>
         </div>
     </div>
 
     <!-- Summary Metrics Cards -->
-    <div class="row g-3 mb-4">
+    <div class="row g-2 mb-3">
         <div class="col-md-4 col-sm-6">
-            <div class="card border-0 shadow-sm metric-card bg-label-info">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="fw-semibold text-info">Total AdBlue Purchase</span>
-                        <i class="bx bx-water fs-4 text-info"></i>
+            <div class="erp-kpi-card kpi-featured">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="kpi-lbl">Total AdBlue Purchase</div>
+                        <div class="kpi-val">₹{{ number_format($totalAdBlueAmountAll, 2) }}</div>
+                        <p class="kpi-sub">Urea transactions from trips</p>
                     </div>
-                    <h3 class="card-title mb-1 text-info">₹{{ number_format($totalAdBlueAmountAll, 2) }}</h3>
-                    <p class="mb-0 text-muted small">Urea transactions from trips</p>
+                    <span class="kpi-icon-box kpi-icon-orange">
+                        <i class="bx bx-water"></i>
+                    </span>
                 </div>
             </div>
         </div>
         <div class="col-md-4 col-sm-6">
-            <div class="card border-0 shadow-sm metric-card bg-label-success">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="fw-semibold text-success">Total Payments Made</span>
-                        <i class="bx bx-credit-card fs-4 text-success"></i>
+            <div class="erp-kpi-card kpi-emerald">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="kpi-lbl">Total Payments Made</div>
+                        <div class="kpi-val kpi-val-emerald">₹{{ number_format($totalPaymentAmountAll, 2) }}</div>
+                        <p class="kpi-sub">Credit payments / deposits</p>
                     </div>
-                    <h3 class="card-title mb-1 text-success">₹{{ number_format($totalPaymentAmountAll, 2) }}</h3>
-                    <p class="mb-0 text-muted small">Credit payments / deposits</p>
+                    <span class="kpi-icon-box kpi-icon-emerald">
+                        <i class="bx bx-credit-card"></i>
+                    </span>
                 </div>
             </div>
         </div>
         <div class="col-md-4 col-sm-12">
-            @php
-                $netOutstanding = ($openingBalanceAll ?? 0.0) + $totalAdBlueAmountAll - $totalPaymentAmountAll;
-                $cardClass = $netOutstanding > 0 ? 'bg-label-danger' : 'bg-label-success';
-                $textClass = $netOutstanding > 0 ? 'text-danger' : 'text-success';
-            @endphp
-            <div class="card border-0 shadow-sm metric-card {{ $cardClass }}">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="fw-semibold {{ $textClass }}">Net Outstanding Balance</span>
-                        <i class="bx bx-money fs-4 {{ $textClass }}"></i>
+            <div class="erp-kpi-card {{ $netOutstanding > 0 ? 'kpi-danger' : 'kpi-emerald' }}">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="kpi-lbl">Net Outstanding Balance</div>
+                        <div class="kpi-val {{ $netOutstanding > 0 ? 'kpi-val-danger' : 'kpi-val-emerald' }}">₹{{ number_format($netOutstanding, 2) }}</div>
+                        <p class="kpi-sub">Amount owed to AdBlue companies</p>
                     </div>
-                    <h3 class="card-title mb-1 {{ $textClass }}">₹{{ number_format($netOutstanding, 2) }}</h3>
-                    <p class="mb-0 text-muted small">Amount owed to AdBlue companies</p>
+                    <span class="kpi-icon-box {{ $netOutstanding > 0 ? 'kpi-icon-danger' : 'kpi-icon-emerald' }}">
+                        <i class="bx bx-money"></i>
+                    </span>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Filters Section -->
-    <div class="card shadow-sm border-0 mb-4">
-        <div class="card-body">
+    <div class="fuel-filter-card mb-3">
+        <div class="card-body py-2 px-3">
             <form method="GET" action="{{ route($currentRoute) }}" id="filterForm">
-                <div class="row g-3">
+                <div class="row g-2 align-items-end">
                     @if(isset($companies) && count($companies) > 0)
-                    <div class="col-md-3 col-sm-6">
-                        <label class="form-label small fw-bold">Operating Company</label>
-                        <select name="company_id" id="filter_company_id" class="form-select">
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <label class="form-label">Operating Company</label>
+                        <select name="company_id" id="filter_company_id" class="form-select form-select-sm">
                             <option value="">All Operating Companies</option>
                             @foreach($companies as $comp)
                             <option value="{{ $comp->id }}" {{ request('company_id') == $comp->id ? 'selected' : '' }}>{{ $comp->name }}</option>
@@ -96,49 +107,50 @@
                         </select>
                     </div>
                     @endif
-                    <div class="col-md-3 col-sm-6">
-                        <label class="form-label small fw-bold">AdBlue Company</label>
-                        <select name="adblue_company_id" id="filter_adblue_company_id" class="form-select">
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <label class="form-label">AdBlue Company</label>
+                        <select name="adblue_company_id" id="filter_adblue_company_id" class="form-select form-select-sm">
                             <option value="">All Companies</option>
                             @foreach($adblueCompanies as $company)
                             <option value="{{ $company->id }}" {{ request('adblue_company_id') == $company->id ? 'selected' : '' }}>{{ $company->name }}</option>
                             @endforeach
                         </select>
                     </div>
-                    <div class="col-md-3 col-sm-6">
-                        <label class="form-label small fw-bold">Truck (Vehicle)</label>
-                        <select name="vehicle_id" class="form-select">
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <label class="form-label">Truck (Vehicle)</label>
+                        <select name="vehicle_id" class="form-select form-select-sm">
                             <option value="">All Trucks</option>
                             @foreach($vehicleList as $v)
                             <option value="{{ $v->id }}" {{ request('vehicle_id') == $v->id ? 'selected' : '' }}>{{ $v->vehicle_number }}</option>
                             @endforeach
                         </select>
                     </div>
-                    <div class="col-md-3 col-sm-6">
-                        <label class="form-label small fw-bold">LR No</label>
-                        <input type="text" name="lr_no" class="form-control" placeholder="Search LR No" value="{{ request('lr_no') }}">
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <label class="form-label">LR No</label>
+                        <input type="text" name="lr_no" class="form-control form-control-sm" placeholder="Search LR No" value="{{ request('lr_no') }}">
                     </div>
-                    <div class="col-md-3 col-sm-6">
-                        <label class="form-label small fw-bold">From Date</label>
-                        <input type="date" max="9999-12-31" name="date_from" class="form-control" value="{{ request('date_from') }}">
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <label class="form-label">From Date</label>
+                        <input type="date" max="9999-12-31" name="date_from" class="form-control form-control-sm" value="{{ request('date_from') }}">
                     </div>
-                    <div class="col-md-3 col-sm-6">
-                        <label class="form-label small fw-bold">To Date</label>
-                        <input type="date" max="9999-12-31" name="date_to" class="form-control" value="{{ request('date_to') }}">
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <label class="form-label">To Date</label>
+                        <input type="date" max="9999-12-31" name="date_to" class="form-control form-control-sm" value="{{ request('date_to') }}">
                     </div>
-                    <div class="col-md-3 col-sm-6">
-                        <label class="form-label small fw-bold">Date Sort</label>
-                        <select name="date_sort" class="form-select">
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <label class="form-label">Date Sort</label>
+                        <select name="date_sort" class="form-select form-select-sm">
                             <option value="latest" {{ request('date_sort', 'latest') == 'latest' ? 'selected' : '' }}>Latest to Oldest</option>
                             <option value="oldest" {{ request('date_sort') == 'oldest' ? 'selected' : '' }}>Oldest to Latest</option>
                         </select>
                     </div>
-                    <div class="col-md-3 col-sm-6 d-flex align-items-end gap-2">
-                        <button type="submit" class="btn btn-primary w-100"><i class="bx bx-filter-alt me-1"></i> Apply</button>
-                        <a href="{{ route($currentRoute) }}" class="btn btn-outline-secondary w-100"><i class="bx bx-refresh me-1"></i> Reset</a>
-                    </div>
-                    <div class="col-md-12 d-flex justify-content-end gap-2 mt-3">
-                        <button type="submit" name="export" value="excel" class="btn btn-success"><i class="bx bx-spreadsheet me-1"></i> Export Excel</button>
+                    <div class="col-lg-3 col-md-8 col-sm-12 d-flex gap-2">
+                        <button type="submit" class="btn btn-filter-apply flex-grow-1">
+                            <i class="bx bx-filter-alt me-1"></i> Apply Filters
+                        </button>
+                        <a href="{{ route($currentRoute) }}" class="btn btn-outline-secondary btn-filter-reset px-3">
+                            <i class="bx bx-refresh me-1"></i> Reset
+                        </a>
                     </div>
                 </div>
             </form>
@@ -146,9 +158,9 @@
     </div>
 
     <!-- Tabs Layout -->
-    <div class="card shadow-sm border-0">
-        <div class="card-header p-0">
-            <ul class="nav nav-tabs nav-tabs-custom border-bottom" role="tablist">
+    <div class="fuel-tabs-card">
+        <div class="fuel-tabs-header">
+            <ul class="nav nav-tabs nav-tabs-custom" role="tablist">
                 <li class="nav-item">
                     <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button" role="tab">
                         <i class="bx bx-list-ul me-1"></i> Companies Overview
@@ -166,15 +178,15 @@
                 </li>
             </ul>
         </div>
-        <div class="card-body">
+        <div class="card-body p-0">
             <div class="tab-content p-0">
                 <!-- Tab 1: Overview -->
                 <div class="tab-pane fade show active" id="overview" role="tabpanel">
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle table-sm-compact">
-                            <thead class="table-light">
+                    <div class="fuel-table-wrap">
+                        <table class="table table-hover align-middle fuel-table">
+                            <thead>
                                 <tr>
-                                    <th class="text-center" style="width: 90px;">Actions</th>
+                                    <th class="text-center th-actions-sm">Actions</th>
                                     <th>AdBlue Company</th>
                                     @if(request()->filled('date_from'))
                                     <th class="text-end">Opening Balance</th>
@@ -190,25 +202,25 @@
                                 <tr>
                                     <td class="text-center">
                                         <div class="d-flex justify-content-center gap-1">
-                                            <button class="btn btn-sm btn-icon btn-outline-primary" onclick="viewLedgerForCompany({{ $item['adblue_company_id'] }})" title="View Ledger">
+                                            <button class="btn btn-tbl-action btn-tbl-view" onclick="viewLedgerForCompany({{ $item['adblue_company_id'] }})" title="View Ledger">
                                                 <i class="bx bx-book-open"></i>
                                             </button>
                                             @if(!request()->routeIs('admin.reports.*'))
-                                            <button class="btn btn-sm btn-icon btn-outline-success" onclick="recordPaymentForCompany({{ $item['adblue_company_id'] }})" title="Record Payment">
+                                            <button class="btn btn-tbl-action btn-tbl-pay" onclick="recordPaymentForCompany({{ $item['adblue_company_id'] }})" title="Record Payment">
                                                 <i class="bx bx-credit-card"></i>
                                             </button>
                                             @endif
                                         </div>
                                     </td>
-                                    <td class="fw-semibold text-dark">{{ $item['company_name'] }}</td>
+                                    <td class="fw-semibold erp-pump-name">{{ $item['company_name'] }}</td>
                                     @if(request()->filled('date_from'))
                                     <td class="text-end fw-semibold">₹{{ number_format($item['opening_balance'] ?? 0, 2) }}</td>
                                     @endif
                                     <td class="text-end">{{ number_format($item['total_qty'], 2) }} L</td>
                                     <td class="text-end">₹{{ number_format($item['adblue_amount'], 2) }}</td>
-                                    <td class="text-end text-success">₹{{ number_format($item['payment_amount'], 2) }}</td>
+                                    <td class="text-end text-success fw-semibold">₹{{ number_format($item['payment_amount'], 2) }}</td>
                                     <td class="text-end">
-                                        <span class="badge {{ $item['net_outstanding'] > 0 ? 'bg-label-danger' : 'bg-label-success' }} fw-bold">
+                                        <span class="badge {{ $item['net_outstanding'] > 0 ? 'bg-label-danger' : 'bg-label-success' }} fw-bold px-2 py-1">
                                             ₹{{ number_format($item['net_outstanding'], 2) }}
                                         </span>
                                     </td>
@@ -225,14 +237,14 @@
 
                 <!-- Tab 2: Transaction Ledger -->
                 <div class="tab-pane fade" id="ledger" role="tabpanel">
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle table-sm">
-                            <thead class="table-light">
+                    <div class="fuel-table-wrap">
+                        <table class="table table-hover align-middle fuel-table">
+                            <thead>
                                 <tr>
                                     <th>
-                                        <a href="{{ request()->fullUrlWithQuery(['date_sort' => request('date_sort') === 'oldest' ? 'latest' : 'oldest']) }}#ledger" class="text-dark text-decoration-none d-inline-flex align-items-center gap-1">
+                                        <a href="{{ request()->fullUrlWithQuery(['date_sort' => request('date_sort') === 'oldest' ? 'latest' : 'oldest']) }}#ledger" class="text-white text-decoration-none d-inline-flex align-items-center gap-1">
                                             Date
-                                            <i class="bx {{ request('date_sort') === 'oldest' ? 'bx-sort-up text-primary' : 'bx-sort-down text-primary' }}"></i>
+                                            <i class="bx {{ request('date_sort') === 'oldest' ? 'bx-sort-up' : 'bx-sort-down' }} erp-sort-icon"></i>
                                         </a>
                                     </th>
                                     <th>Type</th>
@@ -248,7 +260,7 @@
                             <tbody>
                                 @forelse($ledgerItems as $item)
                                 <tr class="{{ $item['type'] === 'Opening Balance' ? 'table-warning text-dark font-weight-bold' : '' }}">
-                                    <td>{{ $item['date'] ? date('d-m-Y', strtotime($item['date'])) : '-' }}</td>
+                                    <td class="text-nowrap">{{ $item['date'] ? date('d-m-Y', strtotime($item['date'])) : '-' }}</td>
                                     <td>
                                         @if($item['type'] === 'AdBlue Purchase')
                                             <span class="badge bg-label-info"><i class="bx bx-water me-1"></i>Purchase</span>
@@ -258,7 +270,7 @@
                                             <span class="badge bg-label-warning"><i class="bx bx-log-in me-1"></i>Opening</span>
                                         @endif
                                     </td>
-                                    <td>{{ $item['ref_no'] }}</td>
+                                    <td class="fw-semibold">{{ $item['ref_no'] }}</td>
                                     <td class="fw-semibold text-dark">{{ $item['vehicle'] }}</td>
                                     <td>{{ $item['company'] }}</td>
                                     <td class="text-end">
@@ -268,21 +280,21 @@
                                             -
                                         @endif
                                     </td>
-                                    <td class="text-end font-monospace">
+                                    <td class="text-end fw-semibold text-danger">
                                         @if($item['debit'] > 0)
                                             ₹{{ number_format($item['debit'], 2) }}
                                         @else
                                             -
                                         @endif
                                     </td>
-                                    <td class="text-end font-monospace text-success">
+                                    <td class="text-end fw-semibold text-success">
                                         @if($item['credit'] > 0)
                                             ₹{{ number_format($item['credit'], 2) }}
                                         @else
                                             -
                                         @endif
                                     </td>
-                                    <td class="text-end font-monospace fw-bold {{ $item['balance'] > 0 ? 'text-danger' : 'text-success' }}">
+                                    <td class="text-end fw-bold {{ $item['balance'] > 0 ? 'text-danger' : 'text-success' }}">
                                         ₹{{ number_format($item['balance'], 2) }}
                                     </td>
                                 </tr>
@@ -298,12 +310,12 @@
 
                 <!-- Tab 3: Payment Logs -->
                 <div class="tab-pane fade" id="payments" role="tabpanel">
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle table-sm">
-                            <thead class="table-light">
+                    <div class="fuel-table-wrap">
+                        <table class="table table-hover align-middle fuel-table">
+                            <thead>
                                 <tr>
                                     @if(!request()->routeIs('admin.reports.*'))
-                                    <th class="text-center" style="width: 90px;">Actions</th>
+                                    <th class="text-center th-actions-md">Actions</th>
                                     @endif
                                     <th>Date</th>
                                     <th>Operating Company</th>
@@ -320,21 +332,21 @@
                                     <td class="text-center">
                                         <div class="d-flex justify-content-center gap-1">
                                             @can('edit adblue outstanding')
-                                            <button class="btn btn-sm btn-icon btn-outline-warning" onclick="editPayment({{ $p->id }})" title="Edit">
+                                            <button class="btn btn-tbl-action btn-tbl-edit" onclick="editPayment({{ $p->id }})" title="Edit">
                                                 <i class="bx bx-edit"></i>
                                             </button>
                                             @endcan
                                             @can('delete adblue outstanding')
-                                            <button class="btn btn-sm btn-icon btn-outline-danger" onclick="deletePayment({{ $p->id }})" title="Delete">
+                                            <button class="btn btn-tbl-action btn-tbl-del" onclick="deletePayment({{ $p->id }})" title="Delete">
                                                 <i class="bx bx-trash"></i>
                                             </button>
                                             @endcan
                                         </div>
                                     </td>
                                     @endif
-                                    <td>{{ $p->date ? $p->date->format('d-m-Y') : '-' }}</td>
+                                    <td class="text-nowrap">{{ $p->date ? $p->date->format('d-m-Y') : '-' }}</td>
                                     <td><span class="badge bg-label-info">{{ $p->company->name ?? '-' }}</span></td>
-                                    <td class="fw-semibold text-primary">{{ $p->adblueCompany->name ?? '-' }}</td>
+                                    <td class="fw-semibold erp-pump-name">{{ $p->adblueCompany->name ?? '-' }}</td>
                                     <td><span class="badge bg-label-secondary">{{ $p->payment_method ?? 'Bank Transfer' }}</span></td>
                                     <td class="text-end fw-bold text-success">₹{{ number_format($p->amount, 2) }}</td>
                                     <td>{{ $p->remark ?? '-' }}</td>
@@ -348,7 +360,7 @@
                         </table>
                     </div>
                     @if(method_exists($payments, 'links'))
-                    <div class="mt-3">
+                    <div class="px-3 py-2 border-top bg-light">
                         {{ $payments->links() }}
                     </div>
                     @endif
@@ -360,67 +372,74 @@
 
 <!-- Add/Edit Payment Modal -->
 <div class="modal fade" id="paymentModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog">
-        <form id="paymentForm" onsubmit="savePayment(event)">
+    <div class="modal-dialog modal-dialog-centered erp-modal-dialog">
+        <form id="paymentForm" onsubmit="savePayment(event)" class="w-100">
             @csrf
             <input type="hidden" name="_method" id="payment_method_field" value="POST">
             <input type="hidden" name="id" id="payment_id">
 
-            <div class="modal-content border-0 shadow-lg">
-                <div class="modal-header bg-primary text-white">
-                    <h5 class="modal-title text-white" id="paymentModalTitle">Record AdBlue Payment</h5>
+            <div class="modal-content border-0 shadow-lg erp-modal-content">
+                <div class="modal-header erp-modal-header">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-2 erp-modal-icon">
+                            <i class="bx bx-credit-card fs-5"></i>
+                        </span>
+                        <h5 class="modal-title text-white fw-bold mb-0 erp-modal-title" id="paymentModalTitle">Record AdBlue Payment</h5>
+                    </div>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Select Operating Company *</label>
-                        <select name="company_id" id="pay_company_id" class="form-select" required>
-                            <option value="">Select Company</option>
-                            @if(isset($companies))
-                            @foreach($companies as $company)
-                            <option value="{{ $company->id }}">{{ $company->name }}</option>
-                            @endforeach
-                            @endif
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Payment Date *</label>
-                        <input type="date" max="9999-12-31" name="date" id="pay_date" class="form-control" required value="{{ date('Y-m-d') }}">
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">AdBlue Company *</label>
-                        <select name="adblue_company_id" id="pay_adblue_company_id" class="form-select" required>
-                            <option value="">Select Company</option>
-                            @foreach($adblueCompanies as $company)
-                            <option value="{{ $company->id }}">{{ $company->name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Amount Paid (₹) *</label>
-                        <div class="input-group">
-                            <span class="input-group-text">₹</span>
-                            <input type="number" step="0.01" name="amount" id="pay_amount" class="form-control" required placeholder="0.00" min="0.01">
+                <div class="modal-body erp-modal-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Operating Company *</label>
+                            <select name="company_id" id="pay_company_id" class="form-select" required>
+                                <option value="">Select Company</option>
+                                @if(isset($companies))
+                                @foreach($companies as $company)
+                                <option value="{{ $company->id }}">{{ $company->name }}</option>
+                                @endforeach
+                                @endif
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Payment Date *</label>
+                            <input type="date" max="9999-12-31" name="date" id="pay_date" class="form-control" required value="{{ date('Y-m-d') }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">AdBlue Company *</label>
+                            <select name="adblue_company_id" id="pay_adblue_company_id" class="form-select" required>
+                                <option value="">Select Company</option>
+                                @foreach($adblueCompanies as $company)
+                                <option value="{{ $company->id }}">{{ $company->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Amount Paid (₹) *</label>
+                            <div class="input-group">
+                                <span class="input-group-text fw-bold erp-rupee-prefix">₹</span>
+                                <input type="number" step="0.01" name="amount" id="pay_amount" class="form-control" required placeholder="0.00" min="0.01">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Payment Method</label>
+                            <select name="payment_method" id="pay_method" class="form-select">
+                                <option value="Bank Transfer">Bank Transfer (IMPS/NEFT/RTGS)</option>
+                                <option value="UPI">UPI (PhonePe/GPay/Paytm)</option>
+                                <option value="Cash">Cash</option>
+                                <option value="Cheque">Cheque</option>
+                                <option value="Direct Deposit">Direct Deposit</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Remark / Reference</label>
+                            <textarea name="remark" id="pay_remark" class="form-control" rows="2" placeholder="e.g. Reference No, Cheque No, deposited by Harish Bhaiya" maxlength="500"></textarea>
                         </div>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Payment Method</label>
-                        <select name="payment_method" id="pay_method" class="form-select">
-                            <option value="Bank Transfer">Bank Transfer (IMPS/NEFT/RTGS)</option>
-                            <option value="UPI">UPI (PhonePe/GPay/Paytm)</option>
-                            <option value="Cash">Cash</option>
-                            <option value="Cheque">Cheque</option>
-                            <option value="Direct Deposit">Direct Deposit</option>
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Remark / Reference</label>
-                        <textarea name="remark" id="pay_remark" class="form-control" rows="2" placeholder="e.g. Reference No, Cheque No, deposited by Harish Bhaiya" maxlength="500"></textarea>
-                    </div>
                 </div>
-                <div class="modal-footer border-top-0">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary" id="savePaymentBtn">Save Record</button>
+                <div class="modal-footer border-top bg-light px-4 py-3 d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-outline-secondary erp-btn-cancel" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-erp-orange" id="savePaymentBtn"><i class="bx bx-save me-1"></i> Save Record</button>
                 </div>
             </div>
         </form>

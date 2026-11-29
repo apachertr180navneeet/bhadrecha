@@ -7374,3 +7374,29 @@ body { background: var(--bs-body-bg) !important; }
 .erp-modal-title { font-size: 1.02rem; }
 .erp-rupee-prefix { background: #F8FAFC; border-color: #CBD5E1; color: #062E39; }
 .erp-btn-cancel { border-radius: 8px; }
+
+/* --- Billing Generate Bill Utility Classes --- */
+.th-actions-xs { width: 56px; }
+.th-checkbox-col { width: 40px; }
+.billing-selected-bar {
+    background: linear-gradient(90deg, #041E25 0%, #062E39 100%);
+    color: #FFFFFF;
+    border-left: 4px solid #FD5523;
+    border-radius: 10px;
+    padding: 0.65rem 1rem;
+    box-shadow: 0 6px 16px rgba(4, 30, 37, 0.14);
+}
+.billing-selected-bar .btn-clear-sel {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #E2E8F0;
+    border-radius: 7px;
+}
+.billing-selected-bar .btn-clear-sel:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: #FFFFFF;
+}
+.billing-route-arrow {
+    color: #FD5523;
+    font-weight: 700;
+}
