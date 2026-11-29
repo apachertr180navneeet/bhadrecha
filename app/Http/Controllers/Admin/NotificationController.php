@@ -132,8 +132,11 @@ class NotificationController extends Controller
             }
         }
 
-        $unreadCount = NotificationUser::where('user_id', $user->id)
-            ->whereNull('read_at')
+        $unreadCount = DB::table('notification_users')
+            ->join('notifications', 'notifications.id', '=', 'notification_users.notification_id')
+            ->where('notification_users.user_id', $user->id)
+            ->whereNull('notification_users.read_at')
+            ->whereNull('notifications.deleted_at')
             ->count();
 
         $notifications = DB::table('notifications')
