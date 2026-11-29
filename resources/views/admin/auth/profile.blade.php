@@ -102,10 +102,9 @@
         border-radius: 999px;
         background: rgba(253, 85, 35, 0.1);
         color: #FD5523;
-        font-size: 0.73rem;
+        font-size: 0.75rem;
         font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
+        letter-spacing: 0.02em;
     }
     .profile-meta-list {
         border-top: 1px solid #F1F5F9;
@@ -220,6 +219,67 @@
         transform: translateY(-1px);
         color: #ffffff;
     }
+
+    /* Custom Upload Box */
+    .erp-upload-box {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.9rem;
+        padding: 0.75rem 1rem;
+        border: 1.5px dashed #CBD5E1;
+        border-radius: 10px;
+        background: #F8FAFC;
+        cursor: pointer;
+        transition: all 0.18s ease;
+    }
+    .erp-upload-box:hover {
+        border-color: #062E39;
+        background: rgba(6, 46, 57, 0.03);
+    }
+    .erp-upload-left {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        min-width: 0;
+    }
+    .erp-upload-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 9px;
+        background: rgba(253, 85, 35, 0.1);
+        color: #FD5523;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        flex-shrink: 0;
+    }
+    .erp-upload-title {
+        font-size: 0.83rem;
+        font-weight: 600;
+        color: #0F172A;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .erp-upload-sub {
+        font-size: 0.73rem;
+        color: #64748B;
+    }
+    .erp-upload-btn {
+        padding: 0.38rem 0.85rem;
+        border-radius: 7px;
+        background: #062E39;
+        color: #FFFFFF;
+        font-size: 0.76rem;
+        font-weight: 600;
+        flex-shrink: 0;
+        transition: background-color 0.15s ease;
+    }
+    .erp-upload-box:hover .erp-upload-btn {
+        background: #FD5523;
+    }
 </style>
 @endsection
 
@@ -257,10 +317,7 @@
                         {{ trim(($user->first_name ?? '') . ' ' . ($user->last_name ?? '')) ?: ($user->full_name ?? 'Admin User') }}
                     </h5>
                     @php
-                        $profileRole = $user->getRoleNames()->first() ?: ucfirst($user->role ?? 'Admin');
-                        if ($user->isSuperAdmin() && (strtolower($user->slug ?? '') === 'super-admin' || strtolower($profileRole) === 'admin')) {
-                            $profileRole = 'Super Admin';
-                        }
+                        $profileRole = ucwords(strtolower($user->getRoleNames()->first() ?: ($user->role ?? 'Admin')));
                     @endphp
                     <div class="mb-2">
                         <span class="profile-role-pill">
@@ -364,7 +421,19 @@
 
                             <div class="col-12">
                                 <label class="erp-field-label">Upload Profile Picture</label>
-                                <input type="file" name="avatar" accept="image/*" class="form-control" id="avatar" style="padding-top: 0.45rem;" onchange="if(this.files && this.files[0]) document.getElementById('user-image').src = window.URL.createObjectURL(this.files[0])">
+                                <input type="file" name="avatar" accept="image/*" class="d-none" id="avatar" onchange="if(this.files && this.files[0]) { document.getElementById('user-image').src = window.URL.createObjectURL(this.files[0]); document.getElementById('avatar-file-name').textContent = this.files[0].name; }">
+                                <label for="avatar" class="erp-upload-box mb-0">
+                                    <div class="erp-upload-left">
+                                        <span class="erp-upload-icon">
+                                            <i class="bx bx-cloud-upload"></i>
+                                        </span>
+                                        <div style="min-width: 0;">
+                                            <div class="erp-upload-title" id="avatar-file-name">Click to upload profile photo</div>
+                                            <div class="erp-upload-sub">PNG, JPG or WEBP • Square image recommended</div>
+                                        </div>
+                                    </div>
+                                    <span class="erp-upload-btn">Browse File</span>
+                                </label>
                                 @error('avatar')
                                     <div class="text-danger small mt-1">{{ $message }}</div>
                                 @enderror

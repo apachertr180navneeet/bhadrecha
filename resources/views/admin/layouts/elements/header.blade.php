@@ -316,19 +316,22 @@
 			</li>
 
 			@php
-				$headerUserRole = Auth::user() ? (Auth::user()->getRoleNames()->first() ?: ucfirst(Auth::user()->role ?? 'User')) : 'User';
-				if (Auth::user() && Auth::user()->isSuperAdmin() && (strtolower(Auth::user()->slug ?? '') === 'super-admin' || strtolower($headerUserRole) === 'admin')) {
-					$headerUserRole = 'Super Admin';
-				}
+				$authUser = Auth::user();
+				$headerUserRole = $authUser
+					? ucwords(strtolower($authUser->getRoleNames()->first() ?: ($authUser->role ?? 'User')))
+					: 'User';
+				$headerAvatar = ($authUser && !empty($authUser->avatar) && file_exists(public_path($authUser->avatar)))
+					? asset($authUser->avatar)
+					: asset('assets/admin/img/avatars/1.png');
 			@endphp
 			<li class="nav-item navbar-dropdown dropdown-user dropdown">
 				<a class="nav-link dropdown-toggle hide-arrow erp-user-pill" href="javascript:void(0);"
 					data-bs-toggle="dropdown">
 					<div class="avatar avatar-online">
-						<img src="{{asset('assets/admin/img/avatars/1.png')}}" alt="admin" class="rounded-circle" />
+						<img src="{{ $headerAvatar }}" alt="{{ $authUser->full_name ?? 'Admin' }}" class="rounded-circle" />
 					</div>
 					<div class="erp-user-meta d-none d-sm-flex">
-						<span class="erp-user-name">{{ Auth::user()->full_name ?? 'Admin' }}</span>
+						<span class="erp-user-name">{{ $authUser->full_name ?? 'Admin' }}</span>
 						<span class="erp-user-role">{{ $headerUserRole }}</span>
 					</div>
 					<i class="bx bx-chevron-down text-muted d-none d-sm-inline" style="font-size: 1rem;"></i>
@@ -339,15 +342,11 @@
 							<div class="d-flex">
 								<div class="flex-shrink-0 me-3">
 									<div class="avatar avatar-online">
-										@if(!empty($user->avatar) && file_exists(public_path('/').$user->avatar))
-		                                    <img src="{{asset($user->avatar)}}" alt="User Image" class="w-px-40 h-auto rounded-circle">
-		                                @else
-		                                    <img src="{{asset('assets/admin/img/avatars/1.png')}}"  alt="User Image" class="w-px-40 h-auto rounded-circle">
-		                                @endif
+										<img src="{{ $headerAvatar }}" alt="User Image" class="w-px-40 h-auto rounded-circle" style="object-fit: cover;">
 									</div>
 								</div>
 								<div class="flex-grow-1">
-									<span class="fw-medium d-block">{{Auth::user()->full_name}}</span>
+									<span class="fw-medium d-block">{{ $authUser->full_name ?? 'Admin' }}</span>
 									<small class="text-muted">{{ $headerUserRole }}</small>
 								</div>
 							</div>
