@@ -9811,3 +9811,100 @@ a.erp-tb-dd-opt.active i {
     overflow-y: auto;
     overflow-x: auto;
 }
+
+/* --- Letterhead Live A4 Preview --- */
+.lh-paper-wrap {
+    background: #EFF3F5;
+    padding: 1.25rem;
+}
+.lh-paper-preview {
+    background: #FFFFFF;
+    padding: 1.5rem;
+    border: 1px solid #DDE5E7;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(4, 30, 37, 0.06);
+    min-height: 640px;
+    font-family: sans-serif;
+    font-size: 13px;
+    position: relative;
+}
+.lh-preview-co-name {
+    color: #062E39 !important;
+    font-weight: 700;
+    margin-bottom: 0;
+    font-size: 1.25rem;
+}
+.lh-preview-co-details {
+    line-height: 1.35;
+    text-align: right;
+    font-size: 0.78rem;
+    color: #64748B;
+}
+.lh-preview-recip-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: #041E25;
+}
+.lh-preview-subject {
+    background: #F4F7F8;
+    padding: 0.55rem 0.75rem;
+    margin: 0.9rem 0;
+    border-left: 3px solid #FD5523;
+    border-radius: 4px;
+    font-weight: 700;
+    color: #041E25;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+}
+.lh-preview-body {
+    white-space: pre-wrap;
+    min-height: 200px;
+    text-align: justify;
+    color: #1E293B;
+    font-size: 12.5px;
+    line-height: 1.55;
+}
+.lh-preview-signatory {
+    width: 220px;
+    max-width: 100%;
+    margin-left: auto;
+    text-align: right;
+}
+.lh-preview-sig-box {
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+.lh-preview-sig-dt {
+    font-size: 11px;
+    font-style: italic;
+    color: #64748B;
+}
+.lh-preview-footer {
+    position: relative;
+    border-top: 1px solid #DDE5E7;
+    padding-top: 0.6rem;
+    margin-top: 1.5rem;
+    text-align: center;
+    font-size: 0.75rem;
+    color: #64748B;
+}
+.lh-preview-disclaimer {
+    font-size: 10px;
+    font-style: italic;
+    color: #64748B;
+}
+@media (max-width: 575.98px) {
+    .lh-paper-wrap {
+        padding: 0.75rem;
+    }
+    .lh-paper-preview {
+        padding: 1rem;
+        min-height: 480px;
+    }
+    .lh-preview-co-details {
+        text-align: left;
+        margin-top: 0.5rem;
+    }
+}
