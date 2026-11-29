@@ -59,13 +59,16 @@
                     $(document).ready(function() {
                         function initGlobalSelect2(context) {
                             if (typeof $.fn.select2 === 'undefined') return;
-                            var $target = context ? $(context).find('.select2, select.select2-search') : $('.select2, select.select2-search');
+                            var selector = '.select2, select.select2-search, select.form-select:not(.no-select2):not([data-no-select2]):not([size])';
+                            var $target = context ? $(context).find(selector) : $(selector);
                             $target.each(function() {
                                 var $this = $(this);
                                 if ($this.data('select2')) return;
+                                if ($this.closest('.dataTables_wrapper, .swal2-container').length) return;
                                 var firstEmpty = $this.find('option[value=""]');
-                                var placeholderText = $this.attr('placeholder') || (firstEmpty.length ? firstEmpty.text() : ($this.find('option:first-child').text() || 'Select an option'));
-                                var allowClear = !$this.prop('required');
+                                var placeholderText = $this.attr('data-placeholder') || $this.attr('placeholder') || (firstEmpty.length ? firstEmpty.text() : ($this.find('option:first-child').text() || 'Select an option'));
+                                var isMultiple = $this.prop('multiple');
+                                var allowClear = !$this.prop('required') && !isMultiple && firstEmpty.length > 0;
                                 var $modal = $this.closest('.modal');
                                 var selectConfig = {
                                     placeholder: {
@@ -73,6 +76,7 @@
                                         text: placeholderText
                                     },
                                     allowClear: allowClear,
+                                    minimumResultsForSearch: ($this.hasClass('select2-search') || $this.find('option').length > 8) ? 0 : Infinity,
                                     width: '100%'
                                 };
                                 if ($modal.length) {

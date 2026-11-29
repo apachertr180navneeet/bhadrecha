@@ -10408,3 +10408,130 @@ a.erp-tb-dd-opt.active i {
     background: rgba(253, 85, 35, 0.12);
     color: #FD5523;
 }
+
+/* --- Global ERP Select2 & Dropdown Theme --- */
+.select2-container--default .select2-selection--single {
+    border: 1px solid #CBD5E1;
+    border-radius: 7px;
+    background-color: #FFFFFF;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-select-sm + .select2-container--default .select2-selection--single {
+    height: 31px !important;
+    min-height: 31px !important;
+    border-radius: 7px !important;
+    font-size: 0.81rem !important;
+}
+
+.form-select-sm + .select2-container--default .select2-selection--single .select2-selection__rendered {
+    line-height: 29px !important;
+    padding-left: 0.65rem !important;
+    padding-right: 1.85rem !important;
+    color: #0F172A !important;
+    font-weight: 500;
+}
+
+.form-select-sm + .select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 29px !important;
+    right: 6px !important;
+}
+
+.form-select-sm + .select2-container--default .select2-selection--single .select2-selection__clear {
+    height: 29px !important;
+    line-height: 28px !important;
+    margin-right: 4px;
+    color: #94A3B8;
+}
+
+.form-select-sm + .select2-container--default .select2-selection--single .select2-selection__clear:hover {
+    color: #FD5523;
+}
+
+.select2-container--default .select2-dropdown {
+    border: 1px solid #CBD5E1 !important;
+    border-radius: 10px !important;
+    box-shadow: 0 12px 28px rgba(4, 30, 37, 0.14) !important;
+    overflow: hidden;
+    margin-top: 4px;
+}
+
+.select2-container--default .select2-search--dropdown {
+    padding: 6px 8px;
+    background: #F8FAFC;
+    border-bottom: 1px solid #E2E8F0;
+}
+
+.select2-container--default .select2-search--dropdown .select2-search__field {
+    border: 1px solid #CBD5E1 !important;
+    border-radius: 6px !important;
+    padding: 4px 8px !important;
+    font-size: 0.8rem;
+}
+
+.select2-container--default .select2-search--dropdown .select2-search__field:focus {
+    border-color: #062E39 !important;
+    outline: none;
+}
+
+.select2-container--default .select2-results__option {
+    padding: 7px 12px !important;
+    font-size: 0.81rem !important;
+    color: #1E293B;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.select2-container--default .select2-results__option[aria-selected=true] {
+    background-color: rgba(253, 85, 35, 0.1) !important;
+    color: #FD5523 !important;
+    font-weight: 600;
+}
+
+.select2-container--default .select2-results__option--highlighted[aria-selected] {
+    background-color: #062E39 !important;
+    color: #FFFFFF !important;
+}
+
+.select2-container--default .select2-selection--multiple {
+    border: 1px solid #CBD5E1 !important;
+    border-radius: 7px !important;
+    min-height: 34px !important;
+    padding: 2px 6px;
+}
+
+.select2-container--default.select2-container--focus .select2-selection--multiple {
+    border-color: #062E39 !important;
+    box-shadow: 0 0 0 3px rgba(6, 46, 57, 0.09) !important;
+}
+
+.select2-container--default .select2-selection--multiple .select2-selection__choice {
+    background-color: #062E39 !important;
+    border: none !important;
+    color: #FFFFFF !important;
+    border-radius: 5px !important;
+    font-size: 0.76rem;
+    padding: 2px 8px !important;
+}
+
+.select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+    color: rgba(255, 255, 255, 0.75) !important;
+    margin-right: 4px !important;
+}
+
+.select2-container--default .select2-selection--multiple .select2-selection__choice__remove:hover {
+    color: #FD5523 !important;
+}
+
+.fuel-hero .select2-container {
+    min-width: 185px;
+}
+
+.fuel-hero .select2-container--default .select2-selection--single {
+    background-color: rgba(255, 255, 255, 0.96) !important;
+    border-color: rgba(255, 255, 255, 0.25) !important;
+}
+
+select.form-select:focus {
+    border-color: #062E39;
+    box-shadow: 0 0 0 0.15rem rgba(6, 46, 57, 0.14);
+}
