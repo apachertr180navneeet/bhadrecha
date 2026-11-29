@@ -10581,3 +10581,50 @@ select.form-select:focus {
 .erp-modal-body .form-select-sm + .select2-container--default .select2-selection--single .select2-selection__arrow {
     height: 34px !important;
 }
+
+/* --- ERP Segmented Filter Tabs --- */
+.erp-segmented-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    background: #F1F5F9;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 4px;
+}
+
+.erp-seg-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.38rem 0.78rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #475569;
+    border-radius: 7px;
+    text-decoration: none;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+
+.erp-seg-btn:hover {
+    color: #041E25;
+    background: rgba(255, 255, 255, 0.75);
+}
+
+.erp-seg-btn.active {
+    background: #041E25;
+    color: #FFFFFF;
+    box-shadow: 0 2px 6px rgba(4, 30, 37, 0.18);
+}
+
+.erp-seg-btn.active.seg-danger {
+    background: #DC2626;
+    color: #FFFFFF;
+}
+
+.erp-seg-btn.active.seg-orange {
+    background: #FD5523;
+    color: #FFFFFF;
+}
