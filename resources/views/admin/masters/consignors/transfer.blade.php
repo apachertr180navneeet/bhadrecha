@@ -1,62 +1,104 @@
 @extends('admin.layouts.app')
 
 @section('content')
-<div class="container-fluid flex-grow-1 container-p-y">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-        <div>
-            <h5 class="mb-0">Transfer Consignor</h5>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb breadcrumb-style1 mb-0 mt-1">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Home</a></li>
-                    <li class="breadcrumb-item"><a href="{{ route('admin.masters.consignors.index') }}">Consignors</a></li>
-                    <li class="breadcrumb-item active">Transfer</li>
-                </ol>
-            </nav>
+<div class="container-fluid flex-grow-1 container-p-y fuel-outstanding-wrap">
+
+    {{-- Compact Hero Header --}}
+    <div class="fuel-hero mb-3">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 position-relative fuel-hero-inner">
+            <div class="d-flex align-items-center gap-3">
+                <span class="fuel-hero-icon"><i class="bx bx-transfer-alt"></i></span>
+                <div>
+                    <h4 class="fw-bold text-white mb-1 fuel-hero-title">Transfer Consignor</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Home</a></li>
+                            <li class="breadcrumb-item"><a href="javascript:void(0);">Masters</a></li>
+                            <li class="breadcrumb-item"><a href="{{ route('admin.masters.consignors.index') }}">Consignors</a></li>
+                            <li class="breadcrumb-item active">Transfer</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <a href="{{ route('admin.masters.consignors.index') }}" class="btn btn-erp-glass-back btn-sm">
+                    <i class="bx bx-arrow-back me-1"></i> Back to List
+                </a>
+            </div>
         </div>
     </div>
-    <div class="card">
-        <div class="card-body">
-            <div class="alert alert-info">
-                <strong>Transferring:</strong> {{ $consignor->name }} ({{ $consignor->phone }})<br>
-                <strong>Current Company:</strong> {{ $consignor->company->name ?? 'N/A' }} |
-                <strong>Current Branch:</strong> {{ $consignor->branch->name ?? 'N/A' }}
+
+    {{-- Transfer Panel --}}
+    <div class="billing-panel-card">
+        <div class="billing-panel-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0"><i class="bx bx-buildings me-2"></i>Transfer Consignor Ownership</h5>
+            <span class="billing-panel-count">{{ $consignor->name }}</span>
+        </div>
+        <div class="card-body p-3">
+            <div class="erp-ledger-note mb-3">
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <span class="small text-muted fw-semibold d-block">Transferring Consignor</span>
+                        <strong class="text-dark">{{ $consignor->name }}</strong>
+                        @if($consignor->phone)
+                            <span class="small text-muted">({{ $consignor->phone }})</span>
+                        @endif
+                    </div>
+                    <div class="col-md-4">
+                        <span class="small text-muted fw-semibold d-block">Current Company</span>
+                        <strong class="text-dark">{{ $consignor->company->name ?? 'N/A' }}</strong>
+                    </div>
+                    <div class="col-md-4">
+                        <span class="small text-muted fw-semibold d-block">Current Branch</span>
+                        <strong class="text-dark">{{ $consignor->branch->name ?? 'N/A' }}</strong>
+                    </div>
+                </div>
             </div>
+
             <form method="POST" action="{{ route('admin.masters.consignors.transfer.update', $consignor->id) }}">
-                @csrf @method('PUT')
-                @if(auth()->user()->isSuperAdmin())
-                <div class="row g-3 mb-3">
-                    <div class="col-md-6">
-                        <label class="form-label">Transfer to Company *</label>
-                        <select name="company_id" id="company_id" class="form-select" required>
-                            <option value="">Select Company</option>
-                            @foreach($companies as $c)
-                            <option value="{{ $c->id }}" {{ $consignor->company_id == $c->id ? 'selected' : '' }}>{{ $c->name }}</option>
-                            @endforeach
-                        </select>
+                @csrf
+                @method('PUT')
+
+                <div class="billing-panel-box-white mb-3">
+                    <div class="billing-sec-title">
+                        <i class="bx bx-right-arrow-circle"></i> Destination Assignment
                     </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Transfer to Branch</label>
-                        <select name="branch_id" id="branch_id" class="form-select">
-                            <option value="">Select Branch</option>
-                        </select>
+                    @if(auth()->user()->isSuperAdmin())
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-dark mb-1">Transfer to Company <span class="text-danger">*</span></label>
+                            <select name="company_id" id="company_id" class="form-select form-select-sm" required>
+                                <option value="">Select Company</option>
+                                @foreach($companies as $c)
+                                <option value="{{ $c->id }}" {{ $consignor->company_id == $c->id ? 'selected' : '' }}>{{ $c->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-dark mb-1">Transfer to Branch</label>
+                            <select name="branch_id" id="branch_id" class="form-select form-select-sm">
+                                <option value="">Select Branch</option>
+                            </select>
+                        </div>
                     </div>
+                    @else
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-dark mb-1">Transfer to Branch</label>
+                            <select name="branch_id" id="branch_id" class="form-select form-select-sm">
+                                <option value="">Select Branch</option>
+                                @foreach($branches as $b)
+                                <option value="{{ $b->id }}" {{ $consignor->branch_id == $b->id ? 'selected' : '' }}>{{ $b->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+                    @endif
                 </div>
-                @else
-                <div class="row g-3 mb-3">
-                    <div class="col-md-6">
-                        <label class="form-label">Transfer to Branch</label>
-                        <select name="branch_id" id="branch_id" class="form-select">
-                            <option value="">Select Branch</option>
-                            @foreach($branches as $b)
-                            <option value="{{ $b->id }}" {{ $consignor->branch_id == $b->id ? 'selected' : '' }}>{{ $b->name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                </div>
-                @endif
-                <div class="mt-4 d-grid gap-2 d-md-flex">
-                    <button type="submit" class="btn btn-warning"><i class="bx bx-transfer-alt"></i> Transfer Consignor</button>
-                    <a href="{{ route('admin.masters.consignors.index') }}" class="btn btn-secondary">Cancel</a>
+
+                <div class="d-flex flex-wrap justify-content-end gap-2 pt-2 border-top">
+                    <a href="{{ route('admin.masters.consignors.index') }}" class="btn btn-outline-secondary erp-btn-cancel btn-sm">Cancel</a>
+                    <button type="submit" class="btn btn-erp-orange btn-sm"><i class="bx bx-transfer-alt me-1"></i> Transfer Consignor</button>
                 </div>
             </form>
         </div>
