@@ -16,6 +16,7 @@
         <link rel="stylesheet" href="{{asset('assets/admin/vendor/css/core.css')}}" class="template-customizer-core-css" />
         <link rel="stylesheet" href="{{asset('assets/admin/vendor/css/theme-default.css')}}" class="template-customizer-theme-css" />
         <link rel="stylesheet" href="{{asset('assets/admin/css/demo.css')}}" />
+        <link rel="stylesheet" href="{{ asset('assets/admin/css/custom.css') }}?v={{ filemtime(public_path('assets/admin/css/custom.css')) }}" />
         <link rel="stylesheet" href="{{asset('assets/admin/vendor/libs/perfect-scrollbar/perfect-scrollbar.css')}}" />
         <link rel="stylesheet" href="{{asset('assets/admin/vendor/css/pages/page-auth.css')}}" />
         <script src="{{asset('assets/admin/vendor/js/helpers.js')}}"></script>

@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Models\City;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Cache;
 use Mail, DB, Hash, Validator, Session, File,Exception;
 use PragmaRX\Google2FA\Google2FA;
 
@@ -116,12 +117,21 @@ class AdminAuthController extends Controller
             return redirect()->route('admin.login')->with('error', 'Account not found or 2FA disabled.');
         }
 
+        $otp = $request->one_time_password;
+        $cacheKey = '2fa_used_otp_' . $user->id . '_' . $otp;
+        if (Cache::has($cacheKey)) {
+            return back()->with('error', 'This Google Authenticator code has already been used. Please wait for the next code.');
+        }
+
         $secret = TwoFactorController::decryptSecret($user->google2fa_secret);
         $google2fa = new Google2FA();
 
-        if (!$secret || !$google2fa->verifyKey($secret, $request->one_time_password)) {
+        // window = 0 ensures only the current 30-second token is valid (previous expired tokens are rejected)
+        if (!$secret || !$google2fa->verifyKey($secret, $otp, 0)) {
             return back()->with('error', 'Invalid 6-digit Google Authenticator code. Please try again.');
         }
+
+        Cache::put($cacheKey, true, 60);
 
         session()->forget('2fa_user_id');
         Auth::login($user);
