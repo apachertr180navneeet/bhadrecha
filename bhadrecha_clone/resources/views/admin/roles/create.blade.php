@@ -1,135 +1,183 @@
 @extends('admin.layouts.app')
 
 @section('content')
-<div class="container-fluid flex-grow-1 container-p-y">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-3">
-        <div>
-            <h5 class="fw-bold mb-1">Add Role</h5>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb breadcrumb-style1 mb-0">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
-                    <li class="breadcrumb-item"><a href="{{ route('admin.roles.index') }}">Roles</a></li>
-                    <li class="breadcrumb-item active">Add</li>
-                </ol>
-            </nav>
-        </div>
-        <div class="d-flex gap-2">
-            <a href="{{ route('admin.roles.index') }}" class="btn btn-outline-secondary">Cancel</a>
-            <button type="submit" form="role-form" class="btn btn-primary"><i class="bx bx-save me-1"></i> Save Role</button>
+@php
+    $selectedPermissions = old('permissions', []);
+    $actionLabels = ['view' => 'View', 'create' => 'Add', 'edit' => 'Edit', 'delete' => 'Delete'];
+    $permissionRows = [];
+    $otherPermissions = [];
+    foreach ($permissions as $entity => $perms) {
+        foreach ($perms as $perm) {
+            $parts = explode(' ', $perm->name);
+            $action = array_shift($parts);
+            if (array_key_exists($action, $actionLabels)) {
+                $permissionRows[$entity][$action] = $perm;
+            } else {
+                $otherPermissions[$entity][] = $perm;
+            }
+        }
+    }
+@endphp
+
+<div class="container-fluid flex-grow-1 container-p-y fuel-outstanding-wrap">
+
+    {{-- Compact Hero Header --}}
+    <div class="fuel-hero mb-3">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 position-relative">
+            <div class="d-flex align-items-center gap-3">
+                <span class="fuel-hero-icon"><i class="bx bx-shield-plus"></i></span>
+                <div>
+                    <h4 class="fw-bold text-white mb-1 fuel-hero-title">Add Role</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb fuel-breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+                            <li class="breadcrumb-item"><a href="{{ route('admin.roles.index') }}">Roles</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Add Role</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ route('admin.roles.index') }}" class="btn btn-erp-glass-back btn-sm">
+                    <i class="bx bx-arrow-back me-1"></i>Back to List
+                </a>
+            </div>
         </div>
     </div>
 
-    <div class="card">
-        <div class="card-body">
-            <form id="role-form" action="{{ route('admin.roles.store') }}" method="POST">
-                @csrf
-                <div class="row g-3 mb-4">
-                    <div class="col-md-6">
-                        <label class="form-label">Role Name <span class="text-danger">*</span></label>
-                        <input type="text" name="name" class="form-control @error('name') is-invalid @enderror" value="{{ old('name') }}" placeholder="e.g. Branch Manager" required>
-                        @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
+    <form id="role-form" action="{{ route('admin.roles.store') }}" method="POST">
+        @csrf
+
+        <div class="card billing-panel-card border-0 mb-3">
+            <div class="card-body p-3 p-md-4">
+
+                {{-- Role Name Section --}}
+                <div class="billing-panel-box-white mb-3">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <i class="bx bx-id-card text-primary"></i>
+                        <h6 class="mb-0 fw-semibold">Role Details</h6>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6 col-lg-5">
+                            <label class="form-label small fw-semibold mb-1" for="role_name">
+                                Role Name <span class="text-danger">*</span>
+                            </label>
+                            <input type="text"
+                                   id="role_name"
+                                   name="name"
+                                   class="form-control form-control-sm @error('name') is-invalid @enderror"
+                                   value="{{ old('name') }}"
+                                   placeholder="e.g. Branch Manager, Accountant"
+                                   required>
+                            @error('name')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
                     </div>
                 </div>
 
-                <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-3">
-                    <div>
-                        <label class="form-label fw-semibold mb-1">Permissions</label>
-                        <div class="permissions-info">
-                            <div class="d-flex align-items-center gap-2 mb-1">
-                                <span class="badge bg-primary bg-opacity-10 text-primary">Module Matrix</span>
-                                <span class="text-muted small">Assign access by module and action for clearer control.</span>
+                {{-- Permissions Matrix Section --}}
+                <div class="billing-panel-box">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bx bx-lock-alt text-primary"></i>
+                            <h6 class="mb-0 fw-semibold">Permissions Matrix</h6>
+                        </div>
+                        <div class="col-12 col-md-5 col-lg-4">
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text bg-white border-end-0">
+                                    <i class="bx bx-search text-muted"></i>
+                                </span>
+                                <input type="text"
+                                       id="permission_search"
+                                       class="form-control form-control-sm border-start-0"
+                                       placeholder="Search module or permission...">
+                                <button type="button"
+                                        class="btn btn-outline-secondary btn-sm d-none"
+                                        id="clear_permission_search"
+                                        title="Clear search">
+                                    <i class="bx bx-x"></i>
+                                </button>
                             </div>
-                            <div class="small">Use row selectors to grant all actions on a module, or choose actions individually.</div>
                         </div>
                     </div>
-                    <div style="min-width: 280px;" class="align-self-md-end mb-1">
-                        <div class="input-group input-group-merge shadow-sm">
-                            <span class="input-group-text bg-white"><i class="bx bx-search text-muted"></i></span>
-                            <input type="text" id="permission_search" class="form-control" placeholder="Search modules or permissions..." autocomplete="off">
-                            <button type="button" class="btn btn-outline-secondary d-none" id="clear_permission_search" title="Clear search">
-                                <i class="bx bx-x"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>
 
-                @php
-                    $selectedPermissions = old('permissions', []);
-                    $actionLabels = ['view' => 'View', 'create' => 'Add', 'edit' => 'Edit', 'delete' => 'Delete'];
-                    $permissionRows = [];
-                    $otherPermissions = [];
-                    foreach ($permissions as $entity => $perms) {
-                        foreach ($perms as $perm) {
-                            $parts = explode(' ', $perm->name);
-                            $action = array_shift($parts);
-                            if (array_key_exists($action, $actionLabels)) {
-                                $permissionRows[$entity][$action] = $perm;
-                            } else {
-                                $otherPermissions[$entity][] = $perm;
-                            }
-                        }
-                    }
-                @endphp
-
-                <div class="table-responsive mb-3">
-                    <table class="table table-bordered permissions-table">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Module</th>
-                                <th class="text-center">
-                                    <div class="form-check mb-0">
-                                        <input class="form-check-input all-select-all" type="checkbox" id="select_all_permissions">
-                                        <label class="form-check-label" for="select_all_permissions">All</label>
-                                    </div>
-                                </th>
-                                @foreach($actionLabels as $label)
-                                    <th class="text-center">{{ $label }}</th>
-                                @endforeach
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach($permissionRows as $entity => $rowPermissions)
-                                @php $rowSlug = Illuminate\Support\Str::slug($entity, '_'); @endphp
-                                <tr data-entity="{{ $rowSlug }}">
-                                    <td>
-                                        <span class="module-chip">{{ ucwords($entity) }}</span>
-                                    </td>
-                                    <td class="text-center">
-                                        <div class="form-check mb-0">
-                                            <input class="form-check-input row-select-all" type="checkbox" data-row="{{ $rowSlug }}" id="row_all_{{ $rowSlug }}">
+                    <div class="table-responsive mb-3">
+                        <table class="table table-sm table-bordered fuel-table permissions-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Module</th>
+                                    <th class="text-center" width="90">
+                                        <div class="form-check d-inline-flex align-items-center gap-1 mb-0">
+                                            <input class="form-check-input all-select-all" type="checkbox" id="select_all_permissions">
+                                            <label class="form-check-label" for="select_all_permissions">All</label>
                                         </div>
-                                    </td>
-                                    @foreach(array_keys($actionLabels) as $actionKey)
-                                        <td class="text-center">
-                                            @if(isset($rowPermissions[$actionKey]))
-                                                <div class="form-check mb-0">
-                                                    <input class="form-check-input permissions-checkbox entity-checkbox entity-{{ $rowSlug }}" type="checkbox" name="permissions[]" value="{{ $rowPermissions[$actionKey]->id }}" id="perm_{{ $rowPermissions[$actionKey]->id }}" {{ in_array($rowPermissions[$actionKey]->id, $selectedPermissions) ? 'checked' : '' }}>
-                                                </div>
-                                            @else
-                                                &mdash;
-                                            @endif
-                                        </td>
+                                    </th>
+                                    @foreach($actionLabels as $label)
+                                        <th class="text-center" width="95">{{ $label }}</th>
                                     @endforeach
                                 </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
+                            </thead>
+                            <tbody>
+                                @foreach($permissionRows as $entity => $rowPermissions)
+                                    @php $rowSlug = Illuminate\Support\Str::slug($entity, '_'); @endphp
+                                    <tr data-entity="{{ $rowSlug }}">
+                                        <td>
+                                            <span class="module-chip fw-medium">{{ ucwords($entity) }}</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <div class="form-check d-inline-block mb-0">
+                                                <input class="form-check-input row-select-all"
+                                                       type="checkbox"
+                                                       data-row="{{ $rowSlug }}"
+                                                       id="row_all_{{ $rowSlug }}">
+                                            </div>
+                                        </td>
+                                        @foreach(array_keys($actionLabels) as $actionKey)
+                                            <td class="text-center">
+                                                @if(isset($rowPermissions[$actionKey]))
+                                                    <div class="form-check d-inline-block mb-0">
+                                                        <input class="form-check-input permissions-checkbox entity-checkbox entity-{{ $rowSlug }}"
+                                                               type="checkbox"
+                                                               name="permissions[]"
+                                                               value="{{ $rowPermissions[$actionKey]->id }}"
+                                                               id="perm_{{ $rowPermissions[$actionKey]->id }}"
+                                                               {{ in_array($rowPermissions[$actionKey]->id, $selectedPermissions) ? 'checked' : '' }}>
+                                                    </div>
+                                                @else
+                                                    <span class="text-muted">&mdash;</span>
+                                                @endif
+                                            </td>
+                                        @endforeach
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
 
-                @if(count($otherPermissions))
-                    <div class="card mb-3 border shadow-sm" id="other_permissions_container">
-                        <div class="card-header bg-light fw-semibold">Other Permissions</div>
-                        <div class="card-body">
+                    @if(count($otherPermissions))
+                        <div class="billing-panel-box-white mt-3" id="other_permissions_container">
+                            <div class="d-flex align-items-center gap-2 mb-3">
+                                <i class="bx bx-customize text-primary"></i>
+                                <h6 class="mb-0 fw-semibold">Other Permissions</h6>
+                            </div>
                             <div class="row g-3">
                                 @foreach($otherPermissions as $entity => $perms)
                                     <div class="col-12 other-permission-group" data-entity="{{ strtolower($entity) }}">
-                                        <div class="fw-semibold mb-2 text-primary">{{ ucwords($entity) }}</div>
+                                        <div class="small fw-semibold text-primary text-uppercase mb-2">{{ ucwords($entity) }}</div>
                                         <div class="row g-2">
                                             @foreach($perms as $perm)
                                                 <div class="col-md-3 col-sm-6 other-permission-item">
                                                     <div class="form-check">
-                                                        <input class="form-check-input permissions-checkbox" type="checkbox" name="permissions[]" value="{{ $perm->id }}" id="perm_{{ $perm->id }}" {{ in_array($perm->id, $selectedPermissions) ? 'checked' : '' }}>
-                                                        <label class="form-check-label text-wrap" for="perm_{{ $perm->id }}">{{ ucfirst($perm->name) }}</label>
+                                                        <input class="form-check-input permissions-checkbox"
+                                                               type="checkbox"
+                                                               name="permissions[]"
+                                                               value="{{ $perm->id }}"
+                                                               id="perm_{{ $perm->id }}"
+                                                               {{ in_array($perm->id, $selectedPermissions) ? 'checked' : '' }}>
+                                                        <label class="form-check-label small text-wrap" for="perm_{{ $perm->id }}">
+                                                            {{ ucfirst($perm->name) }}
+                                                        </label>
                                                     </div>
                                                 </div>
                                             @endforeach
@@ -138,12 +186,26 @@
                                 @endforeach
                             </div>
                         </div>
-                    </div>
-                @endif
-                @error('permissions')<div class="text-danger small mb-3">{{ $message }}</div>@enderror
-            </form>
+                    @endif
+
+                    @error('permissions')
+                        <div class="text-danger small mt-2">{{ $message }}</div>
+                    @enderror
+                </div>
+
+            </div>
+
+            <div class="card-footer d-flex justify-content-end gap-2 bg-transparent border-top px-3 px-md-4 py-3">
+                <a href="{{ route('admin.roles.index') }}" class="btn erp-btn-cancel btn-sm">
+                    <i class="bx bx-x me-1"></i>Cancel
+                </a>
+                <button type="submit" class="btn btn-erp-orange btn-sm">
+                    <i class="bx bx-save me-1"></i>Save Role
+                </button>
+            </div>
         </div>
-    </div>
+    </form>
+
 </div>
 @endsection
 
@@ -157,7 +219,7 @@ function updatePermissionState() {
         allSelect.checked = allCheckboxes.length > 0 && allCheckedCount === allCheckboxes.length;
     }
 
-    document.querySelectorAll('.permissions-table tbody tr').forEach(function(row) {
+    document.querySelectorAll('.permissions-table tbody tr:not(#no_permission_match_row)').forEach(function(row) {
         var rowCheckboxes = row.querySelectorAll('.entity-checkbox');
         var rowChecked = row.querySelectorAll('.entity-checkbox:checked');
         var rowSelect = row.querySelector('.row-select-all');
@@ -213,7 +275,7 @@ document.addEventListener('DOMContentLoaded', function() {
             rows.forEach(function(row) {
                 var text = row.textContent.toLowerCase();
                 var match = text.indexOf(query) !== -1;
-                row.style.display = match ? '' : 'none';
+                row.classList.toggle('d-none', !match);
                 if (match) hasMatrixMatch = true;
             });
 
@@ -227,10 +289,10 @@ document.addEventListener('DOMContentLoaded', function() {
                     tbody.appendChild(noMatchRow);
                 } else {
                     noMatchRow.querySelector('td').innerHTML = '<i class="bx bx-search-alt-2 fs-3 d-block mb-1"></i>No modules matching "' + query + '"';
-                    noMatchRow.style.display = '';
+                    noMatchRow.classList.remove('d-none');
                 }
             } else if (noMatchRow) {
-                noMatchRow.style.display = 'none';
+                noMatchRow.classList.add('d-none');
             }
 
             // 2. Filter Other Permissions
@@ -245,23 +307,19 @@ document.addEventListener('DOMContentLoaded', function() {
                 items.forEach(function(item) {
                     var itemText = item.textContent.toLowerCase();
                     var itemMatch = groupText.indexOf(query) !== -1 || itemText.indexOf(query) !== -1;
-                    item.style.display = itemMatch ? '' : 'none';
+                    item.classList.toggle('d-none', !itemMatch);
                     if (itemMatch) {
                         groupHasMatch = true;
                         hasAnyOtherMatch = true;
                     }
                 });
 
-                group.style.display = groupHasMatch ? '' : 'none';
+                group.classList.toggle('d-none', !groupHasMatch);
             });
 
             var otherContainer = document.getElementById('other_permissions_container');
             if (otherContainer) {
-                if (query !== '' && !hasAnyOtherMatch) {
-                    otherContainer.style.display = 'none';
-                } else {
-                    otherContainer.style.display = '';
-                }
+                otherContainer.classList.toggle('d-none', query !== '' && !hasAnyOtherMatch);
             }
         });
     }
