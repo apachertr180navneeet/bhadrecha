@@ -10709,3 +10709,129 @@ select.form-select:focus {
     border-radius: 10px;
     overflow: hidden;
 }
+
+/* ==========================================================================
+   Global ERP Theme Override (Replaces Default Purple #696cff Everywhere)
+   ========================================================================== */
+:root {
+    --bs-primary: #062E39;
+    --bs-primary-rgb: 6, 46, 57;
+    --bs-link-color: #062E39;
+    --bs-link-hover-color: #FD5523;
+}
+
+a {
+    color: #062E39;
+}
+
+a:hover {
+    color: #FD5523;
+}
+
+.text-primary {
+    color: #062E39 !important;
+}
+
+.bg-primary {
+    background-color: #062E39 !important;
+}
+
+.border-primary {
+    border-color: #062E39 !important;
+}
+
+.bg-label-primary {
+    background-color: rgba(6, 46, 57, 0.1) !important;
+    color: #062E39 !important;
+}
+
+.btn-primary {
+    background-color: #062E39 !important;
+    border-color: #062E39 !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 2px 6px rgba(6, 46, 57, 0.22);
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active {
+    background-color: #0A4150 !important;
+    border-color: #0A4150 !important;
+    color: #FFFFFF !important;
+}
+
+.btn-outline-primary {
+    color: #062E39 !important;
+    border-color: #062E39 !important;
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus,
+.btn-outline-primary:active {
+    background-color: #062E39 !important;
+    border-color: #062E39 !important;
+    color: #FFFFFF !important;
+}
+
+.nav-pills .nav-link,
+.nav-tabs .nav-link {
+    color: #475569;
+}
+
+.nav-pills .nav-link:not(.active):hover,
+.nav-pills .nav-link:not(.active):focus,
+.nav-tabs .nav-link:not(.active):hover,
+.nav-tabs .nav-link:not(.active):focus {
+    color: #FD5523 !important;
+    background-color: rgba(253, 85, 35, 0.08) !important;
+}
+
+.nav-pills .nav-link.active,
+.nav-pills .show > .nav-link {
+    background-color: #062E39 !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 2px 8px rgba(6, 46, 57, 0.22) !important;
+}
+
+.form-check-input:checked {
+    background-color: #062E39 !important;
+    border-color: #062E39 !important;
+}
+
+.form-check-input:focus {
+    border-color: #062E39 !important;
+    box-shadow: 0 0 0 0.2rem rgba(6, 46, 57, 0.14) !important;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #062E39 !important;
+    box-shadow: 0 0 0 0.2rem rgba(6, 46, 57, 0.12) !important;
+}
+
+.page-item.active .page-link,
+.pagination .page-item.active .page-link {
+    background-color: #062E39 !important;
+    border-color: #062E39 !important;
+    color: #FFFFFF !important;
+}
+
+.page-link {
+    color: #062E39;
+}
+
+.page-link:hover {
+    color: #FD5523;
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus {
+    background-color: rgba(6, 46, 57, 0.06) !important;
+    color: #062E39 !important;
+}
+
+.dropdown-item.active,
+.dropdown-item:active {
+    background-color: #062E39 !important;
+    color: #FFFFFF !important;
+}
