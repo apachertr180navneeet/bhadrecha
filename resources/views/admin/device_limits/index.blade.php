@@ -240,15 +240,15 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-4">
-                <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="erp-modal-user-bar d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                     <div>
                         <div class="fw-bold text-dark fs-6" id="dev-user-name"></div>
                         <div class="small text-muted" id="dev-user-email"></div>
                     </div>
-                    <span class="badge bg-label-primary" id="dev-limit-badge"></span>
+                    <span class="badge bg-label-primary px-3 py-2" id="dev-limit-badge"></span>
                 </div>
 
-                <ul class="nav nav-tabs mb-3" role="tablist">
+                <ul class="nav nav-pills erp-modal-tabs gap-2 mb-3" role="tablist">
                     <li class="nav-item">
                         <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-active-devices" type="button" role="tab">
                             <i class="bx bx-laptop me-1"></i> Active Devices
@@ -268,10 +268,10 @@
 
                 <div class="tab-content p-0">
                     <div class="tab-pane fade show active" id="tab-active-devices" role="tabpanel">
-                        <div id="dev-list-container"></div>
+                        <div id="dev-list-container" class="erp-modal-table-wrap"></div>
                     </div>
                     <div class="tab-pane fade" id="tab-login-history" role="tabpanel">
-                        <div id="dev-history-container"></div>
+                        <div id="dev-history-container" class="erp-modal-table-wrap"></div>
                     </div>
                     <div class="tab-pane fade" id="tab-geo-map" role="tabpanel">
                         <div id="geo-map-status" class="small text-muted mb-2"></div>
@@ -373,9 +373,12 @@
             return;
         }
 
-        let html = '<div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th>Device</th><th>Type</th><th>Device ID</th><th>IP &amp; Location</th><th>Last Active</th><th class="text-end">Action</th></tr></thead><tbody>';
+        let html = '<div class="table-responsive"><table class="table table-hover table-sm align-middle mb-0"><thead class="table-light"><tr><th>Device</th><th>Type</th><th>Device ID</th><th>IP &amp; Location</th><th>Last Active</th><th class="text-end">Action</th></tr></thead><tbody>';
         devices.forEach(dev => {
             const currentBadge = dev.is_current ? ' <span class="badge bg-label-success ms-1">Current</span>' : '';
+            const subLine = (dev.os && dev.os !== '-') || (dev.browser && dev.browser !== '-')
+                ? `<div class="text-muted small">${escapeHtml(dev.os)} &middot; ${escapeHtml(dev.browser)}</div>`
+                : '';
             const actionBtn = dev.is_current
                 ? '<span class="text-muted small">Active</span>'
                 : `<form action="{{ url('admin/device-limits/device') }}/${dev.id}/revoke" method="POST" class="d-inline">@csrf<button type="submit" class="btn btn-xs btn-danger">Logout</button></form>`;
@@ -383,7 +386,7 @@
             html += `<tr>
                 <td>
                     <div class="fw-semibold text-dark">${escapeHtml(dev.device_name)}${currentBadge}</div>
-                    <div class="text-muted small">${escapeHtml(dev.os)} &middot; ${escapeHtml(dev.browser)}</div>
+                    ${subLine}
                 </td>
                 <td><span class="badge bg-label-info text-uppercase">${escapeHtml(dev.device_type)}</span></td>
                 <td><code class="small">${escapeHtml(dev.device_id).slice(0, 16)}</code></td>

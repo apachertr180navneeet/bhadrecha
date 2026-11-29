@@ -10682,3 +10682,30 @@ select.form-select:focus {
     font-size: 0.78rem;
     font-weight: 600;
 }
+
+.erp-modal-user-bar {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+}
+
+.erp-modal-tabs .nav-link {
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.84rem;
+    color: #475569;
+    background: #F1F5F9;
+    padding: 0.5rem 0.95rem;
+}
+
+.erp-modal-tabs .nav-link.active {
+    background: #062E39;
+    color: #FFFFFF;
+}
+
+.erp-modal-table-wrap {
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    overflow: hidden;
+}
