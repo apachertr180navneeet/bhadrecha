@@ -315,6 +315,12 @@
 				</ul>
 			</li>
 
+			@php
+				$headerUserRole = Auth::user() ? (Auth::user()->getRoleNames()->first() ?: ucfirst(Auth::user()->role ?? 'User')) : 'User';
+				if (Auth::user() && Auth::user()->isSuperAdmin() && (strtolower(Auth::user()->slug ?? '') === 'super-admin' || strtolower($headerUserRole) === 'admin')) {
+					$headerUserRole = 'Super Admin';
+				}
+			@endphp
 			<li class="nav-item navbar-dropdown dropdown-user dropdown">
 				<a class="nav-link dropdown-toggle hide-arrow erp-user-pill" href="javascript:void(0);"
 					data-bs-toggle="dropdown">
@@ -323,7 +329,7 @@
 					</div>
 					<div class="erp-user-meta d-none d-sm-flex">
 						<span class="erp-user-name">{{ Auth::user()->full_name ?? 'Admin' }}</span>
-						<span class="erp-user-role">{{ ucfirst(Auth::user()->role ?? 'User') }}</span>
+						<span class="erp-user-role">{{ $headerUserRole }}</span>
 					</div>
 					<i class="bx bx-chevron-down text-muted d-none d-sm-inline" style="font-size: 1rem;"></i>
 				</a>
@@ -342,7 +348,7 @@
 								</div>
 								<div class="flex-grow-1">
 									<span class="fw-medium d-block">{{Auth::user()->full_name}}</span>
-									<small class="text-muted">{{ucfirst(Auth::user()->role)}}</small>
+									<small class="text-muted">{{ $headerUserRole }}</small>
 								</div>
 							</div>
 						</a>

@@ -256,10 +256,16 @@
                     <h5 class="mb-1 fw-bold" style="color: #0F172A; font-size: 1.05rem;">
                         {{ trim(($user->first_name ?? '') . ' ' . ($user->last_name ?? '')) ?: ($user->full_name ?? 'Admin User') }}
                     </h5>
+                    @php
+                        $profileRole = $user->getRoleNames()->first() ?: ucfirst($user->role ?? 'Admin');
+                        if ($user->isSuperAdmin() && (strtolower($user->slug ?? '') === 'super-admin' || strtolower($profileRole) === 'admin')) {
+                            $profileRole = 'Super Admin';
+                        }
+                    @endphp
                     <div class="mb-2">
                         <span class="profile-role-pill">
                             <i class="bx bx-shield-quarter"></i>
-                            {{ ucfirst($user->role ?? 'Admin') }}
+                            {{ $profileRole }}
                         </span>
                     </div>
 
