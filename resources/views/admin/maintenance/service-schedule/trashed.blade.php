@@ -1,34 +1,49 @@
 @extends('admin.layouts.app')
 
 @section('content')
-<div class="container-fluid flex-grow-1 container-p-y">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-3">
-        <div>
-            <h5 class="fw-bold mb-1">Recycle Bin - Service Schedules</h5>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb breadcrumb-style1 mb-0">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
-                    <li class="breadcrumb-item"><a href="#">Maintenance</a></li>
-                    <li class="breadcrumb-item"><a href="{{ route('admin.maintenance.service-schedule.index') }}">Service Schedule</a></li>
-                    <li class="breadcrumb-item active">Recycle Bin</li>
-                </ol>
-            </nav>
-        </div>
-        <div>
-            <a href="{{ route('admin.maintenance.service-schedule.index') }}" class="btn btn-outline-primary"><i class="bx bx-arrow-back me-1"></i> Back</a>
+@php
+    $totalTrashed = method_exists($schedules, 'total') ? $schedules->total() : $schedules->count();
+@endphp
+
+<div class="container-fluid flex-grow-1 container-p-y fuel-outstanding-wrap">
+
+    {{-- Compact Hero Header --}}
+    <div class="fuel-hero mb-3">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 position-relative fuel-hero-inner">
+            <div class="d-flex align-items-center gap-3">
+                <span class="fuel-hero-icon"><i class="bx bx-trash"></i></span>
+                <div>
+                    <h4 class="fw-bold text-white mb-1 fuel-hero-title">Recycle Bin — Service Schedules</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+                            <li class="breadcrumb-item"><a href="javascript:void(0);">Maintenance</a></li>
+                            <li class="breadcrumb-item"><a href="{{ route('admin.maintenance.service-schedule.index') }}">Service Schedule</a></li>
+                            <li class="breadcrumb-item active">Recycle Bin</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <a href="{{ route('admin.maintenance.service-schedule.index') }}" class="btn btn-erp-glass-back btn-sm">
+                    <i class="bx bx-arrow-back me-1"></i> Back to List
+                </a>
+            </div>
         </div>
     </div>
 
-    <div class="card">
-        <div class="card-header">
-            <h5 class="mb-0">Deleted Service Schedules</h5>
+    {{-- Deleted Schedules Table --}}
+    <div class="fuel-table-card">
+        <div class="px-3 py-2 border-bottom bg-light d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h6 class="mb-0 fw-bold text-dark"><i class="bx bx-trash-alt me-1 text-danger"></i>Deleted Service Schedules</h6>
+            <span class="badge bg-label-danger fw-semibold">{{ $totalTrashed }} Deleted</span>
         </div>
         <div class="table-responsive">
-            <table class="table table-hover mb-0">
-                <thead class="table-light">
+            <table class="table fuel-table align-middle mb-0">
+                <thead>
                     <tr>
                         <th>#</th>
-                        <th class="text-center text-nowrap" style="width: 100px;">Action</th>
+                        <th class="text-center text-nowrap">Action</th>
                         <th>Vehicle</th>
                         <th>Service Type</th>
                         <th>Deleted At</th>
@@ -37,33 +52,40 @@
                 <tbody>
                     @forelse($schedules as $schedule)
                     <tr>
-                        <td>{{ $loop->iteration }}</td>
+                        <td class="text-muted fw-semibold">{{ $loop->iteration }}</td>
                         <td class="text-center text-nowrap">
                             @if(auth()->user()->can('delete service schedules') || auth()->user()->isSuperAdmin())
-                            <form method="POST" action="{{ route('admin.maintenance.service-schedule.restore', $schedule->id) }}" class="d-inline">
-                                @csrf
-                                <button type="submit" class="btn btn-sm btn-icon btn-outline-success" title="Restore"><i class="bx bx-refresh"></i></button>
-                            </form>
-                            <form method="POST" action="{{ route('admin.maintenance.service-schedule.force-delete', $schedule->id) }}" class="d-inline" onsubmit="return confirm('Permanently delete this schedule? This cannot be undone.')">
-                                @csrf @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-icon btn-outline-danger" title="Delete Permanently"><i class="bx bx-trash"></i></button>
-                            </form>
+                            <div class="d-inline-flex align-items-center gap-1">
+                                <form method="POST" action="{{ route('admin.maintenance.service-schedule.restore', $schedule->id) }}" class="d-inline">
+                                    @csrf
+                                    <button type="submit" class="btn btn-tbl-action btn-tbl-pay" title="Restore"><i class="bx bx-refresh"></i></button>
+                                </form>
+                                <form method="POST" action="{{ route('admin.maintenance.service-schedule.force-delete', $schedule->id) }}" class="d-inline" onsubmit="return confirm('Permanently delete this schedule? This cannot be undone.')">
+                                    @csrf @method('DELETE')
+                                    <button type="submit" class="btn btn-tbl-action btn-tbl-del" title="Delete Permanently"><i class="bx bx-trash"></i></button>
+                                </form>
+                            </div>
                             @endif
                         </td>
-                        <td>{{ $schedule->vehicle?->vehicle_number ?? 'N/A' }}</td>
-                        <td>{{ $schedule->service_type }}</td>
-                        <td>{{ $schedule->deleted_at->format('d-m-Y h:i A') }}</td>
+                        <td class="text-nowrap">
+                            <span class="billing-lr-pill">{{ $schedule->vehicle?->vehicle_number ?? 'N/A' }}</span>
+                        </td>
+                        <td class="fw-semibold text-dark">{{ $schedule->service_type }}</td>
+                        <td class="text-nowrap text-muted">{{ $schedule->deleted_at->format('d-m-Y h:i A') }}</td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="5" class="text-center text-muted">No deleted schedules</td>
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            <i class="bx bx-trash inv-empty-icon"></i>
+                            No deleted schedules
+                        </td>
                     </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
-        @if(method_exists($schedules, 'links'))
-        <div class="card-footer">
+        @if(method_exists($schedules, 'links') && $schedules->hasPages())
+        <div class="px-3 py-2 border-top bg-light d-flex justify-content-end">
             {{ $schedules->links() }}
         </div>
         @endif
