@@ -227,22 +227,35 @@ document.addEventListener('DOMContentLoaded', function() {
     const expenseArr = chartData.map(d => d.expense);
     const profitArr = chartData.map((d, i) => d.income - d.expense);
 
+    const isMobile = window.innerWidth < 768;
+    const dispMonths = isMobile ? chartMonths.slice(-6).map(m => String(m).split(' ')[0]) : chartMonths;
+    const dispIncome = isMobile ? incomeArr.slice(-6) : incomeArr;
+    const dispExpense = isMobile ? expenseArr.slice(-6) : expenseArr;
+    const dispProfit = isMobile ? profitArr.slice(-6) : profitArr;
+
     const options = {
         series: [
-            { name: 'Income', type: 'bar', data: incomeArr },
-            { name: 'Expenses', type: 'bar', data: expenseArr },
-            { name: 'Profit', type: 'line', data: profitArr }
+            { name: 'Income', type: 'bar', data: dispIncome },
+            { name: 'Expenses', type: 'bar', data: dispExpense },
+            { name: 'Profit', type: 'line', data: dispProfit }
         ],
-        chart: { height: 380, type: 'line', stacked: false, toolbar: { show: false } },
+        chart: { height: isMobile ? 270 : 380, type: 'line', stacked: false, toolbar: { show: false } },
         colors: ['#10b981', '#ef4444', '#062E39'],
-        stroke: { width: [0, 0, 3], curve: 'smooth' },
-        plotOptions: { bar: { columnWidth: '40%', endingShape: 'rounded' } },
+        stroke: { width: isMobile ? [0, 0, 2.5] : [0, 0, 3], curve: 'smooth' },
+        plotOptions: { bar: { columnWidth: isMobile ? '60%' : '40%', endingShape: 'rounded' } },
         fill: { opacity: [0.85, 0.85, 1], gradient: { inverseColors: false, shade: 'light', type: 'vertical', opacityFrom: 0.85, opacityTo: 0.55 } },
-        labels: chartMonths,
-        markers: { size: 0 },
-        yaxis: { labels: { formatter: v => '₹ ' + Math.round(v).toLocaleString('en-IN') } },
+        labels: dispMonths,
+        xaxis: { labels: { rotate: 0, style: { fontSize: isMobile ? '10px' : '11px' } } },
+        markers: { size: isMobile ? [0, 0, 3] : 0 },
+        yaxis: {
+            tickAmount: isMobile ? 4 : 5,
+            labels: {
+                style: { fontSize: isMobile ? '10px' : '11px' },
+                formatter: v => '₹ ' + Math.round(v).toLocaleString('en-IN')
+            }
+        },
         tooltip: { shared: true, intersect: false, y: { formatter: v => '₹ ' + Math.round(v).toLocaleString('en-IN') } },
-        legend: { position: 'top', horizontalAlign: 'center' }
+        legend: { position: 'top', horizontalAlign: 'center', fontSize: isMobile ? '11px' : '12px' }
     };
 
     const chart = new ApexCharts(document.querySelector('#pnlReportChart'), options);

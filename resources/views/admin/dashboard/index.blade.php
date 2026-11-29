@@ -300,14 +300,21 @@ document.addEventListener('DOMContentLoaded', function() {
         netEl.style.color = netProfit >= 0 ? '#062E39' : '#EF4444';
     }
 
+    const isMobile = window.innerWidth < 768;
+    const rawMonths = pnlData.months || [];
+    const chartMonths = isMobile ? rawMonths.slice(-6).map(m => String(m).split(' ')[0]) : rawMonths;
+    const chartIncome = isMobile ? (pnlData.income || []).slice(-6) : (pnlData.income || []);
+    const chartExpense = isMobile ? (pnlData.expense || []).slice(-6) : (pnlData.expense || []);
+    const chartProfit = isMobile ? (profitSeries || []).slice(-6) : (profitSeries || []);
+
     const pnlOptions = {
         series: [
-            { name: 'Income', type: 'bar', data: pnlData.income },
-            { name: 'Expenses', type: 'bar', data: pnlData.expense },
-            { name: 'Profit', type: 'line', data: profitSeries }
+            { name: 'Income', type: 'bar', data: chartIncome },
+            { name: 'Expenses', type: 'bar', data: chartExpense },
+            { name: 'Profit', type: 'line', data: chartProfit }
         ],
         chart: {
-            height: 330,
+            height: isMobile ? 250 : 330,
             type: 'line',
             stacked: false,
             fontFamily: "'Plus Jakarta Sans', 'Public Sans', sans-serif",
@@ -315,18 +322,18 @@ document.addEventListener('DOMContentLoaded', function() {
             zoom: { enabled: false }
         },
         colors: ['#10B981', '#FD5523', '#062E39'],
-        stroke: { width: [0, 0, 3], curve: 'smooth' },
+        stroke: { width: isMobile ? [0, 0, 2.5] : [0, 0, 3], curve: 'smooth' },
         plotOptions: {
             bar: {
-                columnWidth: '52%',
-                borderRadius: 5,
+                columnWidth: isMobile ? '62%' : '52%',
+                borderRadius: isMobile ? 4 : 5,
                 borderRadiusApplication: 'end'
             }
         },
         grid: {
             borderColor: '#E2E8F0',
             strokeDashArray: 4,
-            padding: { left: 8, right: 8 }
+            padding: isMobile ? { left: 2, right: 4 } : { left: 8, right: 8 }
         },
         annotations: {
             yaxis: [{
@@ -336,23 +343,25 @@ document.addEventListener('DOMContentLoaded', function() {
             }]
         },
         fill: { opacity: [0.92, 0.92, 1] },
-        labels: pnlData.months,
+        labels: chartMonths,
         xaxis: {
             axisBorder: { show: false },
             axisTicks: { show: false },
             labels: {
-                style: { colors: '#64748B', fontSize: '11px', fontWeight: 600 }
+                rotate: 0,
+                style: { colors: '#64748B', fontSize: isMobile ? '10px' : '11px', fontWeight: 600 }
             }
         },
         markers: {
-            size: [0, 0, 4],
+            size: isMobile ? [0, 0, 3.5] : [0, 0, 4],
             strokeColors: '#ffffff',
             strokeWidth: 2,
             hover: { size: 6 }
         },
         yaxis: {
+            tickAmount: isMobile ? 4 : 5,
             labels: {
-                style: { colors: '#64748B', fontSize: '11px', fontWeight: 600 },
+                style: { colors: '#64748B', fontSize: isMobile ? '10px' : '11px', fontWeight: 600 },
                 formatter: v => formatInrCompact(v)
             }
         },
@@ -364,21 +373,11 @@ document.addEventListener('DOMContentLoaded', function() {
         },
         legend: {
             position: 'top',
-            horizontalAlign: 'right',
-            fontSize: '12px',
+            horizontalAlign: isMobile ? 'center' : 'right',
+            fontSize: isMobile ? '11px' : '12px',
             fontWeight: 600,
             markers: { radius: 12 }
-        },
-        responsive: [{
-            breakpoint: 576,
-            options: {
-                chart: { height: 270 },
-                legend: { position: 'top', horizontalAlign: 'left' },
-                plotOptions: { bar: { columnWidth: '48%' } },
-                markers: { size: 3 },
-                stroke: { width: [0, 0, 2.5], curve: 'smooth' }
-            }
-        }]
+        }
     };
 
     const pnlChart = new ApexCharts(document.querySelector('#profitLossChart'), pnlOptions);

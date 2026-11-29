@@ -10652,7 +10652,7 @@ select.form-select:focus {
 
 @media (max-width: 767.98px) {
     .erp-chart-scroll .erp-chart-min-w {
-        min-width: 560px;
+        min-width: 100%;
     }
 
     .erp-card-head-dark {
