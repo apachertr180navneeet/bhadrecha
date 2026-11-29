@@ -277,7 +277,7 @@
 @endsection
 
 @section('content')
-<div class="container-fluid flex-grow-1 container-p-y trip-form-wrap" style="overflow-x:hidden;">
+<div class="container-fluid flex-grow-1 container-p-y trip-form-wrap" style="overflow-x:clip;">
     <div class="trip-create-hero">
         <div>
             <div class="d-flex align-items-center gap-2 flex-wrap mb-2">
@@ -577,8 +577,10 @@
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
 
-                <div class="card shadow-sm border-0 mb-4">
+        <div class="card shadow-sm border-0 mb-4">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h6 class="fw-bold mb-0">AdBlue Details</h6>
@@ -738,6 +740,7 @@
                     </div>
                 </div>
             </div>
+        </div>
         <div class="card shadow-sm border-0 mb-4">
             <div class="card-body">
                 <h6 class="fw-bold mb-3">Trip Status</h6>

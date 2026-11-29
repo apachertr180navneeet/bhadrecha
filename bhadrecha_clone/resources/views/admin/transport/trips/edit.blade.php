@@ -277,7 +277,7 @@
 @endsection
 
 @section('content')
-<div class="container-fluid flex-grow-1 container-p-y trip-form-wrap" style="overflow-x:hidden;">
+<div class="container-fluid flex-grow-1 container-p-y trip-form-wrap" style="overflow-x:clip;">
     <div class="trip-create-hero">
         <div>
             <div class="d-flex align-items-center gap-2 flex-wrap mb-2">
