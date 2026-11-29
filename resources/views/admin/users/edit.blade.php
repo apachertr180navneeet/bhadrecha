@@ -1,131 +1,175 @@
 @extends('admin.layouts.app')
 
 @section('content')
-<div class="container-fluid flex-grow-1 container-p-y">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-        <div>
-            <h5 class="mb-0">Edit User</h5>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb breadcrumb-style1 mb-0 mt-1">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Home</a></li>
-                    <li class="breadcrumb-item"><a href="{{ route('admin.users.index') }}">Users</a></li>
-                    <li class="breadcrumb-item active">Edit</li>
-                </ol>
-            </nav>
+<div class="container-fluid flex-grow-1 container-p-y fuel-outstanding-wrap">
+
+    {{-- Compact Hero Header --}}
+    <div class="fuel-hero mb-3">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 position-relative fuel-hero-inner">
+            <div class="d-flex align-items-center gap-3">
+                <span class="fuel-hero-icon"><i class="bx bx-user-check"></i></span>
+                <div>
+                    <h4 class="fw-bold text-white mb-1 fuel-hero-title">Edit User</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Home</a></li>
+                            <li class="breadcrumb-item"><a href="{{ route('admin.users.index') }}">Users</a></li>
+                            <li class="breadcrumb-item active">Edit</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <a href="{{ route('admin.users.index') }}" class="btn btn-erp-glass-back btn-sm">
+                    <i class="bx bx-arrow-back me-1"></i> Back to List
+                </a>
+            </div>
         </div>
     </div>
 
     @if(session('error'))
-        <div class="alert alert-danger alert-dismissible" role="alert">
-            {{ session('error') }}
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-3" role="alert">
+            <i class="bx bx-error-circle me-1"></i> {{ session('error') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     @endif
 
-    <div class="card">
-        <div class="card-body">
+    {{-- Form Panel --}}
+    <div class="billing-panel-card">
+        <div class="billing-panel-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0"><i class="bx bx-edit me-2"></i>Update User Account</h5>
+            <span class="billing-panel-count">{{ $user->first_name }} {{ $user->last_name }}</span>
+        </div>
+        <div class="card-body p-3">
             <form method="POST" action="{{ route('admin.users.update', $user->id) }}">
-                @csrf @method('PUT')
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <label class="form-label">First Name</label>
-                        <input type="text" name="first_name" class="form-control @error('first_name') is-invalid @enderror" value="{{ old('first_name', $user->first_name) }}">
-                        @error('first_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                @csrf
+                @method('PUT')
+
+                {{-- Personal & Account Credentials --}}
+                <div class="billing-panel-box-white mb-3">
+                    <div class="billing-sec-title">
+                        <i class="bx bx-id-card"></i> Personal &amp; Account Credentials
                     </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Last Name</label>
-                        <input type="text" name="last_name" class="form-control @error('last_name') is-invalid @enderror" value="{{ old('last_name', $user->last_name) }}">
-                        @error('last_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Email</label>
-                        <input type="email" name="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email', $user->email) }}">
-                        @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Phone</label>
-                        <input type="text" name="phone" class="form-control @error('phone') is-invalid @enderror" value="{{ old('phone', $user->phone) }}">
-                        @error('phone')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Password <small class="text-muted">(Leave blank to keep current)</small></label>
-                        <div class="input-group">
-                            <input type="password" name="password" id="password" class="form-control @error('password') is-invalid @enderror">
-                            <span class="input-group-text cursor-pointer" onclick="togglePassword('password')" style="background: transparent;">
-                                <i class="bx bx-hide" style="color: #8c98a8; cursor: pointer;"></i>
-                            </span>
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-dark mb-1">First Name</label>
+                            <input type="text" name="first_name" class="form-control form-control-sm @error('first_name') is-invalid @enderror" value="{{ old('first_name', $user->first_name) }}">
+                            @error('first_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
-                        @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Confirm Password</label>
-                        <div class="input-group">
-                            <input type="password" name="password_confirmation" id="password_confirmation" class="form-control">
-                            <span class="input-group-text cursor-pointer" onclick="togglePassword('password_confirmation')" style="background: transparent;">
-                                <i class="bx bx-hide" style="color: #8c98a8; cursor: pointer;"></i>
-                            </span>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-dark mb-1">Last Name</label>
+                            <input type="text" name="last_name" class="form-control form-control-sm @error('last_name') is-invalid @enderror" value="{{ old('last_name', $user->last_name) }}">
+                            @error('last_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Company</label>
-                        <select name="company_id" id="company_id" class="form-select @error('company_id') is-invalid @enderror">
-                            <option value="">Select Company</option>
-                            @foreach(\App\Models\Company::where('status','active')->orWhere('id', $user->company_id)->orderBy('name')->get() as $company)
-                                <option value="{{ $company->id }}" {{ old('company_id', $user->company_id) == $company->id ? 'selected' : '' }}>{{ $company->name }}</option>
-                            @endforeach
-                        </select>
-                        @error('company_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Primary Branch</label>
-                        <select name="branch_id" id="branch_id" class="form-select @error('branch_id') is-invalid @enderror">
-                            <option value="">Select Primary Branch</option>
-                        </select>
-                        @error('branch_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Accessible Branches (Multi-Branch Access)</label>
-                        <select name="branch_ids[]" id="branch_ids" class="form-select select2 @error('branch_ids') is-invalid @enderror" multiple data-placeholder="Select Accessible Branches">
-                        </select>
-                        <small class="text-muted">Select all branches this user is authorized to operate across.</small>
-                        @error('branch_ids')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Role</label>
-                        <select name="role" class="form-select @error('role') is-invalid @enderror">
-                            <option value="">Select Role</option>
-                            @foreach($roles->pluck('name') as $role)
-                                <option value="{{ $role }}" {{ old('role', $user->roles->pluck('name')->first()) == $role ? 'selected' : '' }}>{{ $role }}</option>
-                            @endforeach
-                        </select>
-                        @error('role')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">State</label>
-                        <select name="state" id="state" class="form-select @error('state') is-invalid @enderror">
-                            <option value="">Select State</option>
-                            @foreach(array_keys($states) as $stateName)
-                                <option value="{{ $stateName }}" {{ old('state', $user->state) == $stateName ? 'selected' : '' }}>{{ $stateName }}</option>
-                            @endforeach
-                        </select>
-                        @error('state')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">City</label>
-                        <select name="city" id="city" class="form-select @error('city') is-invalid @enderror">
-                            <option value="">Select City</option>
-                        </select>
-                        @error('city')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    </div>
-                    <div class="col-12">
-                        <label class="form-label">Address</label>
-                        <textarea name="address" class="form-control @error('address') is-invalid @enderror" rows="2">{{ old('address', $user->address) }}</textarea>
-                        @error('address')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-dark mb-1">Email</label>
+                            <input type="email" name="email" class="form-control form-control-sm @error('email') is-invalid @enderror" value="{{ old('email', $user->email) }}">
+                            @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-dark mb-1">Phone</label>
+                            <input type="text" name="phone" class="form-control form-control-sm @error('phone') is-invalid @enderror" value="{{ old('phone', $user->phone) }}">
+                            @error('phone')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-dark mb-1">Password <small class="text-muted fw-normal">(Leave blank to keep current)</small></label>
+                            <div class="input-group input-group-sm">
+                                <input type="password" name="password" id="password" class="form-control @error('password') is-invalid @enderror">
+                                <span class="input-group-text cursor-pointer" onclick="togglePassword('password')">
+                                    <i class="bx bx-hide text-muted"></i>
+                                </span>
+                            </div>
+                            @error('password')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-dark mb-1">Confirm Password</label>
+                            <div class="input-group input-group-sm">
+                                <input type="password" name="password_confirmation" id="password_confirmation" class="form-control">
+                                <span class="input-group-text cursor-pointer" onclick="togglePassword('password_confirmation')">
+                                    <i class="bx bx-hide text-muted"></i>
+                                </span>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <div class="mt-4 d-grid gap-2 d-md-flex">
-                    <button type="submit" class="btn btn-primary"><i class="bx bx-save me-1"></i> Update User</button>
-                    <a href="{{ route('admin.users.index') }}" class="btn btn-secondary">Cancel</a>
+
+                {{-- Company, Branch & Role Access --}}
+                <div class="billing-panel-box mb-3">
+                    <div class="billing-sec-title">
+                        <i class="bx bx-buildings"></i> Company, Branch &amp; Role Access
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-dark mb-1">Company</label>
+                            <select name="company_id" id="company_id" class="form-select form-select-sm @error('company_id') is-invalid @enderror">
+                                <option value="">Select Company</option>
+                                @foreach(\App\Models\Company::where('status','active')->orWhere('id', $user->company_id)->orderBy('name')->get() as $company)
+                                    <option value="{{ $company->id }}" {{ old('company_id', $user->company_id) == $company->id ? 'selected' : '' }}>{{ $company->name }}</option>
+                                @endforeach
+                            </select>
+                            @error('company_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-dark mb-1">Primary Branch</label>
+                            <select name="branch_id" id="branch_id" class="form-select form-select-sm @error('branch_id') is-invalid @enderror">
+                                <option value="">Select Primary Branch</option>
+                            </select>
+                            @error('branch_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-dark mb-1">Accessible Branches (Multi-Branch Access)</label>
+                            <select name="branch_ids[]" id="branch_ids" class="form-select form-select-sm select2 @error('branch_ids') is-invalid @enderror" multiple data-placeholder="Select Accessible Branches">
+                            </select>
+                            <small class="text-muted">Select all branches this user is authorized to operate across.</small>
+                            @error('branch_ids')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-dark mb-1">Role</label>
+                            <select name="role" class="form-select form-select-sm @error('role') is-invalid @enderror">
+                                <option value="">Select Role</option>
+                                @foreach($roles->pluck('name') as $role)
+                                    <option value="{{ $role }}" {{ old('role', $user->roles->pluck('name')->first()) == $role ? 'selected' : '' }}>{{ $role }}</option>
+                                @endforeach
+                            </select>
+                            @error('role')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Address & Location --}}
+                <div class="billing-panel-box-white mb-3">
+                    <div class="billing-sec-title">
+                        <i class="bx bx-map-pin"></i> Address &amp; Location
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-dark mb-1">State</label>
+                            <select name="state" id="state" class="form-select form-select-sm @error('state') is-invalid @enderror">
+                                <option value="">Select State</option>
+                                @foreach(array_keys($states) as $stateName)
+                                    <option value="{{ $stateName }}" {{ old('state', $user->state) == $stateName ? 'selected' : '' }}>{{ $stateName }}</option>
+                                @endforeach
+                            </select>
+                            @error('state')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-dark mb-1">City</label>
+                            <select name="city" id="city" class="form-select form-select-sm @error('city') is-invalid @enderror">
+                                <option value="">Select City</option>
+                            </select>
+                            @error('city')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-bold text-dark mb-1">Address</label>
+                            <textarea name="address" class="form-control form-control-sm @error('address') is-invalid @enderror" rows="2">{{ old('address', $user->address) }}</textarea>
+                            @error('address')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-end gap-2 pt-2 border-top">
+                    <a href="{{ route('admin.users.index') }}" class="btn btn-outline-secondary erp-btn-cancel btn-sm">Cancel</a>
+                    <button type="submit" class="btn btn-erp-orange btn-sm"><i class="bx bx-save me-1"></i> Update User</button>
                 </div>
             </form>
         </div>
