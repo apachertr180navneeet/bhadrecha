@@ -170,13 +170,13 @@ class RolePermissionSeeder extends Seeder
             }
         }
 
-        // 1. Admin (Full System Access) - Grant ALL permissions without exception
-        $superAdmin = Role::where('name', 'Super Admin')->where('guard_name', 'web')->first();
-        if ($superAdmin && !Role::where('name', 'Admin')->where('guard_name', 'web')->exists()) {
-            $superAdmin->update(['name' => 'Admin']);
-        }
-        $superAdmin = Role::firstOrCreate(['name' => 'Admin', 'guard_name' => 'web']);
-        $superAdmin->syncPermissions(Permission::all());
+        // 1. Super Admin & Admin (Full System Access) - Grant ALL permissions without exception
+        $allPermissions = Permission::all();
+        $superAdmin = Role::firstOrCreate(['name' => 'Super Admin', 'guard_name' => 'web']);
+        $superAdmin->syncPermissions($allPermissions);
+
+        $adminRole = Role::firstOrCreate(['name' => 'Admin', 'guard_name' => 'web']);
+        $adminRole->syncPermissions($allPermissions);
 
         // 2. Company Admin - Grant all operational & master permissions except system logs/settings
         $companyAdmin = Role::firstOrCreate(['name' => 'Company Admin', 'guard_name' => 'web']);

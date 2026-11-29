@@ -27,7 +27,7 @@ class UnitSeeder extends Seeder
         ];
 
         foreach ($units as $u) {
-            Unit::firstOrCreate(['name' => $u['name']], $u);
+            Unit::withTrashed()->firstOrCreate(['name' => $u['name']], $u);
         }
     }
 }
