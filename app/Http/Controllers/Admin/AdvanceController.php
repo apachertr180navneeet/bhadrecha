@@ -57,7 +57,7 @@ class AdvanceController extends Controller
     {
         $employees = collect();
         if (auth()->user()->isSuperAdmin() || auth()->user()->isCompanyAdmin()) {
-            $query = User::whereDoesntHave('roles', fn($q) => $q->whereIn('name', ['Super Admin', 'Company Admin']));
+            $query = User::whereDoesntHave('roles', fn($q) => $q->whereIn('name', ['Admin', 'Super Admin', 'Company Admin']));
             if (auth()->user()->isCompanyAdmin()) {
                 $query->where('company_id', auth()->user()->company_id);
             }

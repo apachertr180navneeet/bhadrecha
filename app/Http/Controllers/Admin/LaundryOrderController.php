@@ -38,7 +38,7 @@ class LaundryOrderController extends Controller
             || in_array(strtolower($user->role ?? ''), ['manager', 'store_manager', 'store manager']);
 
         $isAdmin = ($user->hasRole('Admin')
-            || $user->hasRole('Super Admin')
+            || $user->hasRole(['Admin', 'Super Admin'])
             || in_array(strtolower($user->role ?? ''), ['admin', 'super_admin']))
             && !$isManager;
 

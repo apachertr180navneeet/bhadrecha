@@ -26,7 +26,7 @@ class EmployeeAdvanceController extends Controller
         $user = auth()->user();
         $userStoreId = $user->store_id;
         $canViewAllStores = $user->hasRole('Admin')
-            || $user->hasRole('Super Admin')
+            || $user->hasRole(['Admin', 'Super Admin'])
             || in_array(strtolower($user->role ?? ''), ['admin', 'super_admin'])
             || $user->can('view stores');
 

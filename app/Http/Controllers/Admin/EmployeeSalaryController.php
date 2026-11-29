@@ -27,7 +27,7 @@ class EmployeeSalaryController extends Controller
             $q->where('status', 'approved');
         }])
             ->whereDoesntHave('roles', function ($q) {
-                $q->whereIn('name', ['Super Admin', 'Company Admin']);
+                $q->whereIn('name', ['Admin', 'Super Admin', 'Company Admin']);
             });
 
         if (auth()->user()->isSuperAdmin()) {

@@ -14,7 +14,7 @@ class Helper
 {
    
     public static function admin(){
-        $admin = User::role('Super Admin')->first();
+        $admin = User::whereHas('roles', fn($q) => $q->whereIn('name', ['Admin', 'Super Admin']))->first();
         if (!$admin) {
             $admin = User::where('is_super_admin', 1)->first();
         }

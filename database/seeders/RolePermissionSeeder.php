@@ -170,8 +170,12 @@ class RolePermissionSeeder extends Seeder
             }
         }
 
-        // 1. Super Admin - Grant ALL permissions without exception
-        $superAdmin = Role::firstOrCreate(['name' => 'Super Admin', 'guard_name' => 'web']);
+        // 1. Admin (Full System Access) - Grant ALL permissions without exception
+        $superAdmin = Role::where('name', 'Super Admin')->where('guard_name', 'web')->first();
+        if ($superAdmin && !Role::where('name', 'Admin')->where('guard_name', 'web')->exists()) {
+            $superAdmin->update(['name' => 'Admin']);
+        }
+        $superAdmin = Role::firstOrCreate(['name' => 'Admin', 'guard_name' => 'web']);
         $superAdmin->syncPermissions(Permission::all());
 
         // 2. Company Admin - Grant all operational & master permissions except system logs/settings
@@ -291,22 +295,22 @@ class RolePermissionSeeder extends Seeder
         ])->get();
         $userRole->syncPermissions($userPermissions);
 
-        // Assign Super Admin role to default admin users
+        // Assign Admin role to default admin users
         $superAdminUsers = User::whereIn('email', ['superadmin@mailinator.com', 'admin@admin.com'])->get();
         foreach ($superAdminUsers as $u) {
-            if (!$u->hasRole('Super Admin')) {
-                $u->assignRole('Super Admin');
+            if (!$u->hasRole('Admin')) {
+                $u->assignRole('Admin');
             }
         }
 
-        // Create default Super Admin user if none exists
-        if (User::whereHas('roles', fn($q) => $q->where('name', 'Super Admin'))->count() === 0) {
+        // Create default Admin user if none exists
+        if (User::whereHas('roles', fn($q) => $q->where('name', 'Admin'))->count() === 0) {
             $superAdminUser = User::firstOrCreate(
                 ['email' => 'superadmin@mailinator.com'],
                 [
                     'first_name' => 'Super',
                     'last_name' => 'Admin',
-                    'full_name' => 'Super Admin',
+                    'full_name' => 'Admin',
                     'slug' => 'super-admin',
                     'phone' => '9876543210',
                     'password' => Hash::make('password'),
@@ -316,7 +320,7 @@ class RolePermissionSeeder extends Seeder
                     'status' => 'active',
                 ]
             );
-            $superAdminUser->assignRole('Super Admin');
+            $superAdminUser->assignRole('Admin');
         }
     }
 }

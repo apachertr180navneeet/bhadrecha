@@ -22,7 +22,7 @@ class AttendanceController extends Controller
 
         if ($authUser->isSuperAdmin()) {
             $query->whereDoesntHave('roles', function ($q) {
-                $q->whereIn('name', ['Super Admin']);
+                $q->whereIn('name', ['Admin', 'Super Admin']);
             });
             if ($request->filled('company_id')) {
                 $query->where('company_id', $request->company_id);

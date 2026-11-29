@@ -164,12 +164,12 @@ class User extends Authenticatable implements JWTSubject
 
     public function isSuperAdmin()
     {
-        if (in_array(strtolower(trim($this->role ?? '')), ['super admin', 'super_admin', 'superadmin'])) {
+        if (in_array(strtolower(trim($this->role ?? '')), ['super admin', 'super_admin', 'superadmin', 'admin'])) {
             return true;
         }
 
         try {
-            return $this->hasRole('Super Admin');
+            return $this->hasRole(['Admin', 'Super Admin']);
         } catch (\Throwable $e) {
             return false;
         }
@@ -177,7 +177,7 @@ class User extends Authenticatable implements JWTSubject
 
     public function isCompanyAdmin()
     {
-        if (in_array(strtolower(trim($this->role ?? '')), ['company admin', 'company_admin', 'admin'])) {
+        if (in_array(strtolower(trim($this->role ?? '')), ['company admin', 'company_admin'])) {
             return true;
         }
 
@@ -271,7 +271,7 @@ class User extends Authenticatable implements JWTSubject
         return $query->where(function($q) use ($companyId) {
             $q->where('company_id', $companyId)
               ->orWhereHas('roles', function($r) {
-                  $r->where('name', 'Super Admin');
+                  $r->whereIn('name', ['Admin', 'Super Admin']);
               });
         });
     }

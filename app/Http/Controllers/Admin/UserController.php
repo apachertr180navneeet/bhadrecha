@@ -23,7 +23,7 @@ class UserController extends Controller
 
         $query = User::with(['company', 'branch', 'roles'])
             ->whereDoesntHave('roles', function($q) {
-                $q->where('name', 'Super Admin');
+                $q->whereIn('name', ['Admin', 'Super Admin']);
             });
 
         if (auth()->user()->isSuperAdmin()) {
