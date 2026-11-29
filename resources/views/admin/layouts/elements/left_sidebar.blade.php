@@ -783,6 +783,12 @@
                     <div data-i18n="2FA Security">2FA Security</div>
                 </a>
             </li>
+            <li class="menu-item {{ request()->is('admin/device-limits*') ? 'active' : '' }}">
+                <a href="{{ route('admin.device-limits.index') }}" class="menu-link">
+                    <i class="menu-icon tf-icons bx bx-devices"></i>
+                    <div data-i18n="Device Limits">Device Limits</div>
+                </a>
+            </li>
         @endif
 
         <!-- Document Management Section -->

@@ -27,6 +27,9 @@ class User extends Authenticatable implements JWTSubject
         'two_factor_enabled',
         'two_factor_enabled_at',
         'two_factor_enabled_by',
+        'device_limit',
+        'device_limit_updated_by',
+        'device_limit_updated_at',
         'role',
         'status',
         'address',
@@ -67,6 +70,8 @@ class User extends Authenticatable implements JWTSubject
         'phone_verified_at' => 'datetime',
         'two_factor_enabled' => 'boolean',
         'two_factor_enabled_at' => 'datetime',
+        'device_limit' => 'integer',
+        'device_limit_updated_at' => 'datetime',
     ];
 
     public function getJWTIdentifier()
@@ -186,6 +191,16 @@ class User extends Authenticatable implements JWTSubject
     public function twoFactorEnabledByUser()
     {
         return $this->belongsTo(User::class, 'two_factor_enabled_by');
+    }
+
+    public function devices()
+    {
+        return $this->hasMany(UserDevice::class);
+    }
+
+    public function deviceLimitUpdatedByUser()
+    {
+        return $this->belongsTo(User::class, 'device_limit_updated_by');
     }
 
     public function isSuperAdmin()

@@ -10660,3 +10660,13 @@ select.form-select:focus {
         gap: 0.5rem;
     }
 }
+
+/* --- Device Limits Table Input Group --- */
+.device-limit-group {
+    min-width: 155px;
+    max-width: 180px;
+}
+
+.device-limit-group .form-control {
+    min-width: 105px;
+}

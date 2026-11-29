@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\SuperAdminController;
 use App\Http\Controllers\Admin\DatabaseBackupController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\TwoFactorController;
+use App\Http\Controllers\Admin\DeviceLimitController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\CompanyController;
@@ -165,6 +166,15 @@ Route::name('admin.')->prefix('admin')->group(function () {
             Route::post('/{user}/reset', [TwoFactorController::class, 'reset'])->name('reset');
             Route::post('/{user}/disable', [TwoFactorController::class, 'disable'])->name('disable');
             Route::get('/{user}/qr', [TwoFactorController::class, 'qrCode'])->name('qr');
+        });
+
+        // Super Admin Only: User Device Limiter Management
+        Route::prefix('device-limits')->name('device-limits.')->group(function () {
+            Route::get('/', [DeviceLimitController::class, 'index'])->name('index');
+            Route::post('/{user}/update', [DeviceLimitController::class, 'updateLimit'])->name('update');
+            Route::get('/{user}/devices', [DeviceLimitController::class, 'devices'])->name('devices');
+            Route::post('/device/{device}/revoke', [DeviceLimitController::class, 'revokeDevice'])->name('revoke-device');
+            Route::post('/{user}/revoke-all', [DeviceLimitController::class, 'revokeAllDevices'])->name('revoke-all');
         });
 
         Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
