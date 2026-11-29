@@ -113,28 +113,89 @@
     $displayMt = number_format($totalQty, 3, '.', '');
 @endphp
 
-<div class="container-fluid flex-grow-1 container-p-y hide-on-print">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-3">
-        <div>
-            <h5 class="fw-bold mb-1">Invoice Details: {{ $invoice->invoice_no }}</h5>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb breadcrumb-style1 mb-0">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
-                    <li class="breadcrumb-item"><a href="{{ route('admin.transport.invoices.index') }}">Invoice History</a></li>
-                    <li class="breadcrumb-item active">{{ $invoice->invoice_no }}</li>
-                </ol>
-            </nav>
+<div class="container-fluid flex-grow-1 container-p-y pb-0 hide-on-print fuel-outstanding-wrap">
+    <!-- Hero Header -->
+    <div class="fuel-hero mb-3">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 position-relative fuel-hero-inner">
+            <div class="d-flex align-items-center gap-3">
+                <span class="fuel-hero-icon"><i class="bx bx-receipt"></i></span>
+                <div>
+                    <h4 class="fw-bold text-white mb-1 fuel-hero-title">Invoice Details: {{ $invoice->invoice_no }}</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+                            <li class="breadcrumb-item"><a href="{{ route('admin.transport.invoices.index') }}">Invoice History</a></li>
+                            <li class="breadcrumb-item active">{{ $invoice->invoice_no }}</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <a href="{{ route('admin.transport.invoices.index') }}" class="btn btn-erp-glass-back">
+                    <i class="bx bx-arrow-back me-1"></i> Back
+                </a>
+                <a href="{{ route('admin.transport.invoices.export-excel', $invoice->id) }}" class="btn btn-erp-export">
+                    <i class="bx bx-spreadsheet me-1"></i> Excel Export
+                </a>
+                <button type="button" onclick="window.print()" class="btn btn-erp-orange">
+                    <i class="bx bx-printer me-1"></i> Print Invoice
+                </button>
+            </div>
         </div>
-        <div class="d-flex gap-2">
-            <a href="{{ route('admin.transport.invoices.index') }}" class="btn btn-outline-secondary">
-                <i class="bx bx-arrow-back me-1"></i> Back
-            </a>
-            <a href="{{ route('admin.transport.invoices.export-excel', $invoice->id) }}" class="btn btn-outline-success">
-                <i class="bx bx-file me-1"></i> Excel Export
-            </a>
-            <button onclick="window.print()" class="btn btn-primary">
-                <i class="bx bx-printer me-1"></i> Print Invoice
-            </button>
+    </div>
+
+    <!-- Summary KPI Strip -->
+    <div class="row g-2 mb-3">
+        <div class="col-xl-3 col-sm-6">
+            <div class="erp-kpi-card kpi-featured">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="kpi-lbl">Grand Total</div>
+                        <div class="kpi-val">₹{{ number_format($invoice->total_amount, 2) }}</div>
+                        <p class="kpi-sub">Nathdwara Format · {{ $billDate }}</p>
+                    </div>
+                    <span class="kpi-icon-box kpi-icon-orange"><i class="bx bx-rupee"></i></span>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-sm-6">
+            <div class="erp-kpi-card kpi-emerald">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="kpi-lbl">Total Freight</div>
+                        <div class="kpi-val kpi-val-emerald">₹{{ number_format($invoice->total_freight, 2) }}</div>
+                        <p class="kpi-sub">Base freight charges</p>
+                    </div>
+                    <span class="kpi-icon-box kpi-icon-emerald"><i class="bx bx-package"></i></span>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-sm-6">
+            <div class="erp-kpi-card kpi-amber">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="kpi-lbl">Total GST</div>
+                        <div class="kpi-val kpi-val-amber">₹{{ number_format($invoice->total_gst, 2) }}</div>
+                        <p class="kpi-sub">{{ $invoice->gst_type ?? 'GST' }}</p>
+                    </div>
+                    <span class="kpi-icon-box kpi-icon-amber"><i class="bx bx-calculator"></i></span>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-sm-6">
+            @php $invStatus = $invoice->status ?? 'pending'; @endphp
+            <div class="erp-kpi-card {{ $invStatus === 'paid' ? 'kpi-emerald' : ($invStatus === 'cancelled' ? 'kpi-danger' : 'kpi-amber') }}">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="kpi-lbl">Invoice Status</div>
+                        <div class="kpi-val {{ $invStatus === 'paid' ? 'kpi-val-emerald' : ($invStatus === 'cancelled' ? 'kpi-val-danger' : 'kpi-val-amber') }}">{{ ucfirst($invStatus) }}</div>
+                        <p class="kpi-sub">{{ $partyName }}</p>
+                    </div>
+                    <span class="kpi-icon-box {{ $invStatus === 'paid' ? 'kpi-icon-emerald' : ($invStatus === 'cancelled' ? 'kpi-icon-danger' : 'kpi-icon-amber') }}">
+                        <i class="bx {{ $invStatus === 'paid' ? 'bx-check-circle' : ($invStatus === 'cancelled' ? 'bx-x-circle' : 'bx-time-five') }}"></i>
+                    </span>
+                </div>
+            </div>
         </div>
     </div>
 </div>
