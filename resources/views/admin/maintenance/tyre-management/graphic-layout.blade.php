@@ -1,78 +1,107 @@
 @extends('admin.layouts.app')
 
 @section('content')
-<div class="container-fluid flex-grow-1 container-p-y">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-3">
-        <div>
-            <h5 class="fw-bold mb-1"><i class="bx bx-grid-alt me-2 text-primary"></i>Graphical Tyre Layout & Drag-and-Drop Positioning</h5>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb breadcrumb-style1 mb-0">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
-                    <li class="breadcrumb-item"><a href="#">Maintenance</a></li>
-                    <li class="breadcrumb-item"><a href="{{ route('admin.maintenance.tyre-management.index') }}">Tyre Management</a></li>
-                    <li class="breadcrumb-item active">Graphic Layout</li>
-                </ol>
-            </nav>
-        </div>
-        <div class="d-flex gap-2">
-            <a href="{{ route('admin.maintenance.tyre-management.index') }}" class="btn btn-outline-secondary">
-                <i class="bx bx-list-ul me-1"></i> List View
-            </a>
-            <a href="{{ route('admin.maintenance.tyre-management.create', ['vehicle_id' => $selectedVehicleId, 'return_to' => 'layout']) }}" class="btn btn-primary">
-                <i class="bx bx-plus me-1"></i> New Tyre
-            </a>
+<div class="container-fluid flex-grow-1 container-p-y fuel-outstanding-wrap">
+
+    {{-- Compact Hero Header --}}
+    <div class="fuel-hero mb-3">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 position-relative fuel-hero-inner">
+            <div class="d-flex align-items-center gap-3">
+                <span class="fuel-hero-icon"><i class="bx bx-grid-alt"></i></span>
+                <div>
+                    <h4 class="fw-bold text-white mb-1 fuel-hero-title">Graphical Tyre Layout</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+                            <li class="breadcrumb-item"><a href="javascript:void(0);">Maintenance</a></li>
+                            <li class="breadcrumb-item"><a href="{{ route('admin.maintenance.tyre-management.index') }}">Tyre Management</a></li>
+                            <li class="breadcrumb-item active">Graphic Layout</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <a href="{{ route('admin.maintenance.tyre-management.index') }}" class="btn btn-erp-glass-back btn-sm">
+                    <i class="bx bx-list-ul me-1"></i> List View
+                </a>
+                <a href="{{ route('admin.maintenance.tyre-management.create', ['vehicle_id' => $selectedVehicleId, 'return_to' => 'layout']) }}" class="btn btn-erp-orange btn-sm">
+                    <i class="bx bx-plus me-1"></i> New Tyre
+                </a>
+            </div>
         </div>
     </div>
 
     @if(session('success'))
-        <div class="alert alert-success alert-dismissible shadow-sm mb-3" role="alert">
+        <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3" role="alert">
             <i class="bx bx-check-circle me-1"></i> {{ session('success') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
     @if(session('error'))
-        <div class="alert alert-danger alert-dismissible shadow-sm mb-3" role="alert">
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-3" role="alert">
             <i class="bx bx-error-circle me-1"></i> {{ session('error') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
 
     <!-- Toast Notification Container -->
-    <div id="toast-container" class="position-fixed top-0 end-0 p-3" style="z-index: 9999;"></div>
+    <div id="toast-container" class="position-fixed top-0 end-0 p-3 tyre-toast-container"></div>
 
-    <!-- Vehicle Selector & Summary Stats -->
-    <div class="card mb-4 border-0 shadow-sm">
-        <div class="card-body py-3">
-            <form method="GET" action="{{ route('admin.maintenance.tyre-management.layout') }}" id="vehicle-select-form" class="row align-items-center g-3">
-                <div class="col-md-5">
-                    <label class="form-label fw-semibold text-muted mb-1"><i class="bx bx-truck me-1"></i> Select Vehicle (Truck)</label>
-                    <select name="vehicle_id" id="vehicle_id" class="form-select form-select-lg fw-bold text-primary">
+    {{-- Vehicle Selector & 3-Card KPI Strip --}}
+    <div class="row g-3 mb-3 align-items-stretch">
+        <div class="col-lg-5">
+            <div class="fuel-filter-card p-3 h-100 d-flex flex-column justify-content-center">
+                <form method="GET" action="{{ route('admin.maintenance.tyre-management.layout') }}" id="vehicle-select-form">
+                    <label class="form-label fw-semibold"><i class="bx bx-truck me-1"></i> Select Vehicle (Truck)</label>
+                    <select name="vehicle_id" id="vehicle_id" class="form-select form-select-sm fw-bold">
                         @foreach($vehicles as $v)
                             <option value="{{ $v->id }}" {{ $selectedVehicleId == $v->id ? 'selected' : '' }}>
                                 {{ $v->vehicle_number }} {{ $v->vehicle_name ? '('.$v->vehicle_name.')' : '' }} {{ $v->brand ? '['.$v->brand.']' : '' }}
                             </option>
                         @endforeach
                     </select>
-                </div>
-                <div class="col-md-7">
-                    <div class="d-flex justify-content-md-end gap-3 text-center">
-                        <div class="bg-light rounded px-3 py-2 border">
-                            <small class="text-muted d-block text-uppercase fw-semibold" style="font-size:0.75rem;">Mounted Tyres</small>
-                            <span class="fs-5 fw-bold text-success" id="mounted-count">{{ $vehicleTyres->count() }} / 20</span>
-                        </div>
-                        <div class="bg-light rounded px-3 py-2 border">
-                            <small class="text-muted d-block text-uppercase fw-semibold" style="font-size:0.75rem;">Avg Tread Depth</small>
-                            <span class="fs-5 fw-bold text-info" id="avg-tread">
-                                {{ $vehicleTyres->avg('tread_depth_current') ? number_format($vehicleTyres->avg('tread_depth_current'), 1).' mm' : 'N/A' }}
-                            </span>
-                        </div>
-                        <div class="bg-light rounded px-3 py-2 border">
-                            <small class="text-muted d-block text-uppercase fw-semibold" style="font-size:0.75rem;">Unassigned Pool</small>
-                            <span class="fs-5 fw-bold text-warning" id="unassigned-count">{{ $unassignedTyres->count() }}</span>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="row g-3 h-100">
+                <div class="col-sm-4">
+                    <div class="erp-kpi-card kpi-emerald h-100">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="kpi-label">Mounted Tyres</div>
+                                <div class="kpi-value" id="mounted-count">{{ $vehicleTyres->count() }} / 20</div>
+                                <div class="kpi-sub">Active slots</div>
+                            </div>
+                            <div class="kpi-icon"><i class="bx bx-disc"></i></div>
                         </div>
                     </div>
                 </div>
-            </form>
+                <div class="col-sm-4">
+                    <div class="erp-kpi-card kpi-featured h-100">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="kpi-label">Avg Tread Depth</div>
+                                <div class="kpi-value" id="avg-tread">{{ $vehicleTyres->avg('tread_depth_current') ? number_format($vehicleTyres->avg('tread_depth_current'), 1).' mm' : 'N/A' }}</div>
+                                <div class="kpi-sub">Mounted average</div>
+                            </div>
+                            <div class="kpi-icon"><i class="bx bx-ruler"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="erp-kpi-card kpi-amber h-100">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="kpi-label">Unassigned Pool</div>
+                                <div class="kpi-value" id="unassigned-count">{{ $unassignedTyres->count() }}</div>
+                                <div class="kpi-sub">Available in rack</div>
+                            </div>
+                            <div class="kpi-icon"><i class="bx bx-archive"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -80,7 +109,6 @@
         <div class="alert alert-info">Please select a vehicle to view its graphical tyre layout.</div>
     @else
         @php
-            // Helper function to match tyres by slot code or position alias
             $findTyre = function($codes) use ($vehicleTyres) {
                 $codes = (array)$codes;
                 return $vehicleTyres->first(function($t) use ($codes) {
@@ -93,42 +121,37 @@
             };
         @endphp
 
-        <div class="row g-4">
+        <div class="row g-3">
             <!-- Left Side: Interactive Graphic Chassis Diagram (9 Left + 9 Right + 2 Spares = 20 Total) -->
             <div class="col-lg-8">
-                <div class="card border-0 shadow-sm">
-                    <div class="card-header d-flex flex-wrap justify-content-between align-items-center py-2 gap-2" style="background-color: #f8fafc !important; border-bottom: 1px solid #e2e8f0;">
-                        <div class="d-flex align-items-center gap-2">
-                            <!-- View Selector Mode Tabs (with gap spacing) -->
-                            <div class="d-flex gap-2 me-2" id="layout-view-mode">
-                                <button type="button" class="btn btn-sm btn-primary active rounded-pill px-3" onclick="setLayoutView('top-down')" id="btn-view-top-down">
+                <div class="billing-panel-card">
+                    <div class="billing-panel-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <div class="d-flex gap-2 me-1" id="layout-view-mode">
+                                <button type="button" class="btn btn-sm btn-erp-orange active rounded-pill px-3" onclick="setLayoutView('top-down')" id="btn-view-top-down">
                                     <i class="bx bx-layer me-1"></i> Top-Down Axle View
                                 </button>
-                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="setLayoutView('side-view')" id="btn-view-side">
+                                <button type="button" class="btn btn-sm btn-erp-glass-back rounded-pill px-3" onclick="setLayoutView('side-view')" id="btn-view-side">
                                     <i class="bx bx-truck me-1"></i> Side Elevation View
                                 </button>
                             </div>
-                            <span class="fw-bold fs-6 text-dark d-none d-md-inline">
-                                Vehicle: <span class="text-primary">{{ $selectedVehicle->vehicle_number }}</span>
-                            </span>
+                            <span class="tyre-header-vehicle-pill d-none d-md-inline-flex">{{ $selectedVehicle->vehicle_number }}</span>
                         </div>
-                        <div class="d-flex align-items-center gap-3">
+                        <div class="d-flex align-items-center gap-2">
                             <div class="btn-group btn-group-sm" role="group" id="chassis-theme-selector">
-                                <button type="button" class="btn btn-outline-secondary active" onclick="setChassisTheme('theme-dark-grid')" data-theme="theme-dark-grid" title="Dark Technical Grid"><i class="bx bx-grid-alt me-1"></i> Dark Grid</button>
-                                <button type="button" class="btn btn-outline-secondary" onclick="setChassisTheme('theme-blueprint-blue')" data-theme="theme-blueprint-blue" title="Technical Blueprint Blue"><i class="bx bx-layer me-1"></i> Blueprint</button>
-                                <button type="button" class="btn btn-outline-secondary" onclick="setChassisTheme('theme-light-studio')" data-theme="theme-light-studio" title="Light Workshop Grid"><i class="bx bx-sun me-1"></i> Light Studio</button>
+                                <button type="button" class="btn tyre-theme-btn active" onclick="setChassisTheme('theme-dark-grid')" data-theme="theme-dark-grid" title="Dark Technical Grid"><i class="bx bx-grid-alt me-1"></i> Dark</button>
+                                <button type="button" class="btn tyre-theme-btn" onclick="setChassisTheme('theme-blueprint-blue')" data-theme="theme-blueprint-blue" title="Technical Blueprint Blue"><i class="bx bx-layer me-1"></i> Blueprint</button>
+                                <button type="button" class="btn tyre-theme-btn" onclick="setChassisTheme('theme-light-studio')" data-theme="theme-light-studio" title="Light Workshop Grid"><i class="bx bx-sun me-1"></i> Light</button>
                             </div>
-                            <small class="text-secondary fw-semibold d-none d-xl-inline"><i class="bx bx-info-circle me-1"></i> Drag tyre cards to fit/swap</small>
                         </div>
                     </div>
-                    <div id="chassis-canvas-body" class="card-body p-4 overflow-auto position-relative theme-dark-grid" style="min-height: 680px;">
-                        
+                    <div id="chassis-canvas-body" class="card-body p-4 overflow-auto position-relative theme-dark-grid tyre-canvas-body">
+
                         <!-- VIEW 1: Side Elevation Container Truck Graphic View -->
-                        <div id="side-elevation-view-container" class="w-100 py-3 display-none" style="display: none;">
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <span class="badge bg-primary text-uppercase px-3 py-2 fs-6 shadow-sm"><i class="bx bx-truck me-1"></i> Side Elevation View - Container Semi Trailer Truck</span>
-                                
-                                <!-- Sub-tabs for Left Side vs Right Side Profile (with gap spacing) -->
+                        <div id="side-elevation-view-container" class="w-100 py-3 d-none">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                                <span class="badge bg-primary text-uppercase px-3 py-2 shadow-sm"><i class="bx bx-truck me-1"></i> Side Elevation View</span>
+
                                 <div class="d-flex gap-2" id="side-sub-tabs">
                                     <button type="button" class="btn btn-sm btn-outline-info active rounded-pill px-3" onclick="setSideProfile('left')" id="btn-side-left">
                                         <i class="bx bx-left-arrow-alt me-1"></i> Left Side (L1 - L9)
@@ -140,8 +163,8 @@
                             </div>
 
                             <!-- Vector Graphic Side Profile Trailer & Cab Banner -->
-                            <div class="position-relative mx-auto my-4 p-3 bg-dark rounded border border-secondary shadow-lg text-center" style="max-width: 760px; overflow: hidden; background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);">
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 240" class="w-100 h-auto" id="side-truck-svg" style="max-height: 200px;">
+                            <div class="position-relative mx-auto my-4 p-3 rounded border border-secondary shadow-lg text-center tyre-side-banner">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 240" class="w-100 h-auto tyre-side-svg" id="side-truck-svg">
                                     <defs>
                                         <linearGradient id="cabGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                                             <stop offset="0%" stop-color="#f8fafc"/>
@@ -152,13 +175,11 @@
                                             <stop offset="100%" stop-color="#e2e8f0"/>
                                         </linearGradient>
                                     </defs>
-                                    <!-- Tractor Cab (Left Facing) -->
                                     <g id="svg-cab-group">
                                         <path d="M 20,180 L 20,80 Q 20,40 50,30 L 130,30 L 160,80 L 175,80 L 175,180 Z" fill="url(#cabGrad)" stroke="#475569" stroke-width="3"/>
                                         <path d="M 45,42 L 120,42 L 145,80 L 45,80 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
                                         <rect x="15" y="150" width="160" height="25" fill="#334155" rx="3"/>
                                     </g>
-                                    <!-- Containers -->
                                     <rect x="195" y="40" width="330" height="120" fill="url(#containerGrad)" stroke="#94a3b8" stroke-width="3" rx="2"/>
                                     <g stroke="#cbd5e1" stroke-width="2">
                                         <line x1="220" y1="40" x2="220" y2="160"/><line x1="250" y1="40" x2="250" y2="160"/>
@@ -226,7 +247,7 @@
                             </div>
 
                             <!-- RIGHT SIDE PROFILE SLOTS (R1 TO R9 + SP2) -->
-                            <div id="side-right-slots" class="row g-3 justify-content-center display-none" style="display: none;">
+                            <div id="side-right-slots" class="row g-3 justify-content-center d-none">
                                 <div class="col-6 col-md-4 col-lg-3">
                                     <div class="text-center mb-1"><span class="badge bg-primary">Axle 1: Front Steer</span></div>
                                     @include('admin.maintenance.tyre-management.partials.slot', ['slotCode' => 'R1', 'slotName' => 'Front Right (R1)', 'tyre' => $findTyre(['R1'])])
@@ -271,11 +292,11 @@
                         </div>
 
                         <!-- VIEW 2: Top-Down Chassis Detailed View -->
-                        <div id="top-down-view-container" class="truck-chassis-container mx-auto position-relative py-3" style="max-width: 740px;">
-                            
-                            <!-- Front Cabin Graphic (Realistic Semi Truck Top-Down Silhouette) -->
-                            <div class="truck-cab text-center mb-4 p-3 rounded-top position-relative shadow-lg" style="background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%); border-bottom: 5px solid #38bdf8;">
-                                <div class="position-relative mx-auto" style="max-width: 320px;">
+                        <div id="top-down-view-container" class="truck-chassis-container mx-auto position-relative py-3 tyre-topdown-container">
+
+                            <!-- Front Cabin Graphic -->
+                            <div class="truck-cab text-center mb-4 p-3 rounded-top position-relative shadow-lg tyre-cab-banner">
+                                <div class="position-relative mx-auto tyre-cab-svg-wrap">
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 120" class="w-100 h-auto">
                                         <defs>
                                             <linearGradient id="topCabHood" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -287,53 +308,44 @@
                                                 <stop offset="100%" stop-color="#0284c7"/>
                                             </linearGradient>
                                         </defs>
-                                        <!-- Front Bumper & Bullbar -->
                                         <rect x="50" y="5" width="220" height="14" rx="4" fill="#64748b" stroke="#cbd5e1" stroke-width="2"/>
-                                        <!-- Engine Hood -->
                                         <path d="M 60,19 L 260,19 L 250,60 L 70,60 Z" fill="url(#topCabHood)" stroke="#60a5fa" stroke-width="2"/>
-                                        <!-- Front Windshield -->
                                         <path d="M 80,63 L 240,63 L 230,85 L 90,85 Z" fill="url(#topGlass)" opacity="0.9"/>
-                                        <!-- Cabin Roof Shell -->
                                         <rect x="70" y="88" width="180" height="28" rx="6" fill="#1e3a8a" stroke="#3b82f6" stroke-width="2"/>
-                                        <!-- Left Side Mirror -->
                                         <rect x="25" y="45" width="22" height="10" rx="2" fill="#475569" stroke="#94a3b8"/>
                                         <line x1="47" y1="50" x2="65" y2="50" stroke="#cbd5e1" stroke-width="3"/>
-                                        <!-- Right Side Mirror -->
                                         <rect x="273" y="45" width="22" height="10" rx="2" fill="#475569" stroke="#94a3b8"/>
                                         <line x1="273" y1="50" x2="255" y2="50" stroke="#cbd5e1" stroke-width="3"/>
                                     </svg>
                                 </div>
                                 <div class="fs-6 fw-bold text-uppercase tracking-wider text-white mt-1"><i class="bx bx-navigation me-1"></i> HEAVY TRUCK FRONT CABIN</div>
-                                <div class="small text-light opacity-75">Driver Cockpit & Engine Compartment</div>
+                                <div class="small text-light opacity-75">Driver Cockpit &amp; Engine Compartment</div>
                             </div>
 
-                            <!-- Chassis Frame Centerline Rails (Twin Heavy Metallic Rails) -->
-                            <div class="chassis-frame position-absolute top-0 bottom-0 start-50 translate-middle-x opacity-40 d-flex justify-content-between" style="width: 130px; z-index: 0; pointer-events: none;">
+                            <!-- Chassis Frame Centerline Rails -->
+                            <div class="chassis-frame position-absolute start-50 translate-middle-x opacity-40 d-flex justify-content-between tyre-chassis-rails">
                                 <div class="chassis-frame-rail"></div>
                                 <div class="chassis-frame-rail"></div>
                             </div>
 
                             <!-- AXLE 1: FRONT STEERING AXLE (L1 / R1) -->
-                            <div class="axle-section mb-4 position-relative" style="z-index: 1;">
+                            <div class="axle-section mb-4 position-relative tyre-axle-section">
                                 <div class="text-center mb-2">
-                                    <span class="badge bg-primary text-uppercase px-3 py-1 shadow-sm" style="letter-spacing: 0.5px;">Axle 1: Front Steering (L1 / R1)</span>
+                                    <span class="badge bg-primary text-uppercase px-3 py-1 shadow-sm">Axle 1: Front Steering (L1 / R1)</span>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center position-relative px-2">
-                                    <div class="position-absolute start-0 end-0 bg-secondary opacity-75" style="height: 14px; top: 50%; transform: translateY(-50%); z-index: 0;"></div>
+                                    <div class="position-absolute start-0 end-0 bg-secondary opacity-75 tyre-axle-beam"></div>
 
-                                    <!-- Left Slot 1 (L1) -->
                                     @include('admin.maintenance.tyre-management.partials.slot', [
                                         'slotCode' => 'L1',
                                         'slotName' => 'Front Left (L1)',
                                         'tyre' => $findTyre(['L1', 'FL', 'Front Left'])
                                     ])
 
-                                    <!-- Center Axle Hub -->
-                                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold shadow" style="width: 42px; height: 42px; z-index: 1; border: 2px solid #ffffff;">
+                                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold shadow tyre-axle-hub">
                                         A1
                                     </div>
 
-                                    <!-- Right Slot 1 (R1) -->
                                     @include('admin.maintenance.tyre-management.partials.slot', [
                                         'slotCode' => 'R1',
                                         'slotName' => 'Front Right (R1)',
@@ -343,14 +355,13 @@
                             </div>
 
                             <!-- AXLE 2: DRIVE AXLE 1 DUAL TYRES (L2, L3 / R3, R2) -->
-                            <div class="axle-section mb-4 position-relative" style="z-index: 1;">
+                            <div class="axle-section mb-4 position-relative tyre-axle-section">
                                 <div class="text-center mb-2">
                                     <span class="badge bg-dark border border-secondary text-uppercase px-3 py-1 shadow-sm">Axle 2: Drive Axle 1 (L2, L3 / R3, R2)</span>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center position-relative px-2">
-                                    <div class="position-absolute start-0 end-0 bg-dark" style="height: 16px; top: 50%; transform: translateY(-50%); z-index: 0;"></div>
+                                    <div class="position-absolute start-0 end-0 bg-dark tyre-axle-beam-heavy"></div>
 
-                                    <!-- Left Dual Pair (L2 Outer, L3 Inner) -->
                                     <div class="d-flex gap-2 z-1">
                                         @include('admin.maintenance.tyre-management.partials.slot', [
                                             'slotCode' => 'L2',
@@ -364,12 +375,10 @@
                                         ])
                                     </div>
 
-                                    <!-- Differential Hub -->
-                                    <div class="bg-dark border border-2 border-warning text-warning rounded-circle d-flex align-items-center justify-content-center fw-bold shadow" style="width: 46px; height: 46px; z-index: 1;">
+                                    <div class="bg-dark border border-2 border-warning text-warning rounded-circle d-flex align-items-center justify-content-center fw-bold shadow tyre-diff-hub">
                                         DIFF1
                                     </div>
 
-                                    <!-- Right Dual Pair (R3 Inner, R2 Outer) -->
                                     <div class="d-flex gap-2 z-1">
                                         @include('admin.maintenance.tyre-management.partials.slot', [
                                             'slotCode' => 'R3',
@@ -385,22 +394,21 @@
                                 </div>
                             </div>
 
-                            <!-- DISTANCE GAP AFTER AXLE 2 (Wheelbase Space) -->
-                            <div class="wheelbase-gap my-5 position-relative d-flex justify-content-center align-items-center" style="z-index: 1;">
+                            <!-- DISTANCE GAP AFTER AXLE 2 -->
+                            <div class="wheelbase-gap my-5 position-relative d-flex justify-content-center align-items-center tyre-axle-section">
                                 <div class="px-3 py-2 rounded-pill bg-dark text-warning border border-warning shadow-sm small fw-semibold text-uppercase opacity-90">
                                     <i class="bx bx-ruler me-1"></i> Chassis Wheelbase Gap (After Axle 2)
                                 </div>
                             </div>
 
                             <!-- AXLE 3: DRIVE AXLE 2 DUAL TYRES (L4, L5 / R5, R4) -->
-                            <div class="axle-section mb-4 position-relative" style="z-index: 1;">
+                            <div class="axle-section mb-4 position-relative tyre-axle-section">
                                 <div class="text-center mb-2">
                                     <span class="badge bg-dark border border-secondary text-uppercase px-3 py-1 shadow-sm">Axle 3: Drive Axle 2 (L4, L5 / R5, R4)</span>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center position-relative px-2">
-                                    <div class="position-absolute start-0 end-0 bg-dark" style="height: 16px; top: 50%; transform: translateY(-50%); z-index: 0;"></div>
+                                    <div class="position-absolute start-0 end-0 bg-dark tyre-axle-beam-heavy"></div>
 
-                                    <!-- Left Dual Pair (L4 Outer, L5 Inner) -->
                                     <div class="d-flex gap-2 z-1">
                                         @include('admin.maintenance.tyre-management.partials.slot', [
                                             'slotCode' => 'L4',
@@ -414,12 +422,10 @@
                                         ])
                                     </div>
 
-                                    <!-- Differential Hub -->
-                                    <div class="bg-dark border border-2 border-warning text-warning rounded-circle d-flex align-items-center justify-content-center fw-bold shadow" style="width: 46px; height: 46px; z-index: 1;">
+                                    <div class="bg-dark border border-2 border-warning text-warning rounded-circle d-flex align-items-center justify-content-center fw-bold shadow tyre-diff-hub">
                                         DIFF2
                                     </div>
 
-                                    <!-- Right Dual Pair (R5 Inner, R4 Outer) -->
                                     <div class="d-flex gap-2 z-1">
                                         @include('admin.maintenance.tyre-management.partials.slot', [
                                             'slotCode' => 'R5',
@@ -436,14 +442,13 @@
                             </div>
 
                             <!-- AXLE 4: TRAILER AXLE 1 DUAL TYRES (L6, L7 / R7, R6) -->
-                            <div class="axle-section mb-4 position-relative" style="z-index: 1;">
+                            <div class="axle-section mb-4 position-relative tyre-axle-section">
                                 <div class="text-center mb-2">
                                     <span class="badge bg-secondary text-uppercase px-3 py-1 shadow-sm">Axle 4: Rear / Trailer Axle (L6, L7 / R7, R6)</span>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center position-relative px-2">
-                                    <div class="position-absolute start-0 end-0 bg-dark" style="height: 14px; top: 50%; transform: translateY(-50%); z-index: 0;"></div>
+                                    <div class="position-absolute start-0 end-0 bg-dark tyre-axle-beam"></div>
 
-                                    <!-- Left Dual Pair (L6 Outer, L7 Inner) -->
                                     <div class="d-flex gap-2 z-1">
                                         @include('admin.maintenance.tyre-management.partials.slot', [
                                             'slotCode' => 'L6',
@@ -457,12 +462,10 @@
                                         ])
                                     </div>
 
-                                    <!-- Center Axle Hub -->
-                                    <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold shadow-sm" style="width: 42px; height: 42px; z-index: 1; border: 2px solid #ffffff;">
+                                    <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold shadow-sm tyre-axle-hub">
                                         A4
                                     </div>
 
-                                    <!-- Right Dual Pair (R7 Inner, R6 Outer) -->
                                     <div class="d-flex gap-2 z-1">
                                         @include('admin.maintenance.tyre-management.partials.slot', [
                                             'slotCode' => 'R7',
@@ -479,14 +482,13 @@
                             </div>
 
                             <!-- AXLE 5: AUXILIARY REAR AXLE 1 DUAL TYRES (L8, L9 / R9, R8) -->
-                            <div class="axle-section mb-4 position-relative" style="z-index: 1;">
+                            <div class="axle-section mb-4 position-relative tyre-axle-section">
                                 <div class="text-center mb-2">
                                     <span class="badge bg-secondary text-uppercase px-3 py-1 shadow-sm">Axle 5: Auxiliary Rear Axle 1 (L8, L9 / R9, R8)</span>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center position-relative px-2">
-                                    <div class="position-absolute start-0 end-0 bg-dark" style="height: 14px; top: 50%; transform: translateY(-50%); z-index: 0;"></div>
+                                    <div class="position-absolute start-0 end-0 bg-dark tyre-axle-beam"></div>
 
-                                    <!-- Left Dual Pair (L8 Outer, L9 Inner) -->
                                     <div class="d-flex gap-2 z-1">
                                         @include('admin.maintenance.tyre-management.partials.slot', [
                                             'slotCode' => 'L8',
@@ -500,12 +502,10 @@
                                         ])
                                     </div>
 
-                                    <!-- Center Axle Hub -->
-                                    <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold shadow-sm" style="width: 42px; height: 42px; z-index: 1; border: 2px solid #ffffff;">
+                                    <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold shadow-sm tyre-axle-hub">
                                         A5
                                     </div>
 
-                                    <!-- Right Dual Pair (R9 Inner, R8 Outer) -->
                                     <div class="d-flex gap-2 z-1">
                                         @include('admin.maintenance.tyre-management.partials.slot', [
                                             'slotCode' => 'R9',
@@ -522,7 +522,7 @@
                             </div>
 
                             <!-- SPARE STEPNEY CARRIER (2 SPARES: SP1, SP2) -->
-                            <div class="axle-section mb-4 position-relative" style="z-index: 1;">
+                            <div class="axle-section mb-4 position-relative tyre-axle-section">
                                 <div class="text-center mb-2">
                                     <span class="badge bg-warning text-dark text-uppercase px-3 py-1 shadow-sm"><i class="bx bx-shield me-1"></i> Spare Wheel Carrier (2 Spares)</span>
                                 </div>
@@ -540,8 +540,8 @@
                                 </div>
                             </div>
 
-                            <!-- Rear Bumper Graphic (Heavy Duty Rear Bumper with Warning Lights) -->
-                            <div class="truck-bumper text-center p-3 rounded-bottom bg-dark text-white fw-bold shadow-lg position-relative" style="border-top: 4px dashed #f59e0b; border-bottom: 3px solid #dc2626;">
+                            <!-- Rear Bumper Graphic -->
+                            <div class="truck-bumper text-center p-3 rounded-bottom bg-dark text-white fw-bold shadow-lg position-relative tyre-rear-bumper">
                                 <div class="d-flex justify-content-between align-items-center px-3">
                                     <span class="badge bg-danger rounded-circle p-2"></span>
                                     <small class="text-uppercase tracking-wider text-warning"><i class="bx bx-pause me-1"></i> TRUCK REAR BUMPER / REFLECTOR STRIP</small>
@@ -557,18 +557,18 @@
 
             <!-- Right Side: Unassigned Tyre Inventory & Pool Rack -->
             <div class="col-lg-4">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center py-2">
-                        <div class="fw-bold"><i class="bx bx-archive me-1"></i> Tyre Pool & Inventory Rack</div>
-                        <span class="badge bg-light text-primary" id="unassigned-badge-count">{{ $unassignedTyres->count() }}</span>
+                <div class="billing-panel-card h-100">
+                    <div class="billing-panel-header d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0"><i class="bx bx-archive me-2"></i>Tyre Pool &amp; Inventory Rack</h5>
+                        <span class="billing-panel-count" id="unassigned-badge-count">{{ $unassignedTyres->count() }}</span>
                     </div>
-                    <div class="card-body p-3 bg-light">
-                        <div class="text-muted small mb-3">
-                            <i class="bx bx-info-circle me-1"></i> Drag tyres from this rack into wheel slots on the truck layout to fit them. Or drag tyres back here to unmount them.
+                    <div class="card-body p-3">
+                        <div class="erp-ledger-note mb-3">
+                            <i class="bx bx-info-circle me-1"></i> Drag tyres from this rack into wheel slots on the truck layout to fit them, or drag mounted tyres back here to unmount.
                         </div>
 
                         <!-- Drop zone for unassigning tyres -->
-                        <div class="unassigned-drop-zone p-3 rounded border border-2 border-dashed border-primary bg-white text-center mb-3 shadow-xs" 
+                        <div class="unassigned-drop-zone p-3 rounded border border-2 border-dashed border-primary bg-white text-center mb-3 shadow-xs"
                              data-slot-code="Unassigned"
                              ondragover="handleDragOver(event)"
                              ondragleave="handleDragLeave(event)"
@@ -579,7 +579,7 @@
                         </div>
 
                         <!-- Unassigned Tyre Pool Container -->
-                        <div id="unassigned-tyres-list" class="d-flex flex-column gap-2 overflow-auto" style="max-height: 600px;">
+                        <div id="unassigned-tyres-list" class="d-flex flex-column gap-2 overflow-auto tyre-pool-scroll">
                             @forelse($unassignedTyres as $unTyre)
                                 @include('admin.maintenance.tyre-management.partials.tyre-card', ['tyre' => $unTyre])
                             @empty
@@ -618,19 +618,19 @@ function setLayoutView(mode) {
     const btnSide = document.getElementById('btn-view-side');
 
     if (mode === 'side-view') {
-        topDownContainer.style.display = 'none';
-        sideViewContainer.style.display = 'block';
-        btnTopDown.classList.remove('btn-primary', 'active');
-        btnTopDown.classList.add('btn-outline-primary');
-        btnSide.classList.remove('btn-outline-primary');
-        btnSide.classList.add('btn-primary', 'active');
+        topDownContainer.classList.add('d-none');
+        sideViewContainer.classList.remove('d-none');
+        btnTopDown.classList.remove('btn-erp-orange', 'active');
+        btnTopDown.classList.add('btn-erp-glass-back');
+        btnSide.classList.remove('btn-erp-glass-back');
+        btnSide.classList.add('btn-erp-orange', 'active');
     } else {
-        sideViewContainer.style.display = 'none';
-        topDownContainer.style.display = 'block';
-        btnSide.classList.remove('btn-primary', 'active');
-        btnSide.classList.add('btn-outline-primary');
-        btnTopDown.classList.remove('btn-outline-primary');
-        btnTopDown.classList.add('btn-primary', 'active');
+        sideViewContainer.classList.add('d-none');
+        topDownContainer.classList.remove('d-none');
+        btnSide.classList.remove('btn-erp-orange', 'active');
+        btnSide.classList.add('btn-erp-glass-back');
+        btnTopDown.classList.remove('btn-erp-glass-back');
+        btnTopDown.classList.add('btn-erp-orange', 'active');
     }
 }
 
@@ -642,17 +642,17 @@ function setSideProfile(side) {
     const truckSvg = document.getElementById('side-truck-svg');
 
     if (side === 'right') {
-        leftSlots.style.display = 'none';
-        rightSlots.style.display = 'flex';
+        leftSlots.classList.add('d-none');
+        rightSlots.classList.remove('d-none');
         btnLeft.classList.remove('active');
         btnRight.classList.add('active');
-        if (truckSvg) truckSvg.style.transform = 'scaleX(-1)';
+        if (truckSvg) truckSvg.classList.add('mirrored');
     } else {
-        rightSlots.style.display = 'none';
-        leftSlots.style.display = 'flex';
+        rightSlots.classList.add('d-none');
+        leftSlots.classList.remove('d-none');
         btnRight.classList.remove('active');
         btnLeft.classList.add('active');
-        if (truckSvg) truckSvg.style.transform = 'scaleX(1)';
+        if (truckSvg) truckSvg.classList.remove('mirrored');
     }
 }
 
@@ -715,8 +715,7 @@ function updateTyrePosition(tyreId, newPosition, targetTyreId = null) {
     .then(data => {
         if (data.success) {
             showToast('success', data.message);
-            
-            // Dynamically update affected wheel slots in DOM without page reload
+
             if (data.slots_html) {
                 Object.keys(data.slots_html).forEach(slotCode => {
                     const slotEl = document.querySelector(`.tyre-slot[data-slot-code="${slotCode}"]`);
@@ -726,7 +725,6 @@ function updateTyrePosition(tyreId, newPosition, targetTyreId = null) {
                 });
             }
 
-            // Dynamically update unassigned tyres pool
             if (data.unassigned_html !== undefined) {
                 const unassignedList = document.getElementById('unassigned-tyres-list');
                 if (unassignedList) {
@@ -734,7 +732,6 @@ function updateTyrePosition(tyreId, newPosition, targetTyreId = null) {
                 }
             }
 
-            // Dynamically update header summary stats
             if (data.stats) {
                 const mountedEl = document.getElementById('mounted-count');
                 const avgTreadEl = document.getElementById('avg-tread');
@@ -811,7 +808,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Apply saved theme on page load
     const savedTheme = localStorage.getItem('chassis_layout_theme') || 'theme-dark-grid';
     setChassisTheme(savedTheme);
 });

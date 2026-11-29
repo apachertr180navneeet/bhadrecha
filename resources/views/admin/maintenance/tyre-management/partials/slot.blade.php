@@ -7,8 +7,8 @@
 
     <!-- Slot Header Position Badge -->
     <div class="w-100 d-flex justify-content-between align-items-center mb-1">
-        <span class="badge bg-primary text-white fw-bold shadow-xs" style="font-size: 0.68rem; padding: 3px 6px;">{{ $slotCode }}</span>
-        <small class="slot-title text-truncate opacity-75 fw-semibold" style="font-size: 0.65rem;" title="{{ $slotName }}">{{ $slotName }}</small>
+        <span class="badge bg-primary text-white fw-bold shadow-xs tyre-slot-badge">{{ $slotCode }}</span>
+        <small class="slot-title text-truncate opacity-75 fw-semibold tyre-slot-title" title="{{ $slotName }}">{{ $slotName }}</small>
     </div>
 
     <!-- Tyre Content OR Empty Placeholder -->
@@ -17,9 +17,8 @@
     @else
         <div class="empty-slot-placeholder text-center my-auto py-2 w-100">
             <i class="bx bx-plus-circle fs-3 d-block mb-1 slot-plus-icon text-primary"></i>
-            <span class="empty-slot-text fw-bold d-block text-primary" style="font-size: 0.72rem;">+ Add Tyre</span>
-            <small class="text-muted d-block empty-slot-hint" style="font-size: 0.60rem;">Click to create</small>
+            <span class="empty-slot-text fw-bold d-block text-primary tyre-empty-text">+ Add Tyre</span>
+            <small class="text-muted d-block empty-slot-hint tyre-empty-hint">Click to create</small>
         </div>
     @endif
 </div>
-

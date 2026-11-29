@@ -4743,23 +4743,23 @@ a.erp-branch-option.active i {
 /* --- resources/views/admin/maintenance/tyre-management/graphic-layout.blade.php --- */
 /* Theme Selector Button Contrast Fix */
 #chassis-theme-selector .btn {
-    border: 1px solid #cbd5e1 !important;
-    color: #334155 !important;
-    background-color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    color: #e2e8f0 !important;
+    background-color: rgba(255, 255, 255, 0.1) !important;
     font-weight: 600;
     opacity: 1 !important;
 }
 
 #chassis-theme-selector .btn.active {
-    background-color: #0f172a !important;
-    color: #ffffff !important;
-    border-color: #0f172a !important;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+    background-color: #ffffff !important;
+    color: #041E25 !important;
+    border-color: #ffffff !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 
 #chassis-theme-selector .btn:hover:not(.active) {
-    background-color: #e2e8f0 !important;
-    color: #0f172a !important;
+    background-color: rgba(255, 255, 255, 0.2) !important;
+    color: #ffffff !important;
 }
 
 /* Canvas Background Themes & Styling */
@@ -10206,3 +10206,34 @@ a.erp-tb-dd-opt.active i {
 .attendance-grid thead th .day-header.sun {
     color: #FD5523;
 }
+
+
+/* ===== Tyre Graphic Layout Utilities ===== */
+.tyre-toast-container { z-index: 9999; }
+.tyre-canvas-body { min-height: 680px; }
+.tyre-side-banner { max-width: 760px; overflow: hidden; background: linear-gradient(180deg, #041E25 0%, #062E39 100%); }
+.tyre-side-svg { max-height: 200px; transition: transform 0.25s ease; }
+.tyre-side-svg.mirrored { transform: scaleX(-1); }
+.tyre-topdown-container { max-width: 740px; }
+.tyre-cab-banner { background: linear-gradient(180deg, #041E25 0%, #062E39 100%); border-bottom: 4px solid #FD5523; z-index: 2; }
+.tyre-cab-svg-wrap { max-width: 320px; }
+.tyre-chassis-rails { width: 130px; z-index: 0; pointer-events: none; top: 140px; bottom: 45px; }
+.tyre-axle-section { z-index: 1; }
+.tyre-axle-beam { height: 14px; top: 50%; transform: translateY(-50%); z-index: 0; }
+.tyre-axle-beam-heavy { height: 16px; top: 50%; transform: translateY(-50%); z-index: 0; }
+.tyre-axle-hub { width: 42px; height: 42px; z-index: 1; border: 2px solid #ffffff; }
+.tyre-diff-hub { width: 46px; height: 46px; z-index: 1; }
+.tyre-rear-bumper { border-top: 4px dashed #f59e0b; border-bottom: 3px solid #dc2626; z-index: 2; }
+.tyre-header-vehicle-pill { display: inline-flex; align-items: center; padding: 0.2rem 0.65rem; border-radius: 999px; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.25); color: #ffffff; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.3px; }
+.tyre-theme-btn { background: rgba(255, 255, 255, 0.1) !important; color: #cbd5e1 !important; border: 1px solid rgba(255, 255, 255, 0.2) !important; font-weight: 600; }
+.tyre-theme-btn:hover { background: rgba(255, 255, 255, 0.2) !important; color: #ffffff !important; }
+.tyre-theme-btn.active { background: #ffffff !important; color: #041E25 !important; border-color: #ffffff !important; }
+.tyre-pool-scroll { max-height: 600px; }
+.tyre-slot-badge { font-size: 0.68rem; padding: 3px 6px; }
+.tyre-slot-title { font-size: 0.65rem; }
+.tyre-empty-text { font-size: 0.72rem; }
+.tyre-empty-hint { font-size: 0.60rem; }
+.tyre-card-brand { max-width: 85px; font-size: 0.78rem; }
+.tyre-card-edit-icon { font-size: 0.85rem; }
+.tyre-card-serial { font-size: 0.7rem; }
+.tyre-card-meta { font-size: 0.68rem; }
