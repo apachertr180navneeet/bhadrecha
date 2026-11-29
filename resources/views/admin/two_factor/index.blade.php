@@ -36,13 +36,6 @@
         </div>
     </div>
 
-    @if(session('error'))
-        <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-3" role="alert">
-            <i class="bx bx-error-circle me-1"></i> {{ session('error') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    @endif
-
     {{-- 3-Card KPI Strip --}}
     <div class="row g-3 mb-3">
         <div class="col-12 col-sm-6 col-xl-4">
@@ -204,7 +197,7 @@
                                         {{ $user->twoFactorEnabledByUser ? $user->twoFactorEnabledByUser->full_name : 'Super Admin' }}
                                     </div>
                                     @if($user->two_factor_enabled_at)
-                                        <div class="text-muted" style="font-size: 0.75rem;">{{ $user->two_factor_enabled_at->format('d M Y, h:i A') }}</div>
+                                        <div class="text-muted small">{{ $user->two_factor_enabled_at->format('d M Y, h:i A') }}</div>
                                     @endif
                                 @else
                                     -
@@ -325,14 +318,7 @@
         const secret = document.getElementById('qr-secret-key').textContent;
         if (!secret) return;
         navigator.clipboard.writeText(secret).then(() => {
-            Swal.fire({
-                toast: true,
-                position: 'top-end',
-                icon: 'success',
-                title: 'Secret key copied!',
-                showConfirmButton: false,
-                timer: 1800
-            });
+            setFlesh('success', 'Secret key copied!');
         });
     }
 
