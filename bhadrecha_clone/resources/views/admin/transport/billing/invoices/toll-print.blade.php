@@ -89,112 +89,121 @@
     $amountInWords = \App\Http\Controllers\Admin\Transport\BillingController::convertNumberToWords($grandTotal);
 @endphp
 
-<div class="container-fluid flex-grow-1 container-p-y hide-on-print">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-3">
-        <div>
-            <h5 class="fw-bold mb-1">Toll Print View: {{ $invoice->invoice_no }}</h5>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb breadcrumb-style1 mb-0">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
-                    <li class="breadcrumb-item"><a href="{{ route('admin.transport.invoices.index') }}">Invoice History</a></li>
-                    <li class="breadcrumb-item"><a href="{{ route('admin.transport.invoices.bill-generate', $invoice->id) }}">Bill Generate</a></li>
-                    <li class="breadcrumb-item active">Toll Print View</li>
-                </ol>
-            </nav>
-        </div>
-        <div class="d-flex align-items-center gap-2 flex-wrap">
-            <a href="{{ route('admin.reports.sales-ledger', ['bill_number' => $invoice->bill_number ?: $invoice->invoice_no]) }}#sales-ledger" class="btn btn-outline-info">
-                <i class="bx bx-book-open me-1"></i> Sales Ledger
-            </a>
-            <a href="{{ route('admin.transport.invoices.bill-generate', $invoice->id) }}" class="btn btn-outline-secondary">
-                <i class="bx bx-arrow-back me-1"></i> Back to Bill Generate
-            </a>
-
-            <!-- GST Type Selector -->
-            <div class="d-inline-flex align-items-center gap-1 bg-white border rounded px-2 py-1 shadow-sm">
-                <label for="toll_gst_type_select" class="form-label small fw-bold mb-0 text-muted">GST Type:</label>
-                <select id="toll_gst_type_select" class="form-select form-select-sm fw-semibold" style="width: auto;">
-                    <option value="CGST_SGST" {{ $gstType === 'CGST_SGST' ? 'selected' : '' }}>CGST + SGST</option>
-                    <option value="IGST" {{ $gstType === 'IGST' ? 'selected' : '' }}>IGST</option>
-                </select>
+<div class="container-fluid flex-grow-1 container-p-y pb-0 hide-on-print fuel-outstanding-wrap">
+    <!-- Hero Header -->
+    <div class="fuel-hero mb-2">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 position-relative fuel-hero-inner">
+            <div class="d-flex align-items-center gap-3">
+                <span class="fuel-hero-icon"><i class="bx bx-printer"></i></span>
+                <div>
+                    <h4 class="fw-bold text-white mb-1 fuel-hero-title">Toll Print View: {{ $invoice->invoice_no }}</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+                            <li class="breadcrumb-item"><a href="{{ route('admin.transport.invoices.index') }}">Invoice History</a></li>
+                            <li class="breadcrumb-item"><a href="{{ route('admin.transport.invoices.bill-generate', $invoice->id) }}">Bill Generate</a></li>
+                            <li class="breadcrumb-item active">Toll Print View</li>
+                        </ol>
+                    </nav>
+                </div>
             </div>
-
-            <!-- Payment Status Selector -->
-            <div class="d-inline-flex align-items-center gap-1 bg-white border rounded px-2 py-1 shadow-sm">
-                <label for="toll_status_select" class="form-label small fw-bold mb-0 text-muted">Payment Status:</label>
-                <select id="toll_status_select" class="form-select form-select-sm fw-semibold" style="width: auto;">
-                    <option value="pending" {{ $defaultPaymentStatus === 'pending' ? 'selected' : '' }}>Pending</option>
-                    <option value="paid" {{ $defaultPaymentStatus === 'paid' ? 'selected' : '' }}>Paid</option>
-                    <option value="cancelled" {{ $defaultPaymentStatus === 'cancelled' ? 'selected' : '' }}>Cancelled</option>
-                </select>
-            </div>
-
-            <!-- UTCL Billing Location Selector / Input -->
-            <div class="d-inline-flex align-items-center gap-1 bg-white border rounded px-2 py-1 shadow-sm">
-                <label for="toll_utcl_location_input" class="form-label small fw-bold mb-0 text-muted">UTCL Billing Location:</label>
-                <input type="text" id="toll_utcl_location_input" class="form-control form-control-sm fw-semibold" style="width: 140px; text-transform: uppercase;" value="{{ $partyCity }}" placeholder="Billing Location">
-            </div>
-
-            <form id="save-toll-form" method="POST" action="{{ route('admin.transport.invoices.save-toll', $invoice->id) }}" class="d-inline">
-                @csrf
-                <input type="hidden" name="bill_number" id="hidden_bill_number" value="">
-                <input type="hidden" name="company_name" id="hidden_company_name" value="">
-                <input type="hidden" name="billing_address" id="hidden_billing_address" value="">
-                <input type="hidden" name="custom_hsn_code" id="hidden_custom_hsn_code" value="">
-                <input type="hidden" name="custom_place_of_supply" id="hidden_custom_place_of_supply" value="">
-                <input type="hidden" name="custom_district" id="hidden_custom_district" value="{{ $partyCity }}">
-                <input type="hidden" name="custom_state" id="hidden_custom_state" value="">
-                <input type="hidden" name="custom_state_code" id="hidden_custom_state_code" value="">
-                <input type="hidden" name="custom_gstn" id="hidden_custom_gstn" value="">
-                <input type="hidden" name="custom_pan_no" id="hidden_custom_pan_no" value="">
-                <input type="hidden" name="state_vendor_code" id="hidden_state_vendor_code" value="{{ $invoice->state_vendor_code ?? '' }}">
-                <input type="hidden" name="vendor_code" id="hidden_vendor_code" value="{{ $invoice->vendor_code ?? '' }}">
-                <input type="hidden" name="vendor_name" id="hidden_vendor_name" value="{{ $invoice->vendor_name ?? '' }}">
-                <input type="hidden" name="consignor_name" id="hidden_consignor_name" value="">
-                <input type="hidden" name="no_of_lrs" id="hidden_no_of_lrs" value="">
-                <input type="hidden" name="gst_type" id="hidden_gst_type" value="{{ $gstType }}">
-                <input type="hidden" name="status" id="hidden_status" value="{{ $defaultPaymentStatus }}">
-                @foreach($invoice->bulties as $bulty)
-                    <input type="hidden" name="bulty_modes[{{ $bulty->id }}]" id="hidden_bulty_mode_{{ $bulty->id }}" value="">
-                @endforeach
-                <button type="button" class="btn btn-success" onclick="
-                    function gv(id){var e=document.getElementById(id);return e?e.innerText.trim():'';}
-                    function gh(id){var e=document.getElementById(id);return e?e.innerHTML.trim():'';}
-                    document.getElementById('hidden_bill_number').value = gv('bill_number_cell');
-                    document.getElementById('hidden_no_of_lrs').value = gv('no_of_lrs_cell');
-                    document.getElementById('hidden_company_name').value = gv('company_name_cell');
-                    document.getElementById('hidden_billing_address').value = gh('billing_address_cell');
-                    document.getElementById('hidden_custom_hsn_code').value = gv('custom_hsn_cell');
-                    document.getElementById('hidden_custom_place_of_supply').value = gv('custom_place_of_supply_cell');
-                    var utclInp = document.getElementById('toll_utcl_location_input');
-                    var utclCell = document.querySelector('.utcl-billing-location');
-                    document.getElementById('hidden_custom_district').value = (utclInp && utclInp.value.trim() !== '') ? utclInp.value.trim() : (gv('custom_district_cell') || (utclCell ? utclCell.innerText.trim() : ''));
-                    document.getElementById('hidden_custom_state').value = gv('custom_state_cell');
-                    document.getElementById('hidden_custom_state_code').value = gv('custom_state_code_cell');
-                    document.getElementById('hidden_custom_gstn').value = gv('custom_gstn_cell');
-                    document.getElementById('hidden_custom_pan_no').value = gv('custom_pan_no_cell');
-                    document.getElementById('hidden_state_vendor_code').value = gv('state_vendor_code_cell');
-                    document.getElementById('hidden_vendor_code').value = gv('vendor_code_cell');
-                    document.getElementById('hidden_vendor_name').value = gv('vendor_name_cell');
-                    document.getElementById('hidden_consignor_name').value = gv('consignor_name_cell');
-                    document.getElementById('hidden_gst_type').value = document.getElementById('toll_gst_type_select').value;
-                    document.getElementById('hidden_status').value = document.getElementById('toll_status_select').value;
-                    document.querySelectorAll('.bulty-mode-select').forEach(function(sel) {
-                        var bultyId = sel.getAttribute('data-bulty-id');
-                        var hidden = document.getElementById('hidden_bulty_mode_' + bultyId);
-                        if (hidden) hidden.value = sel.value;
-                    });
-                    document.getElementById('save-toll-form').submit();
-                ">
-                    <i class="bx bx-save me-1"></i> Save
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <a href="{{ route('admin.transport.invoices.bill-generate', $invoice->id) }}" class="btn btn-erp-glass-back">
+                    <i class="bx bx-arrow-back me-1"></i> Back
+                </a>
+                <a href="{{ route('admin.reports.sales-ledger', ['bill_number' => $invoice->bill_number ?: $invoice->invoice_no]) }}#sales-ledger" class="btn btn-erp-glass-back">
+                    <i class="bx bx-book-open me-1"></i> Sales Ledger
+                </a>
+                <a href="{{ route('admin.transport.invoices.export-excel', $invoice->id) }}" class="btn btn-erp-export">
+                    <i class="bx bx-spreadsheet me-1"></i> Excel Export
+                </a>
+                <button type="button" class="btn btn-erp-orange" onclick="window.print()">
+                    <i class="bx bx-printer me-1"></i> Print Toll Bill
                 </button>
-            </form>
-            <a href="{{ route('admin.transport.invoices.export-excel', $invoice->id) }}" class="btn btn-outline-success">
-                <i class="bx bx-file me-1"></i> Excel Export
-            </a>
-            <button type="button" class="btn btn-primary" onclick="window.print()">
-                <i class="bx bx-printer me-1"></i> Print Toll Bill
-            </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toll Settings & Save Strip -->
+    <div class="fuel-filter-card mb-3">
+        <div class="card-body py-2 px-3">
+            <div class="row g-2 align-items-end">
+                <div class="col-lg-3 col-md-4 col-sm-6">
+                    <label for="toll_gst_type_select" class="form-label">GST Type</label>
+                    <select id="toll_gst_type_select" class="form-select form-select-sm fw-semibold">
+                        <option value="CGST_SGST" {{ $gstType === 'CGST_SGST' ? 'selected' : '' }}>CGST + SGST</option>
+                        <option value="IGST" {{ $gstType === 'IGST' ? 'selected' : '' }}>IGST</option>
+                    </select>
+                </div>
+                <div class="col-lg-3 col-md-4 col-sm-6">
+                    <label for="toll_status_select" class="form-label">Payment Status</label>
+                    <select id="toll_status_select" class="form-select form-select-sm fw-semibold">
+                        <option value="pending" {{ $defaultPaymentStatus === 'pending' ? 'selected' : '' }}>Pending</option>
+                        <option value="paid" {{ $defaultPaymentStatus === 'paid' ? 'selected' : '' }}>Paid</option>
+                        <option value="cancelled" {{ $defaultPaymentStatus === 'cancelled' ? 'selected' : '' }}>Cancelled</option>
+                    </select>
+                </div>
+                <div class="col-lg-4 col-md-4 col-sm-6">
+                    <label for="toll_utcl_location_input" class="form-label">UTCL Billing Location</label>
+                    <input type="text" id="toll_utcl_location_input" class="form-control form-control-sm fw-semibold text-uppercase" value="{{ $partyCity }}" placeholder="Billing Location">
+                </div>
+                <div class="col-lg-2 col-md-12 col-sm-6">
+                    <form id="save-toll-form" method="POST" action="{{ route('admin.transport.invoices.save-toll', $invoice->id) }}">
+                        @csrf
+                        <input type="hidden" name="bill_number" id="hidden_bill_number" value="">
+                        <input type="hidden" name="company_name" id="hidden_company_name" value="">
+                        <input type="hidden" name="billing_address" id="hidden_billing_address" value="">
+                        <input type="hidden" name="custom_hsn_code" id="hidden_custom_hsn_code" value="">
+                        <input type="hidden" name="custom_place_of_supply" id="hidden_custom_place_of_supply" value="">
+                        <input type="hidden" name="custom_district" id="hidden_custom_district" value="{{ $partyCity }}">
+                        <input type="hidden" name="custom_state" id="hidden_custom_state" value="">
+                        <input type="hidden" name="custom_state_code" id="hidden_custom_state_code" value="">
+                        <input type="hidden" name="custom_gstn" id="hidden_custom_gstn" value="">
+                        <input type="hidden" name="custom_pan_no" id="hidden_custom_pan_no" value="">
+                        <input type="hidden" name="state_vendor_code" id="hidden_state_vendor_code" value="{{ $invoice->state_vendor_code ?? '' }}">
+                        <input type="hidden" name="vendor_code" id="hidden_vendor_code" value="{{ $invoice->vendor_code ?? '' }}">
+                        <input type="hidden" name="vendor_name" id="hidden_vendor_name" value="{{ $invoice->vendor_name ?? '' }}">
+                        <input type="hidden" name="consignor_name" id="hidden_consignor_name" value="">
+                        <input type="hidden" name="no_of_lrs" id="hidden_no_of_lrs" value="">
+                        <input type="hidden" name="gst_type" id="hidden_gst_type" value="{{ $gstType }}">
+                        <input type="hidden" name="status" id="hidden_status" value="{{ $defaultPaymentStatus }}">
+                        @foreach($invoice->bulties as $bulty)
+                            <input type="hidden" name="bulty_modes[{{ $bulty->id }}]" id="hidden_bulty_mode_{{ $bulty->id }}" value="">
+                        @endforeach
+                        <button type="button" class="btn btn-filter-apply w-100" onclick="
+                            function gv(id){var e=document.getElementById(id);return e?e.innerText.trim():'';}
+                            function gh(id){var e=document.getElementById(id);return e?e.innerHTML.trim():'';}
+                            document.getElementById('hidden_bill_number').value = gv('bill_number_cell');
+                            document.getElementById('hidden_no_of_lrs').value = gv('no_of_lrs_cell');
+                            document.getElementById('hidden_company_name').value = gv('company_name_cell');
+                            document.getElementById('hidden_billing_address').value = gh('billing_address_cell');
+                            document.getElementById('hidden_custom_hsn_code').value = gv('custom_hsn_cell');
+                            document.getElementById('hidden_custom_place_of_supply').value = gv('custom_place_of_supply_cell');
+                            var utclInp = document.getElementById('toll_utcl_location_input');
+                            var utclCell = document.querySelector('.utcl-billing-location');
+                            document.getElementById('hidden_custom_district').value = (utclInp && utclInp.value.trim() !== '') ? utclInp.value.trim() : (gv('custom_district_cell') || (utclCell ? utclCell.innerText.trim() : ''));
+                            document.getElementById('hidden_custom_state').value = gv('custom_state_cell');
+                            document.getElementById('hidden_custom_state_code').value = gv('custom_state_code_cell');
+                            document.getElementById('hidden_custom_gstn').value = gv('custom_gstn_cell');
+                            document.getElementById('hidden_custom_pan_no').value = gv('custom_pan_no_cell');
+                            document.getElementById('hidden_state_vendor_code').value = gv('state_vendor_code_cell');
+                            document.getElementById('hidden_vendor_code').value = gv('vendor_code_cell');
+                            document.getElementById('hidden_vendor_name').value = gv('vendor_name_cell');
+                            document.getElementById('hidden_consignor_name').value = gv('consignor_name_cell');
+                            document.getElementById('hidden_gst_type').value = document.getElementById('toll_gst_type_select').value;
+                            document.getElementById('hidden_status').value = document.getElementById('toll_status_select').value;
+                            document.querySelectorAll('.bulty-mode-select').forEach(function(sel) {
+                                var bultyId = sel.getAttribute('data-bulty-id');
+                                var hidden = document.getElementById('hidden_bulty_mode_' + bultyId);
+                                if (hidden) hidden.value = sel.value;
+                            });
+                            document.getElementById('save-toll-form').submit();
+                        ">
+                            <i class="bx bx-save me-1"></i> Save
+                        </button>
+                    </form>
+                </div>
+            </div>
         </div>
     </div>
 </div>
