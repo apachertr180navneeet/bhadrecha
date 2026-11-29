@@ -1,36 +1,95 @@
 @extends('admin.layouts.app')
 
 @section('content')
-<div class="container-fluid flex-grow-1 container-p-y">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-3">
-        <div>
-            <h5 class="fw-bold mb-1">Generate Bill</h5>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb breadcrumb-style1 mb-0">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
-                    <li class="breadcrumb-item"><a href="{{ route('admin.transport.billing') }}">Generate Bill</a></li>
-                    <li class="breadcrumb-item active">Create Bill</li>
-                </ol>
-            </nav>
-        </div>
-        <div>
-            <a href="{{ route('admin.transport.billing') }}" class="btn btn-outline-secondary">
-                <i class="bx bx-arrow-back me-1"></i> Back
-            </a>
+<div class="container-fluid flex-grow-1 container-p-y fuel-outstanding-wrap">
+    <!-- Hero Header -->
+    <div class="fuel-hero mb-3 hide-on-print">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 position-relative fuel-hero-inner">
+            <div class="d-flex align-items-center gap-3">
+                <span class="fuel-hero-icon"><i class="bx bx-receipt"></i></span>
+                <div>
+                    <h4 class="fw-bold text-white mb-1 fuel-hero-title">Create Bill</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+                            <li class="breadcrumb-item"><a href="{{ route('admin.transport.billing') }}">Generate Bill</a></li>
+                            <li class="breadcrumb-item active">Create Bill</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+            <div>
+                <a href="{{ route('admin.transport.billing') }}" class="btn btn-erp-glass-back">
+                    <i class="bx bx-arrow-back me-1"></i> Back to Unbilled LRs
+                </a>
+            </div>
         </div>
     </div>
 
-    <div class="row">
+    <!-- Summary Metrics Strip -->
+    <div class="row g-2 mb-3 hide-on-print">
+        <div class="col-xl-3 col-sm-6">
+            <div class="erp-kpi-card kpi-featured">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="kpi-lbl">Selected Freight</div>
+                        <div class="kpi-val">₹{{ number_format($totals['freight'], 2) }}</div>
+                        <p class="kpi-sub">{{ $bulties->count() }} LR{{ $bulties->count() > 1 ? 's' : '' }} included</p>
+                    </div>
+                    <span class="kpi-icon-box kpi-icon-orange"><i class="bx bx-receipt"></i></span>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-sm-6">
+            <div class="erp-kpi-card kpi-danger">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="kpi-lbl">Damage &amp; Shortage</div>
+                        <div class="kpi-val kpi-val-danger">₹{{ number_format(($totals['damage'] ?? 0) + ($totals['shortage'] ?? 0), 2) }}</div>
+                        <p class="kpi-sub">Total deductions</p>
+                    </div>
+                    <span class="kpi-icon-box kpi-icon-danger"><i class="bx bx-error-circle"></i></span>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-sm-6">
+            <div class="erp-kpi-card kpi-amber">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="kpi-lbl">GST &amp; Other Charges</div>
+                        <div class="kpi-val kpi-val-amber">₹{{ number_format(($totals['gst'] ?? 0) + ($totals['other'] ?? 0), 2) }}</div>
+                        <p class="kpi-sub">Tax &amp; miscellaneous</p>
+                    </div>
+                    <span class="kpi-icon-box kpi-icon-amber"><i class="bx bx-calculator"></i></span>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-sm-6">
+            <div class="erp-kpi-card kpi-emerald">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="kpi-lbl">Net Bill Total</div>
+                        <div class="kpi-val kpi-val-emerald">₹{{ number_format($totals['grand'], 2) }}</div>
+                        <p class="kpi-sub">Final invoice payable</p>
+                    </div>
+                    <span class="kpi-icon-box kpi-icon-emerald"><i class="bx bx-check-shield"></i></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
         <!-- Selected LRs Table -->
-        <div class="col-md-8">
-            <div class="card mb-4">
-                <div class="card-header">
-                    <h6 class="mb-0">Selected LRs ({{ $bulties->count() }})</h6>
+        <div class="col-lg-8 col-md-12">
+            <div class="fuel-tabs-card mb-3 hide-on-print">
+                <div class="billing-card-subheader d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0 fw-bold erp-pump-name"><i class="bx bx-list-check me-1"></i> Selected LRs ({{ $bulties->count() }})</h6>
+                    <span class="badge bg-label-info">{{ $bulties->count() }} Item{{ $bulties->count() > 1 ? 's' : '' }}</span>
                 </div>
                 <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-striped table-hover mb-0">
-                            <thead class="table-dark">
+                    <div class="fuel-table-wrap">
+                        <table class="table table-hover align-middle fuel-table billing-table mb-0">
+                            <thead>
                                 <tr>
                                     <th>LR No</th>
                                     <th>Date</th>
@@ -48,13 +107,13 @@
                             <tbody>
                                 @foreach($bulties as $bulty)
                                 <tr data-bulty-id="{{ $bulty->id }}" data-original-gst="{{ $bulty->gst_amount }}" data-original-total="{{ $bulty->total_amount }}" data-freight="{{ $bulty->freight_charges }}" data-other="{{ $bulty->other_charges }}" data-damage="{{ $bulty->damage_amount ?? 0 }}" data-shortage="{{ $bulty->shortage_amount ?? 0 }}">
-                                    <td><strong>{{ $bulty->lr_no }}</strong></td>
-                                    <td>{{ $bulty->lr_date->format('d M Y') }}</td>
-                                    <td>{{ $bulty->consignor->name ?? '-' }}</td>
-                                    <td>{{ $bulty->consignee->name ?? '-' }}</td>
-                                    <td>
+                                    <td class="fw-bold erp-pump-name">{{ $bulty->lr_no }}</td>
+                                    <td class="text-nowrap">{{ $bulty->lr_date->format('d M Y') }}</td>
+                                    <td class="billing-party-cell" title="{{ $bulty->consignor->name ?? '-' }}">{{ $bulty->consignor->name ?? '-' }}</td>
+                                    <td class="billing-party-cell" title="{{ $bulty->consignee->name ?? '-' }}">{{ $bulty->consignee->name ?? '-' }}</td>
+                                    <td class="text-nowrap">
                                         {{ $bulty->originCity->name ?? '-' }}
-                                        <i class="bx bx-chevron-right bx-xs"></i>
+                                        <span class="billing-route-arrow"><i class="bx bx-chevron-right bx-xs"></i></span>
                                         {{ $bulty->destinationCity->name ?? '-' }}
                                     </td>
                                     <td class="text-end col-freight">{{ number_format(floatval($bulty->total_amount), 2) }}</td>
@@ -65,11 +124,11 @@
                                     @php
                                         $rowNetTotal = floatval($bulty->total_amount) - floatval($bulty->damage_amount ?? 0) - floatval($bulty->shortage_amount ?? 0) + floatval($bulty->gst_amount) + floatval($bulty->other_charges);
                                     @endphp
-                                    <td class="text-end col-total"><strong>{{ number_format($rowNetTotal, 2) }}</strong></td>
+                                    <td class="text-end col-total fw-bold erp-pump-name">{{ number_format($rowNetTotal, 2) }}</td>
                                 </tr>
                                 @endforeach
                             </tbody>
-                            <tfoot class="table-light">
+                            <tfoot class="billing-tfoot">
                                 <tr>
                                     <th colspan="5" class="text-end">Total:</th>
                                     <th class="text-end" id="sum-selected-freight">{{ number_format($totals['freight'], 2) }}</th>
@@ -548,14 +607,14 @@
         </div>
 
         <!-- Bill Summary / Generation Panel -->
-        <div class="col-md-4">
-            <div class="card shadow-sm border-0 rounded-3">
-                <div class="card-header bg-primary bg-gradient text-white d-flex align-items-center justify-content-between py-3">
+        <div class="col-lg-4 col-md-12 hide-on-print">
+            <div class="billing-panel-card billing-panel-sticky">
+                <div class="billing-panel-header d-flex align-items-center justify-content-between">
                     <div class="d-flex align-items-center gap-2">
-                        <i class="bx bx-receipt fs-4"></i>
+                        <i class="bx bx-receipt fs-4 erp-sort-icon"></i>
                         <h5 class="card-title mb-0 text-white fw-bold fs-6">Generate Invoice</h5>
                     </div>
-                    <span class="badge bg-white text-primary rounded-pill px-3">{{ $bulties->count() }} LR{{ $bulties->count() > 1 ? 's' : '' }}</span>
+                    <span class="billing-panel-count">{{ $bulties->count() }} LR{{ $bulties->count() > 1 ? 's' : '' }}</span>
                 </div>
                 <div class="card-body p-3">
                     <form method="POST" action="{{ route('admin.transport.billing.generate') }}" id="generate-bill-form">
@@ -565,15 +624,15 @@
                         <input type="hidden" name="invoice_type" value="freight">
 
                         <!-- Section: Invoice Header & Amount -->
-                        <div class="bg-light p-3 rounded mb-3 border">
+                        <div class="billing-panel-box">
                             <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="fw-bold text-uppercase text-muted small"><i class="bx bx-info-circle me-1"></i>Basic Info</span>
+                                <span class="billing-sec-title"><i class="bx bx-info-circle me-1"></i>Basic Info</span>
                                 <span class="badge bg-label-success fw-bold">Freight Invoice</span>
                             </div>
                             <div class="row g-2 mb-2">
                                 <div class="col-6">
                                     <label class="form-label small fw-semibold mb-1">Bill Number</label>
-                                    <input type="text" name="bill_number" class="form-control form-control-sm fw-bold text-primary" id="bill-number-input" value="{{ $nextFreightInvoiceNo }}" placeholder="Enter bill number">
+                                    <input type="text" name="bill_number" class="form-control form-control-sm fw-bold erp-pump-name" id="bill-number-input" value="{{ $nextFreightInvoiceNo }}" placeholder="Enter bill number">
                                 </div>
                                 <div class="col-6">
                                     <label class="form-label small fw-semibold mb-1">No. of LRs</label>
@@ -592,18 +651,18 @@
                                 @endphp
                                 <input type="text" name="company_name" id="company-name-input" class="form-control form-control-sm" value="{{ $defaultCompName }}" placeholder="Enter Company Name">
                             </div>
-                            <div>
-                                <label class="form-label small fw-semibold mb-1 text-success">Total Bill Amount (₹)</label>
+                            <div class="billing-total-banner">
+                                <label class="form-label">Total Bill Amount (₹)</label>
                                 <div class="input-group input-group-sm">
-                                    <span class="input-group-text bg-success text-white fw-bold" style="background-color: #28a745 !important; color: #ffffff !important;">₹</span>
-                                    <input type="text" name="total_amount" class="form-control form-control-sm fw-bold text-success fs-6 bg-white" id="total-amount-input" value="{{ number_format($totals['grand'], 2) }}" placeholder="0.00" readonly>
+                                    <span class="input-group-text">₹</span>
+                                    <input type="text" name="total_amount" class="form-control form-control-sm" id="total-amount-input" value="{{ number_format($totals['grand'], 2) }}" placeholder="0.00" readonly>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Section: Taxation & GST -->
-                        <div class="border rounded p-3 mb-3">
-                            <div class="fw-bold text-uppercase text-muted small mb-2"><i class="bx bx-calculator me-1"></i>Taxation & GST</div>
+                        <div class="billing-panel-box-white">
+                            <div class="billing-sec-title mb-2"><i class="bx bx-calculator me-1"></i>Taxation & GST</div>
                             <div class="mb-2">
                                 <label class="form-label small fw-semibold mb-1">Tax Payable Under Reverse Charge (RCM)?</label>
                                 <select name="rcm_payable" id="rcm-payable-select" class="form-select form-select-sm">
@@ -641,8 +700,8 @@
                         </div>
 
                         <!-- Section: Vendor & EPOD Details -->
-                        <div class="border rounded p-3 mb-3">
-                            <div class="fw-bold text-uppercase text-muted small mb-2"><i class="bx bx-store me-1"></i>Vendor & EPOD Details</div>
+                        <div class="billing-panel-box-white">
+                            <div class="billing-sec-title mb-2"><i class="bx bx-store me-1"></i>Vendor & EPOD Details</div>
                             <div class="row g-2 mb-2">
                                 <div class="col-6">
                                     <label class="form-label small fw-semibold mb-1">State Vendor Code</label>
@@ -671,8 +730,8 @@
                         </div>
 
                         <!-- Section: Optional Details -->
-                        <div class="border rounded p-3 mb-3">
-                            <div class="fw-bold text-uppercase text-muted small mb-2"><i class="bx bx-map me-1"></i>Billing & Taxes (Optional)</div>
+                        <div class="billing-panel-box-white">
+                            <div class="billing-sec-title mb-2"><i class="bx bx-map me-1"></i>Billing & Taxes (Optional)</div>
                             <div class="mb-2">
                                 <label class="form-label small fw-semibold mb-1">Billing Address</label>
                                 @php
@@ -699,8 +758,8 @@
                         </div>
 
                         <!-- Section: Format & Print Settings -->
-                        <div class="border rounded p-3 mb-4 bg-light">
-                            <div class="fw-bold text-uppercase text-muted small mb-2"><i class="bx bx-cog me-1"></i>Print & Format Settings</div>
+                        <div class="billing-panel-box">
+                            <div class="billing-sec-title mb-2"><i class="bx bx-cog me-1"></i>Print & Format Settings</div>
                             <div class="mb-2">
                                 <label class="form-label small fw-semibold mb-1">Print Template Type</label>
                                 <select name="template_type" id="template-type-select" class="form-select form-select-sm">
@@ -739,10 +798,10 @@
                         </div>
 
                         <div class="d-flex flex-column gap-2">
-                            <button type="submit" name="action" value="generate_print" class="btn btn-success btn-lg w-100 shadow-sm py-2 fw-bold">
+                            <button type="submit" name="action" value="generate_print" class="btn btn-erp-orange w-100 py-2">
                                 <i class="bx bx-printer me-2 fs-5"></i> Generate & Print Invoice
                             </button>
-                            <button type="submit" name="action" value="sales_ledger" class="btn btn-outline-primary btn-md w-100 shadow-sm py-2 fw-semibold">
+                            <button type="submit" name="action" value="sales_ledger" class="btn btn-erp-teal-outline w-100">
                                 <i class="bx bx-book-open me-2 fs-5"></i> Save & Go to Sales Ledger
                             </button>
                         </div>

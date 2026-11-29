@@ -7411,3 +7411,183 @@ body { background: var(--bs-body-bg) !important; }
     overflow: hidden;
     text-overflow: ellipsis;
 }
+
+/* --- Billing Create Page Utility Classes --- */
+.btn-erp-glass-back {
+    background: rgba(255, 255, 255, 0.12) !important;
+    border: 1px solid rgba(255, 255, 255, 0.28) !important;
+    color: #FFFFFF !important;
+    font-weight: 600;
+    font-size: 0.83rem;
+    padding: 0.48rem 0.95rem;
+    border-radius: 9px;
+}
+.btn-erp-glass-back:hover {
+    background: rgba(255, 255, 255, 0.22) !important;
+    color: #FFFFFF !important;
+}
+.billing-card-subheader {
+    background: #F8FAFC;
+    border-bottom: 1px solid #E2E8F0;
+    padding: 0.7rem 1rem;
+}
+.billing-tfoot th {
+    background: #F1F5F9 !important;
+    color: #041E25 !important;
+    font-weight: 700;
+    border-top: 2px solid #CBD5E1 !important;
+    font-size: 0.8rem;
+}
+.billing-panel-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+}
+.billing-panel-header {
+    background: linear-gradient(135deg, #041E25 0%, #062E39 100%);
+    border-bottom: 2px solid #FD5523;
+    padding: 0.85rem 1.1rem;
+    color: #FFFFFF;
+}
+.billing-panel-count {
+    background: rgba(253, 85, 35, 0.2);
+    border: 1px solid rgba(253, 85, 35, 0.45);
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 0.75rem;
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+}
+.billing-panel-box {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 0.85rem;
+    margin-bottom: 0.85rem;
+}
+.billing-panel-box-white {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 0.85rem;
+    margin-bottom: 0.85rem;
+}
+.billing-sec-title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #062E39;
+}
+.billing-rupee-emerald {
+    background: #059669 !important;
+    border-color: #059669 !important;
+    color: #FFFFFF !important;
+    font-weight: 700;
+}
+.btn-erp-teal-outline {
+    background: #FFFFFF !important;
+    border: 1.5px solid #062E39 !important;
+    color: #062E39 !important;
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 0.55rem 1rem;
+    transition: all 0.16s ease;
+}
+.btn-erp-teal-outline:hover {
+    background: #062E39 !important;
+    color: #FFFFFF !important;
+}
+
+/* --- Billing Create Executive Polish --- */
+@media (min-width: 992px) {
+    .billing-panel-sticky {
+        position: sticky;
+        top: 84px;
+    }
+}
+.billing-panel-card .form-label {
+    font-size: 0.67rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #475569;
+    margin-bottom: 0.22rem;
+}
+.billing-panel-card .form-control {
+    border-radius: 7px;
+    border-color: #CBD5E1;
+    font-size: 0.81rem;
+    padding: 0.34rem 0.6rem !important;
+    line-height: 1.35 !important;
+    height: auto !important;
+}
+.billing-panel-card .form-select {
+    border-radius: 7px;
+    border-color: #CBD5E1;
+    font-size: 0.81rem;
+    padding: 0.34rem 2rem 0.34rem 0.6rem !important;
+    line-height: 1.35 !important;
+    height: auto !important;
+}
+.billing-panel-card .form-control:focus,
+.billing-panel-card .form-select:focus {
+    border-color: #062E39;
+    box-shadow: 0 0 0 0.15rem rgba(6, 46, 57, 0.12);
+}
+.billing-total-banner {
+    background: linear-gradient(135deg, #041E25 0%, #073542 100%);
+    border-radius: 10px;
+    border-left: 4px solid #FD5523;
+    padding: 0.65rem 0.85rem;
+    color: #FFFFFF;
+}
+.billing-total-banner .form-label {
+    color: #94A3B8 !important;
+    margin-bottom: 0.2rem;
+}
+.billing-total-banner .input-group-text {
+    background: rgba(253, 85, 35, 0.2) !important;
+    border: 1px solid rgba(253, 85, 35, 0.4) !important;
+    color: #FD5523 !important;
+    font-weight: 800;
+}
+.billing-total-banner #total-amount-input {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    color: #FFFFFF !important;
+    font-size: 1.08rem !important;
+    font-weight: 800 !important;
+    font-variant-numeric: tabular-nums;
+}
+
+/* --- Billing Create Collapsible Sections & Live Preview Badge --- */
+.billing-collapse-btn {
+    width: 100%;
+    background: transparent;
+    border: none;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    text-align: left;
+}
+.billing-collapse-btn .bx-chevron-down {
+    transition: transform 0.2s ease;
+    color: #64748B;
+}
+.billing-collapse-btn[aria-expanded="true"] .bx-chevron-down {
+    transform: rotate(180deg);
+    color: #FD5523;
+}
+.billing-preview-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10B981;
+    display: inline-block;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+}
