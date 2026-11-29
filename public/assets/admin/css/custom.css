@@ -9914,3 +9914,245 @@ a.erp-tb-dd-opt.active i {
         margin-top: 0.5rem;
     }
 }
+
+/* --- Driver Monthly Salary Slip --- */
+.salary-slip {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: #1E293B;
+    background: #FFFFFF;
+    padding: 0;
+}
+.slip-header {
+    padding: 24px 28px 18px;
+    border-top: 4px solid #FD5523;
+    border-bottom: 2px solid #041E25;
+}
+.slip-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+.slip-company h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    color: #041E25;
+    text-transform: uppercase;
+}
+.slip-company p {
+    margin: 3px 0 0;
+    font-size: 13px;
+    color: #64748B;
+    letter-spacing: 0.6px;
+}
+.slip-badge .slip-month-year {
+    display: inline-block;
+    background: #041E25;
+    border-left: 3px solid #FD5523;
+    color: #FFFFFF;
+    padding: 6px 16px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+.slip-body {
+    padding: 22px 28px 26px;
+}
+.slip-section {
+    margin-bottom: 20px;
+}
+.slip-section h5 {
+    margin: 0 0 10px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #041E25;
+    border-bottom: 1.5px solid #E2E8F0;
+    padding-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+.slip-info-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.slip-info-table td {
+    padding: 5px 8px;
+    font-size: 13px;
+}
+.slip-info-table .label {
+    font-weight: 600;
+    color: #64748B;
+    width: 120px;
+}
+.slip-info-table .colon {
+    width: 12px;
+    text-align: center;
+    color: #94A3B8;
+}
+.slip-info-table .value {
+    font-weight: 600;
+    color: #041E25;
+    width: 200px;
+}
+.slip-amount-table {
+    width: 100%;
+    max-width: 320px;
+    margin-left: auto;
+    border-collapse: collapse;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+}
+.slip-amount-table td {
+    padding: 8px 10px;
+    font-size: 14px;
+}
+.slip-amount-table .amt-label {
+    font-weight: 600;
+    text-align: right;
+    color: #475569;
+    width: 140px;
+}
+.slip-amount-table .amt-sep {
+    width: 16px;
+    text-align: center;
+    color: #94A3B8;
+}
+.slip-amount-table .amt-value {
+    font-weight: 700;
+    font-size: 16px;
+    text-align: right;
+    color: #041E25;
+}
+.slip-ded-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+}
+.slip-ded-table th {
+    background: #041E25;
+    padding: 8px 10px;
+    font-weight: 600;
+    text-align: left;
+    border: 1px solid #0B3F4D;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #FFFFFF;
+}
+.slip-ded-table td {
+    padding: 7px 10px;
+    border: 1px solid #E2E8F0;
+}
+.slip-ded-table tbody tr:nth-child(even) {
+    background: #F8FAFC;
+}
+.slip-no-data {
+    color: #64748B;
+    font-style: italic;
+    font-size: 13px;
+    padding: 6px 0;
+}
+.slip-summary {
+    border-top: 2px solid #FD5523;
+    padding-top: 16px;
+    margin-top: 10px;
+}
+.slip-summary-table {
+    width: 100%;
+    max-width: 360px;
+    margin-left: auto;
+    border-collapse: collapse;
+}
+.slip-summary-table td {
+    padding: 5px 8px;
+    font-size: 14px;
+}
+.slip-summary-table .sum-label {
+    font-weight: 600;
+    text-align: right;
+    color: #475569;
+    width: 160px;
+}
+.slip-summary-table .sum-sep {
+    width: 16px;
+    text-align: center;
+    color: #94A3B8;
+}
+.slip-summary-table .sum-value {
+    font-weight: 600;
+    text-align: right;
+    color: #041E25;
+}
+.slip-summary-table .sum-ded {
+    color: #DC2626;
+}
+.slip-summary-table .sum-total-row td {
+    padding-top: 10px;
+    border-top: 2px solid #041E25;
+    font-size: 17px;
+}
+.slip-summary-table .sum-total-row .sum-label {
+    font-weight: 800;
+    color: #041E25;
+}
+.slip-summary-table .sum-net {
+    font-weight: 800;
+    font-size: 19px;
+    color: #041E25;
+}
+.slip-amount-box {
+    text-align: right;
+    margin-top: 8px;
+    font-size: 12.5px;
+    font-style: italic;
+    color: #64748B;
+}
+.slip-footer {
+    margin-top: 26px;
+    padding-top: 18px;
+    border-top: 1px dashed #CBD5E1;
+}
+.slip-signatures {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+.sig-box {
+    text-align: center;
+    width: 28%;
+    min-width: 110px;
+}
+.sig-line {
+    display: block;
+    height: 1px;
+    background: #94A3B8;
+    margin-bottom: 36px;
+    width: 100%;
+}
+.sig-label {
+    font-size: 12.5px;
+    color: #475569;
+}
+.slip-note {
+    text-align: center;
+    font-size: 11.5px;
+    color: #94A3B8;
+    border-top: 1px solid #E2E8F0;
+    padding-top: 10px;
+}
+.slip-history-item.active {
+    background-color: rgba(253, 85, 35, 0.08) !important;
+    color: #041E25 !important;
+    border-color: #E2E8F0 !important;
+    border-left: 3px solid #FD5523 !important;
+}
+.slip-history-item.active small {
+    color: #64748B !important;
+}
