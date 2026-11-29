@@ -7,7 +7,7 @@
 	</div>
 
 	<div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
-		<div class="navbar-nav align-items-center gap-2">
+		<div class="navbar-nav flex-row align-items-center gap-2 flex-nowrap">
 			<div class="nav-item erp-hdr-date d-none d-sm-inline-flex">
 				<i class="bx bx-calendar"></i>
 				<span>{{ date('D, d M Y') }}</span>
