@@ -39,11 +39,11 @@
             <!-- Main Form Content -->
             <div class="col-xl-10 col-lg-12 mx-auto">
                 <!-- Smart Bilty PDF / Image Upload & OCR Auto-Fill -->
-                <div id="section-smart-ocr" class="card shadow-sm border-0 mb-4 section-card" style="border-left: 4px solid #696cff !important;">
+                <div id="section-smart-ocr" class="card shadow-sm border-0 mb-4 section-card" style="border-left: 4px solid #FD5523 !important;">
                     <div class="card-body p-4">
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                             <div class="d-flex align-items-center gap-2">
-                                <div class="section-icon" style="background: rgba(105, 108, 255, 0.12); color: #696cff;">
+                                <div class="section-icon" style="background: rgba(253, 85, 35, 0.12); color: #FD5523;">
                                     <i class="bx bx-scan"></i>
                                 </div>
                                 <div>
@@ -114,7 +114,7 @@
                                 <select name="company_id" id="company_id" class="form-select @error('company_id') is-invalid @enderror" required>
                                     <option value="">Select Company</option>
                                     @foreach($companies as $company)
-                                        <option value="{{ $company->id }}" {{ old('company_id', $defaultCompanyId ?? auth()->user()->company_id) == $company->id ? 'selected' : '' }}>{{ $company->name }}</option>
+                                        <option value="{{ $company->id }}" {{ old('company_id', auth()->user()->company_id) == $company->id ? 'selected' : '' }}>{{ $company->name }}</option>
                                     @endforeach
                                 </select>
                                 @error('company_id') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
@@ -200,12 +200,18 @@
                                     @error('from_city') {{ $message }} @else Origin city is required @enderror
                                 </div>
                             </div>
-                            <div class="col-md-2 d-flex align-items-end justify-content-center pb-2">
+                            <div class="col-md-2 d-flex flex-column align-items-center justify-content-end pb-1">
+                                <div id="routeMetricsBadge" class="text-center mb-1 d-none" style="font-size: 0.72rem; line-height: 1.25;">
+                                    <span class="badge bg-label-primary rounded-pill px-2 py-1" id="routeMetricsText"></span>
+                                </div>
                                 <div class="route-visual w-100">
                                     <div class="route-dot"></div>
                                     <div class="route-line"></div>
                                     <div class="route-dot destination"></div>
                                 </div>
+                                <input type="hidden" name="distance_km" id="distance_km" value="{{ old('distance_km') }}">
+                                <input type="hidden" name="travel_time" id="travel_time" value="{{ old('travel_time') }}">
+                                <input type="hidden" name="travel_time_minutes" id="travel_time_minutes" value="{{ old('travel_time_minutes') }}">
                             </div>
                             <div class="col-md-5">
                                 <div class="d-flex justify-content-between align-items-center mb-1">
@@ -1167,11 +1173,14 @@
     .collapse-chevron.rotated {
         transform: rotate(180deg);
     }
-    button.btn-close.btn-close-white {
-        display: none;
-    }
     .suggestion-item.active {
         background-color: #e9ecef;
+    }
+    @media (max-width: 767.98px) {
+        .section-card .card-body { padding: 1rem !important; }
+        .section-card > .section-header { padding: 0.9rem 1rem !important; }
+        .bilty-hero .card-body { padding: 1.15rem !important; }
+        .bilty-hero h3 { font-size: 1.3rem !important; }
     }
 </style>
 @endsection
@@ -1790,52 +1799,41 @@
         runCalculations();
 
         // Branch Logic
-        function syncBranchesForCompany(companyId, targetBranchId) {
+        $('#company_id').change(function() {
+            var companyId = $(this).val();
             var $branchSelect = $('#branch_id');
             if (companyId) {
-                $branchSelect.prop('disabled', true);
+                $branchSelect.prop('disabled', true).html('<option value="">Syncing...</option>');
                 $.ajax({
-                    url: '{{ route("admin.users.get-branches") }}',
+                    url: '/admin/users/get-branches/' + companyId,
                     type: 'GET',
-                    data: { company_id: companyId },
-                    dataType: 'json',
                     success: function(data) {
                         $branchSelect.prop('disabled', false).empty().append('<option value="">Select Branch</option>');
-                        if (Array.isArray(data)) {
-                            $.each(data, function(key, value) {
-                                var selected = (targetBranchId && value.id == targetBranchId) ? 'selected' : '';
-                                $branchSelect.append('<option value="' + value.id + '" ' + selected + '>' + value.name + '</option>');
-                            });
-                        }
-                        if (targetBranchId && $branchSelect.find('option[value="' + targetBranchId + '"]').length > 0) {
-                            $branchSelect.val(targetBranchId);
-                        } else {
-                            var firstOption = $branchSelect.find('option[value!=""]:first');
-                            if (firstOption.length) {
-                                $branchSelect.val(firstOption.val());
-                            }
+                        $.each(data, function(key, value) {
+                            $branchSelect.append('<option value="' + value.id + '">' + value.name + '</option>');
+                        });
+                        var oldBranch = '{{ old('branch_id', $branchId ?? '') }}';
+                        if (oldBranch) {
+                            $branchSelect.val(oldBranch);
                         }
                         $branchSelect.trigger('change');
-                    },
-                    error: function() {
-                        $branchSelect.prop('disabled', false);
                     }
                 });
             } else {
                 $branchSelect.prop('disabled', false).empty().append('<option value="">Select Branch</option>').trigger('change');
             }
-        }
-
-        $('#company_id').on('change', function() {
-            var companyId = $(this).val();
-            syncBranchesForCompany(companyId, null);
         });
+
+        // Trigger company change on page load if company_id is selected
+        if ($('#company_id').val()) {
+            $('#company_id').trigger('change');
+        }
 
         // Update LR number on branch change
         $(document).on('change', '#branch_id', function() {
             const branchId = $(this).val();
             if (branchId) {
-                $.get('{{ route("admin.transport.bulties.next-lr") }}/' + branchId, function(res) {
+                $.get('{{ url("admin/transport/bulties/next-lr") }}/' + branchId, function(res) {
                     if (res.missing && res.missing.length > 0) {
                         let html = '<div class="list-group" style="max-height:300px;overflow-y:auto;">';
                         res.missing.forEach(function(lr) {
@@ -1925,6 +1923,52 @@
             });
         }
         initCityAjaxSelect2();
+
+        let routeCalcReq = null;
+        function updateRouteDistanceAndTime() {
+            const fromCity = $('select[name="from_city"]').val();
+            const toCity = $('select[name="to_city"]').val();
+            const $badge = $('#routeMetricsBadge');
+            const $text = $('#routeMetricsText');
+
+            if (!fromCity || !toCity) {
+                $badge.addClass('d-none');
+                $('#distance_km, #travel_time, #travel_time_minutes').val('');
+                return;
+            }
+
+            if (routeCalcReq && routeCalcReq.readyState !== 4) {
+                routeCalcReq.abort();
+            }
+
+            $badge.removeClass('d-none');
+            $text.html('<i class="bx bx-loader-alt bx-spin me-1"></i>Calculating...');
+
+            routeCalcReq = $.ajax({
+                url: '{{ route("admin.transport.bulties.calculate-route") }}',
+                method: 'GET',
+                data: { from_city: fromCity, to_city: toCity },
+                success: function(res) {
+                    if (res && res.success) {
+                        $('#distance_km').val(res.distance_km);
+                        $('#travel_time').val(res.travel_time);
+                        $('#travel_time_minutes').val(res.travel_time_minutes);
+                        $text.html(`<i class="bx bx-map-alt me-1"></i>${res.distance_km} km • ${res.travel_time}`);
+                    } else {
+                        $badge.addClass('d-none');
+                    }
+                },
+                error: function(xhr) {
+                    if (xhr.statusText === 'abort') return;
+                    $badge.addClass('d-none');
+                }
+            });
+        }
+
+        $(document).on('change', 'select[name="from_city"], select[name="to_city"]', updateRouteDistanceAndTime);
+        if ($('select[name="from_city"]').val() && $('select[name="to_city"]').val()) {
+            updateRouteDistanceAndTime();
+        }
 
         let targetCitySelect = null;
         $(document).on('click', '[data-bs-target="#addCityModal"]', function() {
@@ -2304,6 +2348,7 @@
         const $errorAlert = $('#ocrErrorAlert');
         const $resetBtn = $('#ocrResetBtn');
 
+        // Track manually edited fields so OCR never overwrites user input
         $(document).on('input change', '#biltyForm input, #biltyForm select, #biltyForm textarea', function (e) {
             if (e.originalEvent) {
                 $(this).attr('data-user-edited', 'true');
@@ -2382,7 +2427,7 @@
                 }
 
                 $('#ocrRawTextPreview').val(rawText);
-                setProgress(88, 'Matching Consignor, Consignee & Item masters...');
+                setProgress(88, 'Matching & creating Consignor, Consignee & Item masters...');
 
                 const response = await $.ajax({
                     url: "{{ route('admin.transport.bulties.parse-document') }}",
@@ -2451,16 +2496,29 @@
                 combinedText += pageLines.join('\n') + '\n';
             }
 
+            // If PDF is scanned (very little embedded text), render pages to canvas and run OCR
             if (combinedText.replace(/\s+/g, '').length < 40) {
                 combinedText = '';
                 for (let p = 1; p <= totalPages; p++) {
                     setProgress(40 + Math.round(((p - 1) / totalPages) * 40), `Scanned PDF detected — running OCR (page ${p}/${totalPages})...`);
                     const page = await pdf.getPage(p);
-                    const viewport = page.getViewport({ scale: 2.0 });
+                    const baseViewport = page.getViewport({ scale: 1.0 });
+                    const ocrScale = baseViewport.width < 900 ? 2.8 : 2.2;
+                    const viewport = page.getViewport({ scale: ocrScale });
                     const canvas = document.createElement('canvas');
                     canvas.width = viewport.width;
                     canvas.height = viewport.height;
-                    await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+                    const ctx = canvas.getContext('2d');
+                    await page.render({ canvasContext: ctx, viewport }).promise;
+                    // Boost contrast & grayscale for cleaner OCR on scanned invoices
+                    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                    const d = imgData.data;
+                    for (let i = 0; i < d.length; i += 4) {
+                        const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                        const contrasted = Math.min(255, Math.max(0, (gray - 128) * 1.45 + 128));
+                        d[i] = d[i + 1] = d[i + 2] = contrasted;
+                    }
+                    ctx.putImageData(imgData, 0, 0);
                     const ocrText = await runOcrOnImage(canvas, `Running OCR on PDF page ${p}/${totalPages}...`);
                     combinedText += ocrText + '\n';
                 }
@@ -2503,6 +2561,7 @@
             const masters = data.masters || {};
             let filledCount = 0;
 
+            // Basic Info (lr_no and lr_date have auto-defaults, allow overwrite if user didn't edit)
             if (setFieldSafe('#lr_no', fields.lr_no, true)) filledCount++;
             if (fields.lr_date) {
                 const lrDateTime = fields.lr_date.includes('T') ? fields.lr_date.slice(0, 16) : `${fields.lr_date}T{{ date('H:i') }}`;
@@ -2521,35 +2580,51 @@
                 filledCount++;
             }
 
+            // Consignor Master
             if (masters.consignor) {
                 const c = masters.consignor;
                 if ($('#consignor_name').attr('data-user-edited') !== 'true') {
                     $('#consignor_id').val(c.id || '');
-                    $('#consignor_name').val(c.name).addClass('is-valid');
-                    setFieldSafe('#consignor_phone', c.phone, true);
-                    setFieldSafe('#consignor_gstin', c.gstin, true);
-                    setFieldSafe('#consignor_address', c.address, true);
+                    $('#consignor_name').val(c.name || '').addClass('is-valid');
+                    if ($('#consignor_phone').attr('data-user-edited') !== 'true') {
+                        $('#consignor_phone').val(c.phone || '').toggleClass('is-valid', !!c.phone);
+                    }
+                    if ($('#consignor_gstin').attr('data-user-edited') !== 'true') {
+                        $('#consignor_gstin').val(c.gstin || '').toggleClass('is-valid', !!c.gstin);
+                    }
+                    if ($('#consignor_address').attr('data-user-edited') !== 'true') {
+                        $('#consignor_address').val(c.address || '').toggleClass('is-valid', !!c.address);
+                    }
                     $('#collapse-parties').collapse('show');
                     filledCount++;
                 }
             }
 
+            // Consignee Master
             if (masters.consignee) {
                 const c = masters.consignee;
                 if ($('#consignee_name').attr('data-user-edited') !== 'true') {
                     $('#consignee_id').val(c.id || '');
-                    $('#consignee_name').val(c.name).addClass('is-valid');
-                    setFieldSafe('#consignee_phone', c.phone, true);
-                    setFieldSafe('#consignee_gstin', c.gstin, true);
-                    setFieldSafe('#consignee_address', c.address, true);
+                    $('#consignee_name').val(c.name || '').addClass('is-valid');
+                    if ($('#consignee_phone').attr('data-user-edited') !== 'true') {
+                        $('#consignee_phone').val(c.phone || '').toggleClass('is-valid', !!c.phone);
+                    }
+                    if ($('#consignee_gstin').attr('data-user-edited') !== 'true') {
+                        $('#consignee_gstin').val(c.gstin || '').toggleClass('is-valid', !!c.gstin);
+                    }
+                    if ($('#consignee_address').attr('data-user-edited') !== 'true') {
+                        $('#consignee_address').val(c.address || '').toggleClass('is-valid', !!c.address);
+                    }
                     $('#collapse-parties').collapse('show');
                     filledCount++;
                 }
             }
 
+            // Items & Item Masters
             if (Array.isArray(fields.items) && fields.items.length > 0) {
                 const firstRowHasUserEdit = $('#itemsContainer .item-row:first .item-name').attr('data-user-edited') === 'true';
                 if (!firstRowHasUserEdit) {
+                    $('#itemsContainer .item-row:gt(0)').remove();
                     fields.items.forEach((item, idx) => {
                         if (idx > 0) {
                             $('#addItemRow').trigger('click');
@@ -2569,6 +2644,7 @@
                 }
             }
 
+            // Reference & Invoice
             let refFilled = false;
             if (setFieldSafe('[name="order_number"]', fields.order_number)) { filledCount++; refFilled = true; }
             if (setFieldSafe('[name="delivery_number"]', fields.delivery_number)) { filledCount++; refFilled = true; }
@@ -2578,27 +2654,35 @@
             if (setFieldSafe('[name="generation_date"]', fields.generation_date)) { filledCount++; refFilled = true; }
             if (setFieldSafe('[name="expiry_date"]', fields.expiry_date)) { filledCount++; refFilled = true; }
             if (setFieldSafe('[name="e_lr_no"]', fields.e_lr_no)) { filledCount++; refFilled = true; }
+            if (setFieldSafe('[name="bill_no"]', fields.bill_no)) { filledCount++; refFilled = true; }
             if (refFilled) $('#collapse-reference').collapse('show');
 
+            // Other Entry
             let otherFilled = false;
             if (setFieldSafe('[name="po_no"]', fields.po_no)) { filledCount++; otherFilled = true; }
+            if (setFieldSafe('[name="gate_entry_no"]', fields.gate_entry_no)) { filledCount++; otherFilled = true; }
             if (setFieldSafe('[name="challan_no"]', fields.challan_no)) { filledCount++; otherFilled = true; }
+            if (setFieldSafe('[name="challan_date"]', fields.challan_date)) { filledCount++; otherFilled = true; }
             if (otherFilled) $('#collapse-other-entry').collapse('show');
 
+            // Vehicle & Driver (set even if master ID is not yet in DB)
             let vehFilled = false;
-            if (fields.vehicle_id && $('#vehicle_number').attr('data-user-edited') !== 'true') {
-                $('#vehicle_id').val(fields.vehicle_id);
+            if (fields.vehicle_number && $('#vehicle_number').attr('data-user-edited') !== 'true') {
+                $('#vehicle_id').val(fields.vehicle_id || '');
                 $('#vehicle_number').val(fields.vehicle_number).addClass('is-valid');
                 filledCount++; vehFilled = true;
             }
-            if (fields.driver_id && $('#driver_name').attr('data-user-edited') !== 'true') {
-                $('#driver_id').val(fields.driver_id);
-                $('#driver_name').val(fields.driver_name).addClass('is-valid');
+            if ((fields.driver_name || fields.driver_mobile) && $('#driver_name').attr('data-user-edited') !== 'true') {
+                $('#driver_id').val(fields.driver_id || '');
+                if (fields.driver_name) {
+                    $('#driver_name').val(fields.driver_name).addClass('is-valid');
+                }
                 setFieldSafe('#driver_mobile', fields.driver_mobile, true);
                 filledCount++; vehFilled = true;
             }
             if (vehFilled) $('#collapse-vehicle').collapse('show');
 
+            // Charges
             if (setFieldSafe('#freight_charges', fields.freight_charges)) filledCount++;
             if (setFieldSafe('#other_charges', fields.other_charges)) filledCount++;
             if (setFieldSafe('[name="declared_value"]', fields.declared_value)) filledCount++;

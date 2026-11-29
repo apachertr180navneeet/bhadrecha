@@ -4,53 +4,74 @@
 <style>
     :root {
         --premium-bg: #f8fafc;
-        --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.04), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
-        --accent-primary: #3b82f6;
-        --accent-secondary: #6366f1;
-        --text-main: #1e293b;
-        --text-muted: #64748b;
-        --glass-bg: rgba(255, 255, 255, 0.8);
+        --card-shadow: 0 2px 10px rgba(6, 46, 57, 0.05);
+        --accent-primary: #062E39;
+        --accent-secondary: #FD5523;
+        --text-main: #0F172A;
+        --text-muted: #64748B;
+        --glass-bg: #ffffff;
     }
 
+    /* Hero Header Card */
+    .bilty-show-hero {
+        background:
+            radial-gradient(circle at 90% 18%, rgba(253, 85, 35, 0.24) 0%, transparent 42%),
+            linear-gradient(135deg, #041E25 0%, #062E39 58%, #0A4150 100%);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 13px;
+        padding: 1.25rem 1.4rem;
+        color: #ffffff;
+        box-shadow: 0 6px 22px rgba(4, 30, 37, 0.14);
+        margin-bottom: 1.25rem;
+    }
+    .bilty-show-hero .breadcrumb-item,
+    .bilty-show-hero .breadcrumb-item a {
+        color: #CBD5E1 !important;
+        text-decoration: none;
+    }
+    .bilty-show-hero .breadcrumb-item a:hover {
+        color: #FF8A65 !important;
+    }
+    .bilty-show-hero .breadcrumb-item.active {
+        color: #FF8A65 !important;
+        font-weight: 600;
+    }
 
-
-    /* Glass Card Style */
+    /* Clean ERP Card Style */
     .glass-card {
-        background: var(--glass-bg);
-        backdrop-filter: blur(10px);
-        border: 1px solid rgba(255, 255, 255, 0.4);
-        border-radius: 20px;
+        background: #ffffff;
+        border: 1px solid #E2E8F0;
+        border-top: 3px solid #062E39;
+        border-radius: 12px;
         box-shadow: var(--card-shadow);
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        transition: box-shadow 0.2s ease;
         overflow: hidden;
     }
 
     .glass-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 20px 30px -10px rgba(0, 0, 0, 0.08);
+        box-shadow: 0 8px 24px rgba(6, 46, 57, 0.08);
     }
 
-
-
     .lr-badge {
-        background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+        background: linear-gradient(135deg, #FD5523 0%, #FF7043 100%);
         color: white;
-        padding: 0.5rem 1.25rem;
-        border-radius: 12px;
+        padding: 0.42rem 1rem;
+        border-radius: 8px;
         font-weight: 700;
-        letter-spacing: 0.5px;
-        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        font-size: 0.88rem;
+        letter-spacing: 0.4px;
+        box-shadow: 0 4px 12px rgba(253, 85, 35, 0.32);
     }
 
     /* Route Visualizer */
     .route-visualizer {
         position: relative;
-        padding: 1.5rem 0;
+        padding: 1.25rem 0;
     }
 
     .route-line {
         position: absolute;
-        top: 44px;
+        top: 17px;
         left: 9%;
         right: 9%;
         height: 3px;
@@ -60,11 +81,11 @@
 
     .route-progress {
         position: absolute;
-        top: 44px;
+        top: 17px;
         left: 9%;
         width: 0%;
         height: 3px;
-        background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+        background: linear-gradient(90deg, #062E39 0%, #FD5523 100%);
         z-index: 2;
         transition: width 0.8s ease-in-out;
         border-radius: 2px;
@@ -74,39 +95,43 @@
         position: relative;
         z-index: 3;
         background: white;
-        width: 38px;
-        height: 38px;
+        width: 36px;
+        height: 36px;
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
-        border: 3px solid #e2e8f0;
-        transition: all 0.3s ease;
+        border: 2.5px solid #e2e8f0;
+        transition: all 0.25s ease;
         cursor: default;
     }
 
     .route-point.active {
-        border-color: var(--accent-primary);
-        background: #eff6ff;
-        box-shadow: 0 0 15px rgba(59, 130, 246, 0.35);
+        border-color: #FD5523 !important;
+        background: #FFF5F2;
+        box-shadow: 0 0 12px rgba(253, 85, 35, 0.28);
+    }
+
+    .route-point.active i {
+        color: #FD5523 !important;
     }
 
     .route-point i {
-        font-size: 1.1rem;
+        font-size: 1.05rem;
     }
 
     /* Info Grouping */
     .info-label {
-        font-size: 0.7rem;
+        font-size: 0.69rem;
         text-transform: uppercase;
         font-weight: 700;
         color: var(--text-muted);
-        letter-spacing: 1px;
-        margin-bottom: 0.25rem;
+        letter-spacing: 0.8px;
+        margin-bottom: 0.2rem;
     }
 
     .info-value {
-        font-size: 1rem;
+        font-size: 0.94rem;
         font-weight: 600;
         color: var(--text-main);
     }
@@ -114,13 +139,13 @@
     /* Sidebar Components */
     .status-card {
         text-align: center;
-        padding: 2rem;
+        padding: 1.5rem;
         background: white;
     }
 
     .status-pulse {
-        width: 12px;
-        height: 12px;
+        width: 10px;
+        height: 10px;
         border-radius: 50%;
         display: inline-block;
         margin-right: 8px;
@@ -128,77 +153,142 @@
     }
 
     @keyframes pulse {
-        0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7); }
-        70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); }
-        100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+        0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(253, 85, 35, 0.65); }
+        70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(253, 85, 35, 0); }
+        100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(253, 85, 35, 0); }
     }
 
     .billing-receipt {
-        background: #f1f5f9;
-        border-radius: 15px;
-        padding: 1.5rem;
+        background: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        padding: 1.25rem;
         position: relative;
     }
 
     .billing-receipt::after {
-        content: '';
-        position: absolute;
-        bottom: -10px;
-        left: 0;
-        right: 0;
-        height: 10px;
-        background-image: linear-gradient(-45deg, transparent 33.33%, #f1f5f9 33.33%, #f1f5f9 66.66%, transparent 66.66%),
-                          linear-gradient(45deg, transparent 33.33%, #f1f5f9 33.33%, #f1f5f9 66.66%, transparent 66.66%);
-        background-size: 20px 40px;
+        display: none;
     }
 
     .action-btn {
-        padding: 0.6rem 1.25rem;
-        border-radius: 12px;
-        font-weight: 600;
-        transition: all 0.2s ease;
+        padding: 0.48rem 0.95rem !important;
+        border-radius: 8px !important;
+        font-size: 0.79rem !important;
+        font-weight: 600 !important;
+        transition: all 0.16s ease !important;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
     }
 
     .action-btn:hover {
-        transform: translateY(-2px);
+        transform: translateY(-1px);
+    }
+
+    .hero-glass-btn {
+        background: rgba(255, 255, 255, 0.1) !important;
+        border: 1px solid rgba(255, 255, 255, 0.18) !important;
+        color: #FFFFFF !important;
+    }
+    .hero-glass-btn:hover {
+        background: rgba(255, 255, 255, 0.18) !important;
+        color: #FFFFFF !important;
     }
 
     .party-icon {
-        width: 45px;
-        height: 45px;
-        border-radius: 12px;
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.25rem;
-        margin-bottom: 1rem;
+        font-size: 1.15rem;
+        margin-bottom: 0.85rem;
     }
 
-    .consignor-theme { background: rgba(6, 46, 57, 0.1); color: #062E39; }
-    .consignee-theme { background: rgba(253, 85, 35, 0.1); color: #FD5523; }
+    .consignor-theme { background: rgba(6, 46, 57, 0.09); color: #062E39; }
+    .consignee-theme { background: rgba(253, 85, 35, 0.11); color: #FD5523; }
 
+    /* Enhanced Card Headers, Party Borders & Info Tiles */
+    .glass-card > .p-4.border-bottom {
+        padding: 0.85rem 1.25rem !important;
+        background: linear-gradient(90deg, #F8FAFC 0%, #FFFFFF 100%);
+        border-bottom: 1px solid #E2E8F0 !important;
+    }
+    .glass-card > .p-4.border-bottom h5,
+    .glass-card > .p-4.border-bottom h6 {
+        font-size: 0.96rem;
+        color: #062E39;
+    }
+    .glass-card h5 i.text-primary,
+    .glass-card h6 i.text-primary {
+        color: #FD5523 !important;
+    }
+    .glass-card:has(.consignor-theme) {
+        border-top: 1px solid #E2E8F0 !important;
+        border-left: 4px solid #062E39 !important;
+        background: linear-gradient(135deg, #FFFFFF 0%, rgba(6, 46, 57, 0.025) 100%);
+    }
+    .glass-card:has(.consignee-theme) {
+        border-top: 1px solid #E2E8F0 !important;
+        border-left: 4px solid #FD5523 !important;
+        background: linear-gradient(135deg, #FFFFFF 0%, rgba(253, 85, 35, 0.025) 100%);
+    }
+    .glass-card .p-4 .row.g-4 > .col-md-4 {
+        padding-top: 0.55rem;
+        padding-bottom: 0.55rem;
+    }
+    .glass-card .p-4 .row.g-4 > .col-md-4 .info-value {
+        background: #F8FAFC;
+        border: 1px solid #F1F5F9;
+        border-radius: 7px;
+        padding: 0.42rem 0.65rem;
+        font-size: 0.86rem;
+    }
+    .glass-card .p-4 .row.g-4 > .col-md-4 .info-value a {
+        color: #062E39 !important;
+        font-weight: 700;
+        text-decoration: none;
+    }
+    .glass-card .p-4 .row.g-4 > .col-md-4 .info-value a:hover {
+        color: #FD5523 !important;
+    }
+    .billing-receipt {
+        background: linear-gradient(135deg, #F8FAFC 0%, rgba(6, 46, 57, 0.03) 100%) !important;
+        border: 1px solid #E2E8F0 !important;
+        border-left: 3.5px solid #062E39 !important;
+    }
+
+    @media (max-width: 767.98px) {
+        .bilty-show-hero {
+            padding: 1rem;
+        }
+        .glass-card.p-4 {
+            padding: 1rem !important;
+        }
+    }
 </style>
 @endsection
 
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-    <!-- Premium Header -->
-    <div class="glass-card mb-4 p-4" style="background: white;">
-        <div class="row align-items-center">
-            <div class="col-md-6">
-                <div class="d-flex align-items-center gap-3 mb-2">
+    <!-- Dark-Teal Hero Header -->
+    <div class="bilty-show-hero">
+        <div class="row align-items-center g-3">
+            <div class="col-md-5">
+                <div class="d-flex align-items-center gap-3 flex-wrap mb-2">
                     <span class="lr-badge">{{ $bulty->lr_no }}</span>
                     <nav aria-label="breadcrumb">
                         <ol class="breadcrumb mb-0">
-                            <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}" class="text-muted small">Home</a></li>
-                            <li class="breadcrumb-item"><a href="{{ route('admin.transport.bulties.index') }}" class="text-muted small">Bilties</a></li>
+                            <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}" class="small">Home</a></li>
+                            <li class="breadcrumb-item"><a href="{{ route('admin.transport.bulties.index') }}" class="small">Bilties</a></li>
                             <li class="breadcrumb-item active small" aria-current="page">{{ $bulty->lr_no }}</li>
                         </ol>
                     </nav>
                 </div>
-                <h2 class="fw-bold text-main mb-0">Bilty Details</h2>
+                <h3 class="fw-bold text-white mb-0" style="font-size: 1.35rem;">Bilty Details</h3>
             </div>
-            <div class="col-md-6 mt-3 mt-md-0 text-md-end">
+            <div class="col-md-7 text-md-end">
                 <div class="d-flex gap-2 justify-content-md-end flex-wrap">
                     @php
                         $shareUrl = route('bilty.share', $bulty->share_token);
@@ -207,38 +297,38 @@
                         $whatsappUrl = $driverPhone ? "https://wa.me/{$driverPhone}?text={$whatsappMsg}" : '#';
                     @endphp
                     
-                    <button class="btn btn-light action-btn border" onclick="copyShareLink()">
-                        <i class="bx bx-copy-alt me-1"></i> Copy Link
+                    <button class="btn action-btn hero-glass-btn" onclick="copyShareLink()">
+                        <i class="bx bx-copy-alt"></i> Copy Link
                     </button>
 
-                    <button type="button" class="btn btn-light action-btn border" data-bs-toggle="modal" data-bs-target="#sendMailModal">
-                        <i class="bx bx-envelope me-1"></i> Send Mail
+                    <button type="button" class="btn action-btn hero-glass-btn" data-bs-toggle="modal" data-bs-target="#sendMailModal">
+                        <i class="bx bx-envelope"></i> Send Mail
                     </button>
                     
                     @if($driverPhone)
                     <a href="{{ $whatsappUrl }}" target="_blank" class="btn btn-success action-btn">
-                        <i class="bx bxl-whatsapp me-1"></i> WhatsApp
+                        <i class="bx bxl-whatsapp"></i> WhatsApp
                     </a>
                     @endif
 
                     @can('edit bulties')
-                    <a href="{{ route('admin.transport.bulties.edit', $bulty->id) }}" class="btn btn-primary action-btn">
-                        <i class="bx bx-edit-alt me-1"></i> Edit
+                    <a href="{{ route('admin.transport.bulties.edit', $bulty->id) }}" class="btn btn-primary action-btn" style="background: linear-gradient(135deg, #FD5523 0%, #FF7043 100%) !important;">
+                        <i class="bx bx-edit-alt"></i> Edit
                     </a>
                     @endcan
                     @can('cancel bulties')
                     @if(in_array($bulty->status, ['pending', 'planned']))
-                    <button type="button" class="btn btn-outline-danger action-btn" onclick="handleReject({{ $bulty->id }}, '{{ $bulty->lr_no }}')">
-                        <i class="bx bx-x-circle me-1"></i> Reject
+                    <button type="button" class="btn btn-outline-danger action-btn" style="background: rgba(239,68,68,0.14); border-color: rgba(239,68,68,0.4); color: #FCA5A5 !important;" onclick="handleReject({{ $bulty->id }}, '{{ $bulty->lr_no }}')">
+                        <i class="bx bx-x-circle"></i> Reject
                     </button>
                     @endif
                     @endcan
                     @if(auth()->user()?->isSuperAdmin() || auth()->user()?->isCompanyAdmin() || auth()->user()?->canAny(['print bulties', 'print bilties', 'view bulties', 'view bilties', 'print invoices']))
-                    <a href="{{ route('admin.transport.bulties.print-bill', $bulty->id) }}" target="_blank" class="btn btn-secondary action-btn">
-                        <i class="bx bx-printer me-1"></i> Print Bill
+                    <a href="{{ route('admin.transport.bulties.print-bill', $bulty->id) }}" target="_blank" class="btn action-btn hero-glass-btn">
+                        <i class="bx bx-printer"></i> Print Bill
                     </a>
                     <a href="{{ route('admin.transport.bulties.pdf', $bulty->id) }}" class="btn btn-danger action-btn">
-                        <i class="bx bxs-file-pdf me-1"></i> PDF
+                        <i class="bx bxs-file-pdf"></i> PDF
                     </a>
                     @endif
                 </div>
@@ -264,7 +354,7 @@
                         $statusSteps = [
                             ['key' => 'pending', 'label' => 'Pending', 'icon' => 'bx bx-time'],
                             ['key' => 'planned', 'label' => 'Planned', 'icon' => 'bx bx-calendar-check'],
-                            ['key' => 'dispatched', 'label' => 'Dispatched', 'icon' => 'bx bx-truck'],
+                            ['key' => 'dispatched', 'label' => 'Dispatched', 'icon' => 'bx bxs-truck'],
                             ['key' => 'partially_delivered', 'label' => 'Partial Delivered', 'icon' => 'bx bx-package'],
                             ['key' => 'delivered', 'label' => 'Delivered', 'icon' => 'bx bx-check-double'],
                         ];
@@ -280,10 +370,11 @@
                                 </span>
                             </div>
                         @endif
-                        <div class="route-line"></div>
-                        <div class="route-progress" style="width: {{ $progressPercent }}%"></div>
-                        
-                        <div class="d-flex justify-content-between align-items-center" style="position: relative;">
+                        <div class="position-relative">
+                            <div class="route-line"></div>
+                            <div class="route-progress" style="width: {{ min(82, $progressPercent * 0.82) }}%"></div>
+                            
+                            <div class="d-flex justify-content-between align-items-start" style="position: relative;">
                             @foreach($statusSteps as $index => $step)
                             <div class="text-center" style="width: 18%;">
                                 @php
@@ -322,6 +413,7 @@
                                 @endif
                             </div>
                             @endforeach
+                            </div>
                         </div>
                     </div>
                 </div>

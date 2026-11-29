@@ -60,7 +60,7 @@
                                 <select name="company_id" id="company_id" class="form-select @error('company_id') is-invalid @enderror" required>
                                     <option value="">Select Company</option>
                                     @foreach($companies as $company)
-                                        <option value="{{ $company->id }}" {{ (string)old('company_id', $bulty->company_id ?: ($bulty->branch?->company_id ?? '')) === (string)$company->id ? 'selected' : '' }}>{{ $company->name }}</option>
+                                        <option value="{{ $company->id }}" {{ old('company_id', $bulty->company_id) == $company->id ? 'selected' : '' }}>{{ $company->name }}</option>
                                     @endforeach
                                 </select>
                                 @error('company_id') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
@@ -69,9 +69,6 @@
                                 <label class="form-label fw-bold">Branch <span class="text-danger">*</span></label>
                                 <select name="branch_id" id="branch_id" class="form-select @error('branch_id') is-invalid @enderror" required>
                                     <option value="">Select Branch</option>
-                                    @foreach($branches ?? [] as $b)
-                                        <option value="{{ $b->id }}" {{ (string)old('branch_id', $bulty->branch_id) === (string)$b->id ? 'selected' : '' }}>{{ $b->name }}</option>
-                                    @endforeach
                                 </select>
                                 <div class="invalid-feedback @error('branch_id') d-block @enderror">
                                     @error('branch_id') {{ $message }} @else Branch is required @enderror
@@ -79,22 +76,7 @@
                             </div>
                             @else
                                 <input type="hidden" name="company_id" value="{{ $bulty->company_id ?? auth()->user()->company_id }}">
-                                @if(isset($branches) && count($branches) > 1)
-                                <div class="col-md-6">
-                                    <label class="form-label fw-bold">Branch <span class="text-danger">*</span></label>
-                                    <select name="branch_id" id="branch_id" class="form-select @error('branch_id') is-invalid @enderror" required>
-                                        <option value="">Select Branch</option>
-                                        @foreach($branches as $b)
-                                            <option value="{{ $b->id }}" {{ (string)old('branch_id', $bulty->branch_id) === (string)$b->id ? 'selected' : '' }}>{{ $b->name }}</option>
-                                        @endforeach
-                                    </select>
-                                    <div class="invalid-feedback @error('branch_id') d-block @enderror">
-                                        @error('branch_id') {{ $message }} @else Branch is required @enderror
-                                    </div>
-                                </div>
-                                @else
-                                <input type="hidden" name="branch_id" value="{{ old('branch_id', $bulty->branch_id ?? auth()->user()->branch_id) }}">
-                                @endif
+                                <input type="hidden" name="branch_id" value="{{ $bulty->branch_id ?? auth()->user()->branch_id }}">
                             @endif
 
                             <div class="col-md-4">
@@ -150,12 +132,26 @@
                                     @error('from_city') {{ $message }} @else Origin city is required @enderror
                                 </div>
                             </div>
-                            <div class="col-md-2 d-flex align-items-end justify-content-center pb-2">
+                            <div class="col-md-2 d-flex flex-column align-items-center justify-content-end pb-1">
+                                @php
+                                    $initDist = old('distance_km', $bulty->distance_km);
+                                    $initTime = old('travel_time', $bulty->travel_time);
+                                @endphp
+                                <div id="routeMetricsBadge" class="text-center mb-1 {{ ($initDist !== null && $initDist !== '') ? '' : 'd-none' }}" style="font-size: 0.72rem; line-height: 1.25;">
+                                    <span class="badge bg-label-primary rounded-pill px-2 py-1" id="routeMetricsText">
+                                        @if($initDist !== null && $initDist !== '')
+                                            <i class="bx bx-map-alt me-1"></i>{{ number_format((float)$initDist, 2) }} km{{ $initTime ? ' • ' . $initTime : '' }}
+                                        @endif
+                                    </span>
+                                </div>
                                 <div class="route-visual w-100">
                                     <div class="route-dot"></div>
                                     <div class="route-line"></div>
                                     <div class="route-dot destination"></div>
                                 </div>
+                                <input type="hidden" name="distance_km" id="distance_km" value="{{ $initDist }}">
+                                <input type="hidden" name="travel_time" id="travel_time" value="{{ $initTime }}">
+                                <input type="hidden" name="travel_time_minutes" id="travel_time_minutes" value="{{ old('travel_time_minutes', $bulty->travel_time_minutes) }}">
                             </div>
                             <div class="col-md-5">
                                 <div class="d-flex justify-content-between align-items-center mb-1">
@@ -1182,11 +1178,14 @@
     .collapse-chevron.rotated {
         transform: rotate(180deg);
     }
-    button.btn-close.btn-close-white {
-        display: none;
-    }
     .suggestion-item.active {
         background-color: #e9ecef;
+    }
+    @media (max-width: 767.98px) {
+        .section-card .card-body { padding: 1rem !important; }
+        .section-card > .section-header { padding: 0.9rem 1rem !important; }
+        .bilty-hero .card-body { padding: 1.15rem !important; }
+        .bilty-hero h3 { font-size: 1.3rem !important; }
     }
 </style>
 @endsection
@@ -1204,54 +1203,36 @@
             return { company_id: companyId, branch_id: branchId || '' };
         }
 
-        const savedBranchId = "{{ old('branch_id', $bulty->branch_id ?? '') }}";
-        const savedCompanyId = "{{ old('company_id', $bulty->company_id ?: ($bulty->branch?->company_id ?? '')) }}";
-
         // Branch Logic
-        function syncBranchesForCompany(companyId, targetBranchId) {
+        $('#company_id').change(function() {
+            var companyId = $(this).val();
             var $branchSelect = $('#branch_id');
             if (companyId) {
-                $branchSelect.prop('disabled', true);
+                $branchSelect.prop('disabled', true).html('<option value="">Syncing...</option>');
                 $.ajax({
-                    url: '{{ route("admin.users.get-branches") }}',
+                    url: '/admin/users/get-branches/' + companyId,
                     type: 'GET',
-                    data: { company_id: companyId },
-                    dataType: 'json',
                     success: function(data) {
                         $branchSelect.prop('disabled', false).empty().append('<option value="">Select Branch</option>');
-                        if (Array.isArray(data)) {
-                            $.each(data, function(key, value) {
-                                var selected = (targetBranchId && String(value.id) === String(targetBranchId)) ? 'selected' : '';
-                                $branchSelect.append('<option value="' + value.id + '" ' + selected + '>' + value.name + '</option>');
-                            });
-                        }
-                        if (targetBranchId && $branchSelect.find('option[value="' + targetBranchId + '"]').length > 0) {
-                            $branchSelect.val(targetBranchId);
-                        } else {
-                            var firstOption = $branchSelect.find('option[value!=""]:first');
-                            if (firstOption.length) {
-                                $branchSelect.val(firstOption.val());
-                            }
+                        $.each(data, function(key, value) {
+                            $branchSelect.append('<option value="' + value.id + '">' + value.name + '</option>');
+                        });
+                        // Pre-select the bulty's branch if editing
+                        var selectedBranch = '{{ old('branch_id', $bulty->branch_id) }}';
+                        if (selectedBranch) {
+                            $branchSelect.val(selectedBranch);
                         }
                         $branchSelect.trigger('change');
-                    },
-                    error: function() {
-                        $branchSelect.prop('disabled', false);
                     }
                 });
             } else {
                 $branchSelect.prop('disabled', false).empty().append('<option value="">Select Branch</option>').trigger('change');
             }
-        }
-
-        $('#company_id').on('change', function() {
-            var companyId = $(this).val();
-            var targetBranch = (String(companyId) === String(savedCompanyId)) ? savedBranchId : null;
-            syncBranchesForCompany(companyId, targetBranch);
         });
 
-        if ($('#branch_id option').length <= 1 && $('#company_id').val()) {
-            syncBranchesForCompany($('#company_id').val(), savedBranchId);
+        // Trigger company change on page load to load branches
+        if ($('#company_id').val()) {
+            $('#company_id').trigger('change');
         }
 
         // Form Validation
@@ -1862,6 +1843,52 @@
             });
         }
         initCityAjaxSelect2();
+
+        let routeCalcReq = null;
+        function updateRouteDistanceAndTime() {
+            const fromCity = $('select[name="from_city"]').val();
+            const toCity = $('select[name="to_city"]').val();
+            const $badge = $('#routeMetricsBadge');
+            const $text = $('#routeMetricsText');
+
+            if (!fromCity || !toCity) {
+                $badge.addClass('d-none');
+                $('#distance_km, #travel_time, #travel_time_minutes').val('');
+                return;
+            }
+
+            if (routeCalcReq && routeCalcReq.readyState !== 4) {
+                routeCalcReq.abort();
+            }
+
+            $badge.removeClass('d-none');
+            $text.html('<i class="bx bx-loader-alt bx-spin me-1"></i>Calculating...');
+
+            routeCalcReq = $.ajax({
+                url: '{{ route("admin.transport.bulties.calculate-route") }}',
+                method: 'GET',
+                data: { from_city: fromCity, to_city: toCity },
+                success: function(res) {
+                    if (res && res.success) {
+                        $('#distance_km').val(res.distance_km);
+                        $('#travel_time').val(res.travel_time);
+                        $('#travel_time_minutes').val(res.travel_time_minutes);
+                        $text.html(`<i class="bx bx-map-alt me-1"></i>${res.distance_km} km • ${res.travel_time}`);
+                    } else {
+                        $badge.addClass('d-none');
+                    }
+                },
+                error: function(xhr) {
+                    if (xhr.statusText === 'abort') return;
+                    $badge.addClass('d-none');
+                }
+            });
+        }
+
+        $(document).on('change', 'select[name="from_city"], select[name="to_city"]', updateRouteDistanceAndTime);
+        if ($('select[name="from_city"]').val() && $('select[name="to_city"]').val() && !$('#distance_km').val()) {
+            updateRouteDistanceAndTime();
+        }
 
         let targetCitySelect = null;
         $(document).on('click', '[data-bs-target="#addCityModal"]', function() {

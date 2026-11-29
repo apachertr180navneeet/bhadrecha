@@ -1178,11 +1178,14 @@
     .collapse-chevron.rotated {
         transform: rotate(180deg);
     }
-    button.btn-close.btn-close-white {
-        display: none;
-    }
     .suggestion-item.active {
         background-color: #e9ecef;
+    }
+    @media (max-width: 767.98px) {
+        .section-card .card-body { padding: 1rem !important; }
+        .section-card > .section-header { padding: 0.9rem 1rem !important; }
+        .bilty-hero .card-body { padding: 1.15rem !important; }
+        .bilty-hero h3 { font-size: 1.3rem !important; }
     }
 </style>
 @endsection

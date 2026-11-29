@@ -39,11 +39,11 @@
             <!-- Main Form Content -->
             <div class="col-xl-10 col-lg-12 mx-auto">
                 <!-- Smart Bilty PDF / Image Upload & OCR Auto-Fill -->
-                <div id="section-smart-ocr" class="card shadow-sm border-0 mb-4 section-card" style="border-left: 4px solid #696cff !important;">
+                <div id="section-smart-ocr" class="card shadow-sm border-0 mb-4 section-card" style="border-left: 4px solid #FD5523 !important;">
                     <div class="card-body p-4">
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                             <div class="d-flex align-items-center gap-2">
-                                <div class="section-icon" style="background: rgba(105, 108, 255, 0.12); color: #696cff;">
+                                <div class="section-icon" style="background: rgba(253, 85, 35, 0.12); color: #FD5523;">
                                     <i class="bx bx-scan"></i>
                                 </div>
                                 <div>
@@ -1173,11 +1173,14 @@
     .collapse-chevron.rotated {
         transform: rotate(180deg);
     }
-    button.btn-close.btn-close-white {
-        display: none;
-    }
     .suggestion-item.active {
         background-color: #e9ecef;
+    }
+    @media (max-width: 767.98px) {
+        .section-card .card-body { padding: 1rem !important; }
+        .section-card > .section-header { padding: 0.9rem 1rem !important; }
+        .bilty-hero .card-body { padding: 1.15rem !important; }
+        .bilty-hero h3 { font-size: 1.3rem !important; }
     }
 </style>
 @endsection

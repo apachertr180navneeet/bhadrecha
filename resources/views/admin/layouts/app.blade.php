@@ -61,9 +61,14 @@
                 padding: 8px 14px;
                 font-size: 0.9rem;
             }
+            .select2-container--default.select2-container--focus .select2-selection--single,
+            .select2-container--default.select2-container--open .select2-selection--single {
+                border-color: #062E39 !important;
+                box-shadow: 0 0 0 3px rgba(6, 46, 57, 0.09) !important;
+            }
             .select2-results__option--highlighted[aria-selected] {
-                background-color: rgba(105, 108, 255, 0.08) !important;
-                color: #696cff !important;
+                background-color: #062E39 !important;
+                color: #ffffff !important;
             }
             .select2-container--default .select2-selection--multiple {
                 border: 1px solid #d9dee3;

@@ -460,6 +460,11 @@ body { background: var(--bs-body-bg) !important; }
 .badge.bg-label-success { background: rgba(16, 185, 129, 0.08) !important; color: #10b981 !important; }
 .badge.bg-label-danger { background: rgba(239, 68, 68, 0.08) !important; color: #ef4444 !important; }
 .badge.bg-label-warning { background: rgba(245, 158, 11, 0.08) !important; color: #f59e0b !important; }
+.text-primary { color: #062E39 !important; }
+.bg-primary { background-color: #062E39 !important; }
+.border-primary { border-color: #062E39 !important; }
+.bg-label-primary { background-color: rgba(6, 46, 57, 0.09) !important; color: #062E39 !important; }
+.progress-bar { background-color: #FD5523 !important; }
 .badge.bg-label-primary { background: rgba(6, 46, 57, 0.08) !important; color: #062E39 !important; }
 .badge.bg-label-info { background: rgba(14, 165, 233, 0.08) !important; color: #0ea5e9 !important; }
 .badge.bg-label-secondary { background: rgba(107, 114, 128, 0.08) !important; color: #6b7280 !important; }
