@@ -2,7 +2,8 @@
 
 @section('content')
 @php
-    $totalTrashed = method_exists($gstMasters, 'total') ? $gstMasters->total() : $gstMasters->count();
+    $gsts = $gsts ?? $gstMasters ?? collect();
+    $totalTrashed = method_exists($gsts, 'total') ? $gsts->total() : $gsts->count();
 @endphp
 
 <div class="container-fluid flex-grow-1 container-p-y fuel-outstanding-wrap">
@@ -54,9 +55,9 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @forelse($gstMasters as $index => $gst)
+                    @forelse($gsts as $index => $gst)
                     <tr>
-                        <td class="text-muted fw-semibold text-nowrap">{{ $gstMasters->firstItem() + $index }}</td>
+                        <td class="text-muted fw-semibold text-nowrap">{{ $gsts->firstItem() + $index }}</td>
                         <td class="text-center text-nowrap">
                             <div class="d-inline-flex align-items-center gap-1">
                                 <button type="button" class="btn btn-tbl-action btn-tbl-pay" onclick="handleRestore({{ $gst->id }}, '{{ $gst->gst_rate }}')" title="Restore"><i class="bx bx-revision"></i></button>
@@ -79,9 +80,9 @@
                 </tbody>
             </table>
         </div>
-        @if($gstMasters->hasPages())
+        @if(method_exists($gsts, 'hasPages') && $gsts->hasPages())
         <div class="px-3 py-2 border-top bg-light">
-            {{ $gstMasters->links() }}
+            {{ $gsts->links() }}
         </div>
         @endif
     </div>

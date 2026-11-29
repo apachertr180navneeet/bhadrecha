@@ -1,81 +1,148 @@
 @extends('admin.layouts.app')
 
 @section('content')
-<div class="container-fluid flex-grow-1 container-p-y">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-        <div>
-            <h5 class="mb-0">{{ $branch->name }}</h5>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb breadcrumb-style1 mb-0 mt-1">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Home</a></li>
-                    <li class="breadcrumb-item"><a href="{{ route('admin.branches.index') }}">Branches</a></li>
-                    <li class="breadcrumb-item active">Show</li>
-                </ol>
-            </nav>
-        </div>
-        <div>
-            <a href="{{ route('admin.branches.edit', $branch->id) }}" class="btn btn-primary"><i class="bx bx-edit-alt me-1"></i> Edit</a>
-            <a href="{{ route('admin.branches.index') }}" class="btn btn-secondary"><i class="bx bx-arrow-back me-1"></i> Back</a>
+@php
+    $branchStatus = $branch->status ?? 'inactive';
+@endphp
+
+<div class="container-fluid flex-grow-1 container-p-y fuel-outstanding-wrap">
+
+    {{-- Compact Hero Header --}}
+    <div class="fuel-hero mb-3">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 position-relative fuel-hero-inner">
+            <div class="d-flex align-items-center gap-3">
+                <span class="fuel-hero-icon"><i class="bx bx-git-branch"></i></span>
+                <div>
+                    <h4 class="fw-bold text-white mb-1 fuel-hero-title">{{ $branch->name }}</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Home</a></li>
+                            <li class="breadcrumb-item"><a href="{{ route('admin.branches.index') }}">Branches</a></li>
+                            <li class="breadcrumb-item active">Details</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <a href="{{ route('admin.branches.index') }}" class="btn btn-erp-glass-back btn-sm">
+                    <i class="bx bx-arrow-back me-1"></i> Back
+                </a>
+                <a href="{{ route('admin.branches.edit', $branch->id) }}" class="btn btn-erp-orange btn-sm">
+                    <i class="bx bx-edit-alt me-1"></i> Edit
+                </a>
+            </div>
         </div>
     </div>
 
-    <div class="row">
-        <div class="col-md-8">
-            <div class="card mb-4">
-                <div class="card-body">
-                    <table class="table table-borderless">
-                        <tr><th width="150">Name</th><td>{{ $branch->name }}</td></tr>
-                        <tr><th>Company</th><td>{{ $branch->company->name ?? 'N/A' }}</td></tr>
-                        <tr><th>Email</th><td>{{ $branch->email ?? 'N/A' }}</td></tr>
-                        <tr><th>Phone</th><td>{{ $branch->phone ?? 'N/A' }}</td></tr>
-                        <tr><th>State</th><td>{{ $branch->state ?? 'N/A' }}</td></tr>
-                        <tr><th>City</th><td>{{ $branch->city ?? 'N/A' }}</td></tr>
-                        <tr><th>Address</th><td>{{ $branch->address ?? 'N/A' }}</td></tr>
-                        <tr><th>Status</th><td><span class="badge bg-label-{{ ($branch->status ?? 'inactive') == 'active' ? 'success' : 'danger' }}">{{ ucfirst($branch->status ?? 'inactive') }}</span></td></tr>
-                        <tr><th>Created At</th><td>{{ $branch->created_at->format('d M Y, h:i A') }}</td></tr>
-                    </table>
-                </div>
-            </div>
-        </div>
-
+    {{-- 3-Card KPI Strip --}}
+    <div class="row g-3 mb-3">
         <div class="col-md-4">
-            <div class="card mb-4">
-                <div class="card-header"><h5 class="mb-0">Quick Stats</h5></div>
-                <div class="card-body">
-                    <div><span class="text-muted">Total Users</span><h4 class="mb-0">{{ $users->count() }}</h4></div>
+            <div class="erp-kpi-card kpi-featured">
+                <div>
+                    <div class="kpi-label">Total Users</div>
+                    <div class="kpi-value">{{ $users->count() }}</div>
+                    <div class="kpi-sub">Assigned staff accounts</div>
+                </div>
+                <div class="kpi-icon"><i class="bx bx-user"></i></div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="erp-kpi-card">
+                <div>
+                    <div class="kpi-label">Operating Company</div>
+                    <div class="kpi-value">{{ $branch->company->name ?? 'N/A' }}</div>
+                    <div class="kpi-sub">{{ $branch->city ?? 'N/A' }}, {{ $branch->state ?? 'N/A' }}</div>
+                </div>
+                <div class="kpi-icon"><i class="bx bx-buildings"></i></div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="erp-kpi-card {{ $branchStatus == 'active' ? 'kpi-emerald' : 'kpi-danger' }}">
+                <div>
+                    <div class="kpi-label">Status</div>
+                    <div class="kpi-value">{{ ucfirst($branchStatus) }}</div>
+                    <div class="kpi-sub">Created {{ $branch->created_at->format('d M Y') }}</div>
+                </div>
+                <div class="kpi-icon"><i class="bx bx-check-shield"></i></div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Branch Details Panel --}}
+    <div class="billing-panel-card mb-3">
+        <div class="billing-panel-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0"><i class="bx bx-info-circle me-2"></i>Branch Information</h5>
+            <span class="badge bg-label-{{ $branchStatus == 'active' ? 'success' : 'danger' }}">{{ ucfirst($branchStatus) }}</span>
+        </div>
+        <div class="card-body p-3">
+            <div class="billing-panel-box-white mb-0">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="small text-muted fw-semibold">Name</div>
+                        <div class="fw-bold text-dark">{{ $branch->name }}</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="small text-muted fw-semibold">Company</div>
+                        <div class="fw-semibold text-dark">{{ $branch->company->name ?? 'N/A' }}</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="small text-muted fw-semibold">Email</div>
+                        <div class="fw-semibold text-dark">{{ $branch->email ?? 'N/A' }}</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="small text-muted fw-semibold">Phone</div>
+                        <div class="fw-semibold text-dark">{{ $branch->phone ?? 'N/A' }}</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="small text-muted fw-semibold">State / City</div>
+                        <div class="fw-semibold text-dark">{{ $branch->state ?? 'N/A' }} / {{ $branch->city ?? 'N/A' }}</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="small text-muted fw-semibold">Created At</div>
+                        <div class="fw-semibold text-dark">{{ $branch->created_at->format('d M Y, h:i A') }}</div>
+                    </div>
+                    <div class="col-12">
+                        <div class="small text-muted fw-semibold">Address</div>
+                        <div class="text-dark">{{ $branch->address ?? 'N/A' }}</div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="row mt-4">
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0">Assigned Users</h5>
-                    <a href="{{ route('admin.users.create') }}" class="btn btn-sm btn-outline-primary"><i class="bx bx-plus me-1"></i> Add User</a>
-                </div>
-                <div class="table-responsive">
-                    <table class="table table-hover">
-                        <thead class="table-light">
-                            <tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Status</th></tr>
-                        </thead>
-                        <tbody>
-                            @forelse($users as $user)
-                            <tr>
-                                <td>{{ $user->full_name }}</td>
-                                <td>{{ $user->email }}</td>
-                                <td>{{ $user->phone ?? '-' }}</td>
-                                <td>{{ $user->roles->pluck('name')->implode(', ') ?? 'N/A' }}</td>
-                                <td><span class="badge bg-label-{{ ($user->status ?? 'inactive') == 'active' ? 'success' : 'danger' }}">{{ ucfirst($user->status ?? 'inactive') }}</span></td>
-                            </tr>
-                            @empty
-                            <tr><td colspan="5" class="text-center py-4 text-muted">No users assigned</td></tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+    {{-- Assigned Users Table --}}
+    <div class="fuel-table-card">
+        <div class="px-3 py-2 border-bottom bg-light d-flex justify-content-between align-items-center">
+            <h6 class="mb-0 fw-bold text-dark"><i class="bx bx-user me-1 text-primary"></i>Assigned Users</h6>
+            <a href="{{ route('admin.users.create') }}" class="btn btn-erp-orange btn-sm">
+                <i class="bx bx-plus me-1"></i> Add User
+            </a>
+        </div>
+        <div class="table-responsive text-nowrap">
+            <table class="table fuel-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($users as $user)
+                    <tr>
+                        <td class="fw-semibold text-dark">{{ $user->full_name }}</td>
+                        <td class="text-muted">{{ $user->email }}</td>
+                        <td>{{ $user->phone ?? '-' }}</td>
+                        <td><span class="badge bg-label-info">{{ $user->roles->pluck('name')->implode(', ') ?: 'N/A' }}</span></td>
+                        <td><span class="badge bg-label-{{ ($user->status ?? 'inactive') == 'active' ? 'success' : 'danger' }}">{{ ucfirst($user->status ?? 'inactive') }}</span></td>
+                    </tr>
+                    @empty
+                    <tr><td colspan="5" class="text-center py-4 text-muted">No users assigned</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
     </div>
 </div>
