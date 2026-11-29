@@ -9787,3 +9787,20 @@ a.erp-tb-dd-opt.active i {
     background: #FD5523;
     color: #FFFFFF;
 }
+
+/* --- FASTag Fetch Utility Classes --- */
+.fastag-xs-btn {
+    font-size: 0.72rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: 6px;
+}
+.fastag-json-pre {
+    background: #041E25;
+    color: #E2E8F0;
+    border: 1px solid #0B3F4D;
+    border-left: 3px solid #FD5523;
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    font-size: 0.78rem;
+    line-height: 1.45;
+}
