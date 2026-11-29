@@ -114,4 +114,28 @@ class DocumentCategoryController extends Controller
         return redirect()->route('admin.documents.categories.index')
             ->with('success', 'Document Category deleted successfully.');
     }
+
+    public function toggleStatus(DocumentCategory $category)
+    {
+        if (!auth()->user()->can('edit document categories') && !auth()->user()->can('edit documents') && !auth()->user()->isSuperAdmin()) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized action.'], 403);
+        }
+
+        $category->status = $category->status === 'active' ? 'inactive' : 'active';
+        $category->save();
+
+        $this->documentService->logActivity(
+            null,
+            $category->company_id,
+            auth()->id(),
+            'category_status_toggle',
+            "Changed category '{$category->name}' status to {$category->status}"
+        );
+
+        return response()->json([
+            'success' => true,
+            'status' => $category->status,
+            'message' => "Category status updated to {$category->status}.",
+        ]);
+    }
 }

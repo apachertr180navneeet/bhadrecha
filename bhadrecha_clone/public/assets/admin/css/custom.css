@@ -10553,3 +10553,31 @@ select.form-select:focus {
 .erp-hide-dt-search .dataTables_filter {
     display: none;
 }
+
+.erp-modal-body .form-control,
+.erp-modal-body .form-control-sm {
+    min-height: 36px;
+    border-radius: 8px;
+    border-color: #CBD5E1;
+    font-size: 0.83rem;
+}
+
+.erp-modal-body textarea.form-control,
+.erp-modal-body textarea.form-control-sm {
+    min-height: auto;
+}
+
+.erp-modal-body .form-select-sm + .select2-container--default .select2-selection--single {
+    height: 36px !important;
+    min-height: 36px !important;
+    border-radius: 8px !important;
+    font-size: 0.83rem !important;
+}
+
+.erp-modal-body .form-select-sm + .select2-container--default .select2-selection--single .select2-selection__rendered {
+    line-height: 34px !important;
+}
+
+.erp-modal-body .form-select-sm + .select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 34px !important;
+}

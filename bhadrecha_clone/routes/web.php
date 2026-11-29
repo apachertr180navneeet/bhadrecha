@@ -226,6 +226,7 @@ Route::name('admin.')->prefix('admin')->group(function () {
         Route::prefix('documents')->name('documents.')->group(function () {
             Route::get('dashboard', [DocumentDashboardController::class, 'index'])->name('dashboard');
 
+            Route::post('categories/{category}/toggle-status', [DocumentCategoryController::class, 'toggleStatus'])->name('categories.toggle-status');
             Route::resource('categories', DocumentCategoryController::class)->except(['create', 'show', 'edit']);
             Route::resource('folders', DocumentFolderController::class)->except(['create', 'show', 'edit']);
 
