@@ -1802,7 +1802,7 @@ body {
 }
 
 .stat-card.card-blue::before {
-    background: linear-gradient(90deg, #696cff, #8592ff);
+    background: linear-gradient(90deg, #062E39, #0A4150);
 }
 
 .stat-card:hover {
@@ -1962,12 +1962,12 @@ body {
     transition: all 0.25s ease;
     border-radius: 8px;
     padding: 4px 8px;
-    background: rgba(105, 108, 255, 0.08);
-    color: #696cff;
+    background: rgba(6, 46, 57, 0.08);
+    color: #062E39;
 }
 
 .mark-btn:hover {
-    background: #696cff;
+    background: #062E39;
     color: #fff;
 }
 
@@ -2741,8 +2741,8 @@ body {
 }
 
 .custom-ajax-menu .dropdown-item:hover {
-    background-color: rgba(105, 108, 255, 0.08) !important;
-    color: #696cff;
+    background-color: rgba(6, 46, 57, 0.08) !important;
+    color: #062E39;
 }
 
 /* --- resources/views/admin/dashboard/index.blade.php --- */
@@ -3139,12 +3139,12 @@ body {
 .profile-banner-card {
     border: none !important;
     border-radius: 16px !important;
-    background: linear-gradient(135deg, #696cff 0%, #4f46e5 100%) !important;
-    background-color: #696cff !important;
+    background: linear-gradient(135deg, #062E39 0%, #0A4150 100%) !important;
+    background-color: #062E39 !important;
     color: #ffffff !important;
     overflow: hidden;
     position: relative;
-    box-shadow: 0 8px 24px rgba(105, 108, 255, 0.25) !important;
+    box-shadow: 0 8px 24px rgba(6, 46, 57, 0.25) !important;
 }
 
 .profile-banner-card .card-body {
@@ -3182,7 +3182,7 @@ body {
     border: 4px solid rgba(255, 255, 255, 0.3);
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
     background-color: #ffffff !important;
-    color: #696cff !important;
+    color: #062E39 !important;
 }
 
 .salary-summary-card {
@@ -3218,12 +3218,12 @@ body {
 }
 
 .progress-bar-glow {
-    box-shadow: 0 0 10px rgba(105, 108, 255, 0.3);
+    box-shadow: 0 0 10px rgba(6, 46, 57, 0.3);
 }
 
 .net-payable-badge {
-    background: rgba(105, 108, 255, 0.08);
-    color: #696cff;
+    background: rgba(6, 46, 57, 0.08);
+    color: #062E39;
     padding: 10px 20px;
     border-radius: 12px;
     font-weight: 700;
@@ -3242,7 +3242,7 @@ body {
     border: none;
     border-radius: 16px;
     background: #f8f9fa;
-    border: 2px dashed #696cff;
+    border: 2px dashed #062E39;
     position: sticky;
     top: 24px;
 }
@@ -3250,7 +3250,7 @@ body {
 .calculator-title {
     font-size: 1.1rem;
     font-weight: 700;
-    color: #696cff;
+    color: #062E39;
 }
 
 .calc-row {
@@ -3267,16 +3267,16 @@ body {
 .net-payout-box {
     background: #ffffff;
     border-radius: 12px;
-    box-shadow: 0 4px 15px rgba(105, 108, 255, 0.08);
+    box-shadow: 0 4px 15px rgba(6, 46, 57, 0.08);
     padding: 15px;
     margin-top: 15px;
     text-align: center;
-    border: 1px solid rgba(105, 108, 255, 0.15);
+    border: 1px solid rgba(6, 46, 57, 0.15);
 }
 
 .input-group-text-custom {
-    background-color: rgba(105, 108, 255, 0.05);
-    color: #696cff;
+    background-color: rgba(6, 46, 57, 0.05);
+    color: #062E39;
     font-weight: 600;
 }
 
@@ -3307,7 +3307,7 @@ body {
 }
 
 .card-primary::before {
-    background: linear-gradient(90deg, #696cff, #8592ff);
+    background: linear-gradient(90deg, #062E39, #0A4150);
 }
 
 .card-success::before {
@@ -3334,8 +3334,8 @@ body {
 }
 
 .bg-light-primary {
-    background-color: rgba(105, 108, 255, 0.08);
-    color: #696cff;
+    background-color: rgba(6, 46, 57, 0.08);
+    color: #062E39;
 }
 
 .bg-light-success {
@@ -3429,14 +3429,14 @@ body {
 /* Live calculation field inside Modal */
 .live-calc-box {
     background: #f8f9fa;
-    border: 1px dashed #696cff;
+    border: 1px dashed #062E39;
     border-radius: 8px;
     padding: 15px;
 }
 
 /* Interactive UI Elements */
 .hover-row:hover {
-    background-color: rgba(105, 108, 255, 0.02) !important;
+    background-color: rgba(6, 46, 57, 0.02) !important;
     cursor: pointer;
 }
 
@@ -5932,7 +5932,7 @@ a.erp-sort-option.active i {
 }
 
 .border-left-primary {
-    border-left: 4px solid #696cff !important;
+    border-left: 4px solid #062E39 !important;
 }
 
 .border-left-success {
@@ -6047,8 +6047,8 @@ a.erp-sort-option.active i {
 }
 
 .nav-tabs-custom .nav-link.active {
-    border-bottom-color: #696cff;
-    color: #696cff;
+    border-bottom-color: #062E39;
+    color: #062E39;
     background: transparent;
 }
 
@@ -7525,8 +7525,8 @@ a.erp-tb-dd-opt.active i {
 }
 
 .nav-tabs-custom .nav-link.active {
-    border-bottom-color: #696cff;
-    color: #696cff;
+    border-bottom-color: #062E39;
+    color: #062E39;
     background: transparent;
 }
 
@@ -10711,7 +10711,7 @@ select.form-select:focus {
 }
 
 /* ==========================================================================
-   Global ERP Theme Override (Replaces Default Purple #696cff Everywhere)
+   Global ERP Theme Override (Replaces Default Purple #062E39 Everywhere)
    ========================================================================== */
 :root {
     --bs-primary: #062E39;
