@@ -27,6 +27,25 @@ class AuthServiceProvider extends ServiceProvider
             return false;
         }
 
+        $superAdminOnlyAbilities = [
+            'view activity logs',
+            'manage settings',
+            'manage database backup',
+            'manage mail configuration',
+            'view roles',
+            'create roles',
+            'edit roles',
+            'delete roles',
+            'view permissions',
+            'create permissions',
+            'edit permissions',
+            'delete permissions',
+        ];
+
+        if (in_array($ability, $superAdminOnlyAbilities, true)) {
+            return $user->hasRole('Super Admin') ? true : null;
+        }
+
         if (method_exists($user, 'isSuperAdmin') && $user->isSuperAdmin()) {
             return true;
         }

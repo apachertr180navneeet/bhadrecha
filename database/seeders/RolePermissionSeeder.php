@@ -176,12 +176,20 @@ class RolePermissionSeeder extends Seeder
             }
         }
 
-        // System-only permissions restricted exclusively to Super Admin
+        // System & Role/Permission-only permissions restricted exclusively to Super Admin
         $systemOnlyPermissions = [
             'manage settings',
             'view activity logs',
             'manage database backup',
             'manage mail configuration',
+            'view roles',
+            'create roles',
+            'edit roles',
+            'delete roles',
+            'view permissions',
+            'create permissions',
+            'edit permissions',
+            'delete permissions',
         ];
 
         // 1. Super Admin (Full System Access) - Grant ALL permissions without exception

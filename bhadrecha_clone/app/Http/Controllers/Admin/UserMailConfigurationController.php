@@ -12,6 +12,17 @@ use Illuminate\Support\Facades\Auth;
 
 class UserMailConfigurationController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware(function ($request, $next) {
+            $user = Auth::user();
+            if (!$user || !$user->can('manage mail configuration')) {
+                abort(403, 'Unauthorized. Only Super Admin can access mail configuration.');
+            }
+            return $next($request);
+        });
+    }
+
     public function index(Request $request)
     {
         $authUser = Auth::user();
