@@ -6,119 +6,197 @@
     <style>
         @page {
             size: A4;
-            margin: 80px 35px 55px 35px;
+            margin: 108px 38px 66px 38px;
         }
         header {
             position: fixed;
-            top: -68px;
+            top: -92px;
             left: 0px;
             right: 0px;
-            height: 58px;
-            border-bottom: 2px solid #062E39;
-            padding-bottom: 2px;
+            height: 82px;
+            border-top: 3px solid #FD5523;
+            border-bottom: 2px solid #041E25;
+            padding-top: 6px;
+            padding-bottom: 4px;
         }
         footer {
             position: fixed;
-            bottom: -45px;
+            bottom: -52px;
             left: 0px;
             right: 0px;
-            height: 38px;
-            border-top: 1px solid #ddd;
-            padding-top: 2px;
+            height: 42px;
+            border-top: 1.5px solid #CBD5E1;
+            padding-top: 5px;
             font-size: 7.5pt;
-            color: #555;
+            color: #475569;
             text-align: center;
         }
         body {
             font-family: 'Helvetica Neue', 'Helvetica', Arial, sans-serif;
-            font-size: 9pt;
-            line-height: 1.35;
-            color: #222;
+            font-size: 9.5pt;
+            line-height: 1.48;
+            color: #1E293B;
         }
         .header-table {
             width: 100%;
             border-collapse: collapse;
         }
         .header-table td {
-            vertical-align: top;
+            vertical-align: middle;
         }
         .company-logo {
-            max-height: 50px;
-            max-width: 150px;
+            max-height: 54px;
+            max-width: 165px;
         }
         .company-name {
             font-size: 13pt;
             font-weight: bold;
-            color: #062E39 !important;
-            margin: 0;
+            color: #041E25 !important;
+            margin: 0 0 2px 0;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
+        }
+        .company-name-sm {
+            font-size: 10.5pt;
+            font-weight: bold;
+            color: #041E25 !important;
+            margin: 0 0 2px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
         }
         .company-info {
             font-size: 7.5pt;
-            color: #444;
-            line-height: 1.2;
+            color: #475569;
+            line-height: 1.3;
+            text-align: right;
+        }
+        .company-tax-line {
+            color: #062E39;
+            font-weight: bold;
         }
         .ref-table {
             width: 100%;
-            margin-top: 0px;
-            margin-bottom: 6px;
+            margin-top: 2px;
+            margin-bottom: 12px;
             border-collapse: collapse;
+            background-color: #F8FAFC;
+            border: 1px solid #E2E8F0;
         }
         .ref-table td {
             font-size: 8.5pt;
+            padding: 6px 10px;
+            color: #041E25;
+        }
+        .ref-label {
+            font-size: 7.5pt;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #64748B;
+            font-weight: bold;
         }
         .recipient-box {
-            margin-bottom: 6px;
-            line-height: 1.25;
-            font-size: 8.5pt;
+            margin-bottom: 12px;
+            line-height: 1.35;
+            font-size: 8.8pt;
+            color: #334155;
         }
-        .recipient-title {
+        .recipient-to {
+            font-size: 7.5pt;
             font-weight: bold;
-            color: #333;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #FD5523;
+            margin-bottom: 2px;
+        }
+        .recipient-name {
+            font-size: 10pt;
+            font-weight: bold;
+            color: #041E25;
         }
         .subject-box {
             font-weight: bold;
             font-size: 9pt;
-            margin: 6px 0;
-            padding: 4px 6px;
-            background-color: #f4f6f9;
-            border-left: 4px solid #062E39;
+            margin: 10px 0 12px 0;
+            padding: 7px 10px;
+            background-color: #F4F7F8;
+            border-left: 3.5px solid #FD5523;
+            color: #041E25;
+            letter-spacing: 0.2px;
         }
         .letter-content {
-            margin-top: 6px;
-            margin-bottom: 8px;
+            margin-top: 8px;
+            margin-bottom: 16px;
             text-align: justify;
             white-space: pre-wrap;
             word-wrap: break-word;
-            line-height: 1.35;
-            font-size: 9pt;
+            line-height: 1.5;
+            font-size: 9.5pt;
+            color: #1E293B;
         }
         .signatory-table {
             width: 100%;
-            margin-top: 8px;
+            margin-top: 14px;
             page-break-inside: avoid;
         }
+        .signatory-label {
+            font-size: 8.5pt;
+            color: #475569;
+        }
+        .signatory-company {
+            font-weight: bold;
+            margin-top: 2px;
+            color: #041E25;
+            font-size: 9pt;
+        }
         .signature-img {
-            max-height: 40px;
-            max-width: 130px;
+            max-height: 44px;
+            max-width: 140px;
             display: block;
             margin: 0 0 2px auto;
         }
         .digital-signature-seal {
             display: inline-block;
-            border: 1.5px solid #062E39;
+            border: 1px solid #CBD5E1;
+            border-left: 3.5px solid #FD5523;
             border-radius: 3px;
-            padding: 3px 6px;
-            background-color: #f8fafc;
+            padding: 4px 10px;
+            background-color: #F8FAFC;
             text-align: center;
-            min-width: 130px;
+            min-width: 140px;
             margin-bottom: 2px;
         }
+        .seal-title {
+            font-size: 7.5pt;
+            color: #041E25;
+            font-weight: bold;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+        }
+        .seal-name {
+            font-size: 6.8pt;
+            color: #64748B;
+            font-style: italic;
+        }
+        .signatory-name {
+            font-weight: bold;
+            margin-top: 3px;
+            color: #041E25;
+            font-size: 9pt;
+        }
+        .signatory-desig {
+            font-size: 8.2pt;
+            color: #475569;
+        }
+        .signatory-dt {
+            font-size: 7.2pt;
+            color: #64748B;
+            font-style: italic;
+            margin-top: 3px;
+        }
         .footer-disclaimer {
-            font-size: 7pt;
-            color: #777;
-            margin-top: 1px;
+            font-size: 6.8pt;
+            color: #64748B;
+            margin-top: 2px;
             font-style: italic;
         }
     </style>
@@ -197,31 +275,33 @@
     <header>
         <table class="header-table">
             <tr>
-                <td style="width: 58%;">
+                <td style="width: 55%;">
                     @if($logoBase64)
                         <img src="{{ $logoBase64 }}" class="company-logo" alt="Logo">
                     @else
                         <h1 class="company-name">{{ $letterhead->company->name ?? 'COMPANY NAME' }}</h1>
                     @endif
                 </td>
-                <td style="width: 42%; text-align: right;" class="company-info">
+                <td style="width: 45%;" class="company-info">
                     @if($logoBase64)
-                        <h2 class="company-name" style="font-size: 11pt; margin-bottom: 2px;">{{ $letterhead->company->name }}</h2>
+                        <div class="company-name-sm">{{ $letterhead->company->name }}</div>
                     @endif
                     @if(!empty($letterhead->company->address))
                         <div>{{ $letterhead->company->address }}@if(!empty($letterhead->company->state)), {{ $letterhead->company->state }}@endif</div>
                     @endif
-                    @if(!empty($letterhead->company->phone))
-                        <div><strong>Phone:</strong> {{ $letterhead->company->phone }}</div>
+                    @if(!empty($letterhead->company->phone) || !empty($letterhead->company->email))
+                        <div>
+                            @if(!empty($letterhead->company->phone))<strong>Ph:</strong> {{ $letterhead->company->phone }}@endif
+                            @if(!empty($letterhead->company->phone) && !empty($letterhead->company->email)) | @endif
+                            @if(!empty($letterhead->company->email))<strong>Email:</strong> {{ $letterhead->company->email }}@endif
+                        </div>
                     @endif
-                    @if(!empty($letterhead->company->email))
-                        <div><strong>Email:</strong> {{ $letterhead->company->email }}</div>
-                    @endif
-                    @if(!empty($letterhead->company->gst_number))
-                        <div><strong>GSTIN:</strong> {{ $letterhead->company->gst_number }}</div>
-                    @endif
-                    @if(!empty($letterhead->company->pan_number))
-                        <div><strong>PAN:</strong> {{ $letterhead->company->pan_number }}</div>
+                    @if(!empty($letterhead->company->gst_number) || !empty($letterhead->company->pan_number))
+                        <div class="company-tax-line">
+                            @if(!empty($letterhead->company->gst_number))GSTIN: {{ $letterhead->company->gst_number }}@endif
+                            @if(!empty($letterhead->company->gst_number) && !empty($letterhead->company->pan_number)) &nbsp;|&nbsp; @endif
+                            @if(!empty($letterhead->company->pan_number))PAN: {{ $letterhead->company->pan_number }}@endif
+                        </div>
                     @endif
                 </td>
             </tr>
@@ -230,9 +310,9 @@
 
     <footer>
         <div>
-            <strong>{{ $letterhead->company->name ?? 'Company' }}</strong>
-            @if(!empty($letterhead->company->address)) | {{ $letterhead->company->address }} @endif
-            @if(!empty($letterhead->company->phone)) | Tel: {{ $letterhead->company->phone }} @endif
+            <strong style="color: #041E25;">{{ $letterhead->company->name ?? 'Company' }}</strong>
+            @if(!empty($letterhead->company->address)) &nbsp;|&nbsp; {{ $letterhead->company->address }} @endif
+            @if(!empty($letterhead->company->phone)) &nbsp;|&nbsp; Tel: {{ $letterhead->company->phone }} @endif
         </div>
         @if(!empty($letterhead->company->disclaimer))
             <div class="footer-disclaimer">{{ $letterhead->company->disclaimer }}</div>
@@ -243,17 +323,17 @@
     <table class="ref-table">
         <tr>
             <td style="width: 55%;">
-                <strong>Ref No:</strong> {{ $letterhead->letter_no }}
+                <span class="ref-label">Ref No:</span> <strong>{{ $letterhead->letter_no }}</strong>
             </td>
             <td style="width: 45%; text-align: right;">
-                <strong>Date & Time:</strong> {{ \Carbon\Carbon::parse($letterhead->letter_date)->format('d M, Y h:i A') }}
+                <span class="ref-label">Date &amp; Time:</span> <strong>{{ \Carbon\Carbon::parse($letterhead->letter_date)->format('d M, Y h:i A') }}</strong>
             </td>
         </tr>
     </table>
 
     <div class="recipient-box">
-        <div class="recipient-title">To,</div>
-        <div style="font-weight: bold;">{{ $letterhead->recipient_name }}</div>
+        <div class="recipient-to">To,</div>
+        <div class="recipient-name">{{ $letterhead->recipient_name }}</div>
         @if(!empty($letterhead->recipient_designation))
             <div>{{ $letterhead->recipient_designation }}</div>
         @endif
@@ -264,7 +344,7 @@
             <div>{!! nl2br(e($letterhead->recipient_address)) !!}</div>
         @endif
         @if(!empty($letterhead->recipient_email))
-            <div>Email: {{ $letterhead->recipient_email }}</div>
+            <div style="color: #062E39;">Email: {{ $letterhead->recipient_email }}</div>
         @endif
     </div>
 
@@ -278,21 +358,19 @@
 
     <table class="signatory-table">
         <tr>
-            <td style="width: 50%;"></td>
-            <td style="width: 50%; text-align: right;">
-                <div>Yours faithfully,</div>
-                <div style="font-weight: bold; margin-top: 3px; color: #062E39 !important;">For {{ $letterhead->company->name ?? 'Company' }}</div>
-                
-                <div style="margin-top: 4px; min-height: 40px; text-align: right;">
+            <td style="width: 48%;"></td>
+            <td style="width: 52%; text-align: right;">
+                <div class="signatory-label">Yours faithfully,</div>
+                <div class="signatory-company">For {{ $letterhead->company->name ?? 'Company' }}</div>
+
+                <div style="margin-top: 6px; min-height: 44px; text-align: right;">
                     @if($sigBase64)
                         <img src="{{ $sigBase64 }}" class="signature-img" style="float: right;" alt="Signature">
                         <div style="clear: both;"></div>
                     @else
                         <div class="digital-signature-seal">
-                            <div style="font-size: 7.5pt; color: #062E39; font-weight: bold; letter-spacing: 0.5px; text-transform: uppercase;">
-                                DIGITALLY SIGNED
-                            </div>
-                            <div style="font-size: 6.5pt; color: #555; font-style: italic;">
+                            <div class="seal-title">DIGITALLY SIGNED</div>
+                            <div class="seal-name">
                                 {{ $letterhead->signatory_name ?: ($letterhead->company->name ?? 'Authorized Signatory') }}
                             </div>
                         </div>
@@ -300,13 +378,13 @@
                 </div>
 
                 @if(!empty($letterhead->signatory_name))
-                    <div style="font-weight: bold; margin-top: 3px;">{{ $letterhead->signatory_name }}</div>
+                    <div class="signatory-name">{{ $letterhead->signatory_name }}</div>
                 @endif
                 @if(!empty($letterhead->signatory_designation))
-                    <div style="font-size: 8.5pt; color: #555;">{{ $letterhead->signatory_designation }}</div>
+                    <div class="signatory-desig">{{ $letterhead->signatory_designation }}</div>
                 @endif
-                <div style="font-size: 7.5pt; color: #666; font-style: italic; margin-top: 3px;">
-                    Signed Date & Time: {{ \Carbon\Carbon::parse($letterhead->letter_date)->format('d M, Y h:i A') }}
+                <div class="signatory-dt">
+                    Signed Date &amp; Time: {{ \Carbon\Carbon::parse($letterhead->letter_date)->format('d M, Y h:i A') }}
                 </div>
             </td>
         </tr>

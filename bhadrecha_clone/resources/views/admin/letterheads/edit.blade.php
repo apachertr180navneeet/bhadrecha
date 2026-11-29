@@ -3,65 +3,82 @@
 @section('title', 'Edit Dynamic Letterhead')
 
 @section('content')
-<div class="container-fluid">
-    <!-- Page Header -->
-    <div class="row page-titles mx-0 mb-3 align-items-center">
-        <div class="col-sm-6 p-md-0">
-            <div class="welcome-text">
-                <h4 class="text-primary font-weight-bold"><i class="bx bx-edit-alt me-2"></i>Edit Dynamic Letterhead</h4>
-                <p class="mb-0">Update letterhead details, dynamic header/footer, and contents.</p>
+<div class="container-fluid flex-grow-1 container-p-y fuel-outstanding-wrap">
+
+    {{-- Compact Hero Header --}}
+    <div class="fuel-hero mb-3">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 position-relative fuel-hero-inner">
+            <div class="d-flex align-items-center gap-3">
+                <span class="fuel-hero-icon"><i class="bx bx-edit-alt"></i></span>
+                <div>
+                    <h4 class="fw-bold text-white mb-1 fuel-hero-title">Edit Dynamic Letterhead</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+                            <li class="breadcrumb-item"><a href="{{ route('admin.letterheads.index') }}">Letterheads</a></li>
+                            <li class="breadcrumb-item active">Edit (#{{ $letterhead->letter_no }})</li>
+                        </ol>
+                    </nav>
+                </div>
             </div>
-        </div>
-        <div class="col-sm-6 p-md-0 justify-content-sm-end mt-2 mt-sm-0 d-flex">
-            <a href="{{ route('admin.letterheads.index') }}" class="btn btn-outline-secondary btn-sm shadow-sm">
-                <i class="bx bx-arrow-back me-1"></i> Back to Letterheads List
-            </a>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <a href="{{ route('admin.letterheads.pdf', $letterhead->id) }}" target="_blank" class="btn btn-erp-orange btn-sm">
+                    <i class="bx bxs-file-pdf me-1"></i> View PDF
+                </a>
+                <a href="{{ route('admin.letterheads.index') }}" class="btn btn-erp-glass-back btn-sm">
+                    <i class="bx bx-arrow-back me-1"></i> Back to List
+                </a>
+            </div>
         </div>
     </div>
 
     <form action="{{ route('admin.letterheads.update', $letterhead->id) }}" method="POST" id="letterheadEditForm">
         @csrf
         @method('PUT')
-        <div class="row">
-            <!-- Form Column -->
-            <div class="col-lg-6">
-                <div class="card shadow-sm border-0 mb-4">
-                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-                        <h5 class="card-title text-white mb-0"><i class="bx bx-edit-alt me-2"></i>Edit Letter Details (#{{ $letterhead->letter_no }})</h5>
-                    </div>
-                    <div class="card-body">
-                        
-                        <!-- Company Selection -->
-                        <div class="form-group">
-                            <label class="font-weight-bold text-dark">Select Company <span class="text-danger">*</span></label>
-                            <select name="company_id" id="company_id" class="form-control @error('company_id') is-invalid @enderror" required>
-                                <option value="">-- Choose Company --</option>
-                                @foreach($companies as $comp)
-                                    <option value="{{ $comp->id }}" {{ old('company_id', $letterhead->company_id) == $comp->id ? 'selected' : '' }}>
-                                        {{ $comp->name }} {{ $comp->gst_number ? "({$comp->gst_number})" : '' }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            @error('company_id')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                            <small class="form-text text-muted">Header and Footer will dynamically adapt based on selected company.</small>
-                        </div>
+        <div class="row g-3 align-items-start">
 
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label class="font-weight-bold text-dark">Letter Ref No. <span class="text-danger">*</span></label>
-                                    <input type="text" name="letter_no" id="letter_no" class="form-control @error('letter_no') is-invalid @enderror" value="{{ old('letter_no', $letterhead->letter_no) }}" required>
+            {{-- Form Column --}}
+            <div class="col-lg-6">
+                <div class="billing-panel-card mb-3">
+                    <div class="billing-panel-header d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0"><i class="bx bx-edit-alt me-2"></i>Edit Letter Details</h5>
+                        <span class="billing-panel-count">#{{ $letterhead->letter_no }}</span>
+                    </div>
+                    <div class="card-body p-3">
+
+                        {{-- Company & Reference --}}
+                        <div class="billing-panel-box-white mb-3">
+                            <div class="billing-sec-title">
+                                <i class="bx bx-buildings"></i> Company &amp; Reference
+                            </div>
+
+                            <div class="mb-2">
+                                <label class="form-label small fw-bold text-dark mb-1" for="company_id">Select Company <span class="text-danger">*</span></label>
+                                <select name="company_id" id="company_id" class="form-select form-select-sm @error('company_id') is-invalid @enderror" required>
+                                    <option value="">-- Choose Company --</option>
+                                    @foreach($companies as $comp)
+                                        <option value="{{ $comp->id }}" {{ old('company_id', $letterhead->company_id) == $comp->id ? 'selected' : '' }}>
+                                            {{ $comp->name }} {{ $comp->gst_number ? "({$comp->gst_number})" : '' }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('company_id')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                                <small class="form-text text-muted">Header and Footer will dynamically adapt based on selected company.</small>
+                            </div>
+
+                            <div class="row g-2">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-dark mb-1" for="letter_no">Letter Ref No. <span class="text-danger">*</span></label>
+                                    <input type="text" name="letter_no" id="letter_no" class="form-control form-control-sm @error('letter_no') is-invalid @enderror" value="{{ old('letter_no', $letterhead->letter_no) }}" required>
                                     @error('letter_no')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label class="font-weight-bold text-dark">Letter Date & Time <span class="text-danger">*</span></label>
-                                    <input type="datetime-local" name="letter_date" id="letter_date" class="form-control @error('letter_date') is-invalid @enderror" value="{{ old('letter_date', \Carbon\Carbon::parse($letterhead->letter_date)->format('Y-m-d\TH:i')) }}" required>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-dark mb-1" for="letter_date">Letter Date &amp; Time <span class="text-danger">*</span></label>
+                                    <input type="datetime-local" name="letter_date" id="letter_date" class="form-control form-control-sm @error('letter_date') is-invalid @enderror" value="{{ old('letter_date', \Carbon\Carbon::parse($letterhead->letter_date)->format('Y-m-d\TH:i')) }}" required>
                                     @error('letter_date')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
@@ -69,44 +86,40 @@
                             </div>
                         </div>
 
-                        <hr>
-                        <h6 class="text-primary font-weight-bold mb-3"><i class="bx bx-user-pin me-2"></i>Recipient Details</h6>
+                        {{-- Recipient Details --}}
+                        <div class="billing-panel-box mb-3">
+                            <div class="billing-sec-title">
+                                <i class="bx bx-user-pin"></i> Recipient Details
+                            </div>
 
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label class="font-weight-bold text-dark">Recipient / To Name <span class="text-danger">*</span></label>
-                                    <input type="text" name="recipient_name" id="recipient_name" class="form-control @error('recipient_name') is-invalid @enderror" value="{{ old('recipient_name', $letterhead->recipient_name) }}" required>
+                            <div class="row g-2 mb-2">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-dark mb-1" for="recipient_name">Recipient / To Name <span class="text-danger">*</span></label>
+                                    <input type="text" name="recipient_name" id="recipient_name" class="form-control form-control-sm @error('recipient_name') is-invalid @enderror" value="{{ old('recipient_name', $letterhead->recipient_name) }}" required>
                                     @error('recipient_name')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label class="font-weight-bold text-dark">Recipient Designation</label>
-                                    <input type="text" name="recipient_designation" id="recipient_designation" class="form-control @error('recipient_designation') is-invalid @enderror" value="{{ old('recipient_designation', $letterhead->recipient_designation) }}">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-dark mb-1" for="recipient_designation">Recipient Designation</label>
+                                    <input type="text" name="recipient_designation" id="recipient_designation" class="form-control form-control-sm @error('recipient_designation') is-invalid @enderror" value="{{ old('recipient_designation', $letterhead->recipient_designation) }}">
                                     @error('recipient_designation')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
                             </div>
-                        </div>
 
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label class="font-weight-bold text-dark">Recipient Company / Org</label>
-                                    <input type="text" name="recipient_company" id="recipient_company" class="form-control @error('recipient_company') is-invalid @enderror" value="{{ old('recipient_company', $letterhead->recipient_company) }}">
+                            <div class="row g-2 mb-2">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-dark mb-1" for="recipient_company">Recipient Company / Org</label>
+                                    <input type="text" name="recipient_company" id="recipient_company" class="form-control form-control-sm @error('recipient_company') is-invalid @enderror" value="{{ old('recipient_company', $letterhead->recipient_company) }}">
                                     @error('recipient_company')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label class="font-weight-bold text-dark">Recipient Mail ID (Email)</label>
-                                    <div class="input-group">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-dark mb-1" for="recipient_email">Recipient Mail ID (Email)</label>
+                                    <div class="input-group input-group-sm">
                                         <span class="input-group-text"><i class="bx bx-envelope"></i></span>
                                         <input type="email" name="recipient_email" id="recipient_email" class="form-control @error('recipient_email') is-invalid @enderror" value="{{ old('recipient_email', $letterhead->recipient_email) }}" placeholder="client@example.com">
                                     </div>
@@ -115,49 +128,49 @@
                                     @enderror
                                 </div>
                             </div>
+
+                            <div>
+                                <label class="form-label small fw-bold text-dark mb-1" for="recipient_address">Recipient Address</label>
+                                <textarea name="recipient_address" id="recipient_address" class="form-control form-control-sm @error('recipient_address') is-invalid @enderror" rows="2">{{ old('recipient_address', $letterhead->recipient_address) }}</textarea>
+                                @error('recipient_address')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
                         </div>
 
-                        <div class="form-group">
-                            <label class="font-weight-bold text-dark">Recipient Address</label>
-                            <textarea name="recipient_address" id="recipient_address" class="form-control @error('recipient_address') is-invalid @enderror" rows="2">{{ old('recipient_address', $letterhead->recipient_address) }}</textarea>
-                            @error('recipient_address')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+                        {{-- Letter Content & Signatory --}}
+                        <div class="billing-panel-box-white mb-3">
+                            <div class="billing-sec-title">
+                                <i class="bx bx-detail"></i> Letter Content &amp; Signatory
+                            </div>
 
-                        <hr>
-                        <h6 class="text-primary font-weight-bold mb-3"><i class="bx bx-detail me-2"></i>Letter Content</h6>
+                            <div class="mb-2">
+                                <label class="form-label small fw-bold text-dark mb-1" for="subject">Subject <span class="text-danger">*</span></label>
+                                <input type="text" name="subject" id="subject" class="form-control form-control-sm @error('subject') is-invalid @enderror" value="{{ old('subject', $letterhead->subject) }}" required>
+                                @error('subject')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
 
-                        <div class="form-group">
-                            <label class="font-weight-bold text-dark">Subject <span class="text-danger">*</span></label>
-                            <input type="text" name="subject" id="subject" class="form-control @error('subject') is-invalid @enderror" value="{{ old('subject', $letterhead->subject) }}" required>
-                            @error('subject')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+                            <div class="mb-2">
+                                <label class="form-label small fw-bold text-dark mb-1" for="content">Letter Content / Body <span class="text-danger">*</span></label>
+                                <textarea name="content" id="content" class="form-control form-control-sm @error('content') is-invalid @enderror" rows="8" required>{{ old('content', $letterhead->content) }}</textarea>
+                                @error('content')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
 
-                        <div class="form-group">
-                            <label class="font-weight-bold text-dark">Letter Content / Body <span class="text-danger">*</span></label>
-                            <textarea name="content" id="content" class="form-control @error('content') is-invalid @enderror" rows="8" required>{{ old('content', $letterhead->content) }}</textarea>
-                            @error('content')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label class="font-weight-bold text-dark">Signatory Name</label>
-                                    <input type="text" name="signatory_name" id="signatory_name" class="form-control @error('signatory_name') is-invalid @enderror" value="{{ old('signatory_name', $letterhead->signatory_name) }}">
+                            <div class="row g-2">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-dark mb-1" for="signatory_name">Signatory Name</label>
+                                    <input type="text" name="signatory_name" id="signatory_name" class="form-control form-control-sm @error('signatory_name') is-invalid @enderror" value="{{ old('signatory_name', $letterhead->signatory_name) }}">
                                     @error('signatory_name')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label class="font-weight-bold text-dark">Signatory Designation</label>
-                                    <input type="text" name="signatory_designation" id="signatory_designation" class="form-control @error('signatory_designation') is-invalid @enderror" value="{{ old('signatory_designation', $letterhead->signatory_designation) }}">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-dark mb-1" for="signatory_designation">Signatory Designation</label>
+                                    <input type="text" name="signatory_designation" id="signatory_designation" class="form-control form-control-sm @error('signatory_designation') is-invalid @enderror" value="{{ old('signatory_designation', $letterhead->signatory_designation) }}">
                                     @error('signatory_designation')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
@@ -165,95 +178,91 @@
                             </div>
                         </div>
 
-                        <div class="mt-4">
-                            <button type="submit" class="btn btn-primary btn-block font-weight-bold py-2 shadow-sm w-100">
-                                <i class="bx bx-refresh me-1"></i> Update Letterhead Document
-                            </button>
-                        </div>
+                        <button type="submit" class="btn btn-erp-orange w-100 py-2">
+                            <i class="bx bx-refresh me-1"></i> Update Letterhead Document
+                        </button>
+
                     </div>
                 </div>
             </div>
 
-            <!-- Real-time Live Preview Column -->
+            {{-- Real-time Live Preview Column --}}
             <div class="col-lg-6">
-                <div class="card shadow-sm border-0 sticky-top" style="top: 20px; z-index: 10;">
-                    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
-                        <h5 class="card-title text-white mb-0"><i class="bx bx-show me-2"></i>Live Dynamic Preview</h5>
-                        <span class="badge badge-info">A4 Paper Simulation</span>
+                <div class="billing-panel-card billing-panel-sticky mb-3">
+                    <div class="billing-panel-header d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0"><i class="bx bx-show me-2"></i>Live Dynamic Preview</h5>
+                        <span class="billing-panel-count">A4 Paper Simulation</span>
                     </div>
-                    <div class="card-body p-4 bg-light">
-                        <!-- Paper Sheet -->
-                        <div id="paper-preview" class="bg-white p-4 shadow-sm border rounded" style="min-height: 650px; font-family: sans-serif; font-size: 13px; position: relative;">
-                            
-                            <!-- Dynamic Header -->
+                    <div class="lh-paper-wrap">
+                        {{-- Paper Sheet --}}
+                        <div id="paper-preview" class="lh-paper-preview">
+
+                            {{-- Dynamic Header --}}
                             <div id="preview-header" class="border-bottom pb-3 mb-3">
-                                <div class="d-flex justify-content-between align-items-start">
+                                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start gap-2">
                                     <div id="preview-logo-container">
-                                        <h3 id="preview-company-name" style="color: #062E39 !important; font-weight: bold;" class="mb-0">COMPANY NAME</h3>
+                                        <h3 id="preview-company-name" class="lh-preview-co-name">COMPANY NAME</h3>
                                     </div>
-                                    <div id="preview-company-details" class="text-right small text-muted" style="line-height: 1.3;">
+                                    <div id="preview-company-details" class="lh-preview-co-details">
                                         <div id="preview-company-address">Company Address</div>
                                         <div id="preview-company-phone">Phone: -</div>
                                         <div id="preview-company-email">Email: -</div>
-                                        <div id="preview-company-gst" class="font-weight-bold text-dark">GSTIN: -</div>
+                                        <div id="preview-company-gst" class="fw-bold text-dark">GSTIN: -</div>
                                     </div>
                                 </div>
                             </div>
 
-                            <!-- Ref No & Date -->
-                            <div class="d-flex justify-content-between mb-3 font-weight-bold small text-secondary">
+                            {{-- Ref No & Date --}}
+                            <div class="d-flex flex-wrap justify-content-between gap-2 mb-3 fw-bold small text-secondary">
                                 <div>Ref No: <span id="preview-ref-no" class="text-dark">{{ $letterhead->letter_no }}</span></div>
-                                <div>Date & Time: <span id="preview-date" class="text-dark">{{ \Carbon\Carbon::parse($letterhead->letter_date)->format('d M, Y h:i A') }}</span></div>
+                                <div>Date &amp; Time: <span id="preview-date" class="text-dark">{{ \Carbon\Carbon::parse($letterhead->letter_date)->format('d M, Y h:i A') }}</span></div>
                             </div>
 
-                            <!-- Recipient Box -->
+                            {{-- Recipient Box --}}
                             <div class="mb-3 small">
-                                <div class="font-weight-bold text-secondary">To,</div>
-                                <div id="preview-recipient-name" class="font-weight-bold text-dark" style="font-size: 14px;">{{ $letterhead->recipient_name }}</div>
+                                <div class="fw-bold text-secondary">To,</div>
+                                <div id="preview-recipient-name" class="lh-preview-recip-name">{{ $letterhead->recipient_name }}</div>
                                 <div id="preview-recipient-designation" class="text-muted">{{ $letterhead->recipient_designation }}</div>
-                                <div id="preview-recipient-company" class="font-weight-bold text-dark">{{ $letterhead->recipient_company }}</div>
+                                <div id="preview-recipient-company" class="fw-bold text-dark">{{ $letterhead->recipient_company }}</div>
                                 <div id="preview-recipient-address" class="text-dark">{{ $letterhead->recipient_address }}</div>
                                 <div id="preview-recipient-email" class="text-info">{{ $letterhead->recipient_email ? 'Email: '.$letterhead->recipient_email : '' }}</div>
                             </div>
 
-                            <!-- Subject Box -->
-                            <div id="preview-subject-container" class="bg-light p-2 my-3 border-left border-primary font-weight-bold text-dark small text-uppercase">
+                            {{-- Subject Box --}}
+                            <div id="preview-subject-container" class="lh-preview-subject">
                                 SUBJECT: <span id="preview-subject">{{ $letterhead->subject }}</span>
                             </div>
 
-                            <!-- Content Body -->
-                            <div id="preview-body-content" class="text-justify my-3 small text-dark" style="white-space: pre-wrap; min-height: 200px;">
-{{ $letterhead->content }}
-                            </div>
+                            {{-- Content Body --}}
+                            <div id="preview-body-content" class="lh-preview-body my-3">{{ $letterhead->content }}</div>
 
-                            <!-- Signatory Area -->
-                            <div id="preview-signatory-area" class="mt-4 pt-3 text-right float-right" style="width: 220px;">
+                            {{-- Signatory Area --}}
+                            <div id="preview-signatory-area" class="lh-preview-signatory mt-4 pt-3">
                                 <div class="small">Yours faithfully,</div>
-                                <div id="preview-signatory-company" class="font-weight-bold small text-dark">For Company</div>
-                                
-                                <div id="preview-signature-container" class="my-2 text-right" style="height: 45px;">
-                                    <!-- Signature Image placed here -->
+                                <div id="preview-signatory-company" class="fw-bold small text-dark">For Company</div>
+
+                                <div id="preview-signature-container" class="lh-preview-sig-box my-2">
+                                    {{-- Signature Image placed here --}}
                                 </div>
 
-                                <div id="preview-signatory-name" class="font-weight-bold text-dark small">{{ $letterhead->signatory_name }}</div>
+                                <div id="preview-signatory-name" class="fw-bold text-dark small">{{ $letterhead->signatory_name }}</div>
                                 <div id="preview-signatory-designation" class="small text-muted">{{ $letterhead->signatory_designation }}</div>
-                                <div id="preview-signature-datetime" class="small text-muted font-italic mt-1" style="font-size: 11px;">
-                                    Date & Time: <span id="preview-sig-datetime-val">{{ \Carbon\Carbon::parse($letterhead->letter_date)->format('d M, Y h:i A') }}</span>
+                                <div id="preview-signature-datetime" class="lh-preview-sig-dt mt-1">
+                                    Date &amp; Time: <span id="preview-sig-datetime-val">{{ \Carbon\Carbon::parse($letterhead->letter_date)->format('d M, Y h:i A') }}</span>
                                 </div>
                             </div>
 
-                            <div class="clearfix"></div>
-
-                            <!-- Dynamic Footer -->
-                            <div id="preview-footer" class="border-top pt-2 mt-4 text-center text-muted small">
-                                <div id="preview-footer-contact" class="font-weight-bold text-dark"></div>
-                                <div id="preview-footer-disclaimer" class="font-italic text-muted" style="font-size: 10px;"></div>
+                            {{-- Dynamic Footer --}}
+                            <div id="preview-footer" class="lh-preview-footer">
+                                <div id="preview-footer-contact" class="fw-bold text-dark"></div>
+                                <div id="preview-footer-disclaimer" class="lh-preview-disclaimer"></div>
                             </div>
 
                         </div>
                     </div>
                 </div>
             </div>
+
         </div>
     </form>
 </div>

@@ -28,12 +28,12 @@
     --glass-border: rgba(255, 255, 255, 0.3);
 }
 
-a:not(.btn):not(.billing-lr-pill) {
+a:where(:not(.btn):not(.billing-lr-pill):not(.menu-link)) {
     color: var(--bs-link-color) !important;
     transition: var(--transition);
 }
 
-a:not(.btn):not(.billing-lr-pill):hover {
+a:where(:not(.btn):not(.billing-lr-pill):not(.menu-link)):hover {
     color: var(--bs-link-hover-color) !important;
 }
 
