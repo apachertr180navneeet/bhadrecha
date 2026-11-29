@@ -128,9 +128,9 @@ class UserController extends Controller
         $user->company_id = $validated['company_id'] ?? null;
         $user->branch_id = $validated['branch_id'] ?? null;
         $user->status = $validated['status'];
-        $user->address = $validated['address'] ?? null;
-        $user->city = $validated['city'] ?? null;
-        $user->state = $validated['state'] ?? null;
+        $user->address = $validated['address'] ?? '';
+        $user->city = $validated['city'] ?? '';
+        $user->state = $validated['state'] ?? '';
         $user->role = in_array($validated['role'], ['admin', 'user']) ? $validated['role'] : 'user';
         $user->avatar = '';
         $user->bio = '';
@@ -206,9 +206,9 @@ class UserController extends Controller
 
         $user->company_id = $validated['company_id'] ?? null;
         $user->branch_id = $validated['branch_id'] ?? null;
-        $user->address = $validated['address'] ?? null;
-        $user->city = $validated['city'] ?? null;
-        $user->state = $validated['state'] ?? null;
+        $user->address = $validated['address'] ?? '';
+        $user->city = $validated['city'] ?? '';
+        $user->state = $validated['state'] ?? '';
 
         $user->save();
 

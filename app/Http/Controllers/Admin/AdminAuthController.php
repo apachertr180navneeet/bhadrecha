@@ -237,8 +237,8 @@ class AdminAuthController extends Controller
             $user->full_name = $request->first_name . " " . $request->last_name;
             $user->phone = $request->phone;
             $user->email = $request->email;
-            $user->state = $request->state;
-            $user->city = $request->city;
+            $user->state = $request->state ?? '';
+            $user->city = $request->city ?? '';
             $user->save();
             return redirect()->back()->with("success", "Profile update successfully!");
         }
