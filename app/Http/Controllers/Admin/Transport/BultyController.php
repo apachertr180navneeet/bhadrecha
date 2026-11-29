@@ -33,7 +33,7 @@ class BultyController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
-        $query = Bulty::with(['company', 'branch', 'consignor', 'consignee', 'originCity', 'destinationCity', 'bultyItems', 'vehicle', 'driver']);
+        $query = Bulty::with(['company', 'branch', 'consignor', 'consignee', 'originCity', 'destinationCity', 'bultyItems', 'vehicle', 'driver', 'invoice', 'tollInvoice']);
 
         if ($request->filled('search')) {
             $search = $request->search;
@@ -57,6 +57,10 @@ class BultyController extends Controller
             $query->where('status', $request->status);
         }
 
+        if ($request->filled('bill_status')) {
+            $this->applyBillStatusFilter($query, $request->bill_status);
+        }
+
         if ($request->filled('branch_id')) {
             if (!auth()->user()->canAccessBranch($request->branch_id)) {
                 abort(403, 'Unauthorized access to this branch records.');
@@ -70,6 +74,10 @@ class BultyController extends Controller
 
         if ($request->filled('to_date')) {
             $query->whereDate('lr_date', '<=', $request->to_date);
+        }
+
+        if ($request->filled('bill_status')) {
+            $this->applyBillStatusFilter($query, $request->bill_status);
         }
 
         $yearFilter = session('current_year');
@@ -94,13 +102,48 @@ class BultyController extends Controller
         return view('admin.transport.bulties.index', compact('bulties', 'statusCounts', 'dateSort'));
     }
 
+    private function applyBillStatusFilter($query, string $billStatus): void
+    {
+        if ($billStatus === 'paid') {
+            $query->where(function ($q) {
+                $q->whereHas('invoice', fn($iq) => $iq->where('status', 'paid'))
+                    ->orWhereHas('tollInvoice', fn($iq) => $iq->where('status', 'paid'))
+                    ->orWhere(function ($sq) {
+                        $sq->where('bill_status', 'billed')
+                            ->where('total_amount', '>', 0)
+                            ->where(function ($rq) {
+                                $rq->whereNull('remaining_amount')->orWhere('remaining_amount', '<=', 0);
+                            });
+                    });
+            });
+        } elseif ($billStatus === 'billed') {
+            $query->where(function ($q) {
+                $q->where('bill_status', 'billed')
+                    ->orWhereNotNull('invoice_id')
+                    ->orWhereNotNull('toll_invoice_id');
+            })->where(function ($q) {
+                $q->whereDoesntHave('invoice', fn($iq) => $iq->where('status', 'paid'))
+                    ->whereDoesntHave('tollInvoice', fn($iq) => $iq->where('status', 'paid'))
+                    ->where(function ($sq) {
+                        $sq->where('bill_status', '!=', 'billed')
+                            ->orWhere('total_amount', '<=', 0)
+                            ->orWhere('remaining_amount', '>', 0);
+                    });
+            });
+        } elseif ($billStatus === 'pending') {
+            $query->where(function ($q) {
+                $q->whereNull('bill_status')->orWhere('bill_status', 'unbilled');
+            })->whereNull('invoice_id')->whereNull('toll_invoice_id');
+        }
+    }
+
     public function exportExcel(Request $request)
     {
         if (!auth()->user()->can('view bulties')) {
             abort(403, 'Unauthorized action.');
         }
 
-        $query = Bulty::with(['company', 'branch', 'consignor', 'consignee', 'originCity', 'destinationCity', 'bultyItems', 'vehicle', 'driver']);
+        $query = Bulty::with(['company', 'branch', 'consignor', 'consignee', 'originCity', 'destinationCity', 'bultyItems', 'vehicle', 'driver', 'invoice', 'tollInvoice']);
 
         if ($request->filled('search')) {
             $search = $request->search;
@@ -124,6 +167,10 @@ class BultyController extends Controller
             $query->where('status', $request->status);
         }
 
+        if ($request->filled('bill_status')) {
+            $this->applyBillStatusFilter($query, $request->bill_status);
+        }
+
         if ($request->filled('branch_id')) {
             if (!auth()->user()->canAccessBranch($request->branch_id)) {
                 abort(403, 'Unauthorized access to this branch records.');
@@ -137,6 +184,10 @@ class BultyController extends Controller
 
         if ($request->filled('to_date')) {
             $query->whereDate('lr_date', '<=', $request->to_date);
+        }
+
+        if ($request->filled('bill_status')) {
+            $this->applyBillStatusFilter($query, $request->bill_status);
         }
 
         $yearFilter = session('current_year');

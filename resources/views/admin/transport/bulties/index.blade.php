@@ -34,22 +34,31 @@
     <!-- Filters -->
     <div class="card mb-4">
         <div class="card-body">
-            <form method="GET" action="{{ route('admin.transport.bulties.index') }}" class="row g-3">
+            <form method="GET" action="{{ route('admin.transport.bulties.index') }}" class="row g-2 align-items-center">
+                @if(request()->filled('status'))
+                    <input type="hidden" name="status" value="{{ request('status') }}">
+                @endif
                 <div class="col-md-3">
                     <input type="text" name="search" class="form-control" placeholder="Search LR No, Truck No, Consignor or Consignee..." value="{{ request('search') }}">
                 </div>
 
                 <div class="col-md-2">
-
                     <input type="date" name="from_date" class="form-control" value="{{ request('from_date') }}" placeholder="Start Date">
-
                 </div>
 
                 <div class="col-md-2">
-
                     <input type="date" name="to_date" class="form-control" value="{{ request('to_date') }}" placeholder="End Date">
-
                 </div>
+
+                <div class="col-md-2">
+                    <select name="bill_status" class="form-select" onchange="this.form.submit()">
+                        <option value="">All Bill Status</option>
+                        <option value="pending" {{ request('bill_status') == 'pending' ? 'selected' : '' }}>Bill Pending</option>
+                        <option value="billed" {{ request('bill_status') == 'billed' ? 'selected' : '' }}>Bill Generated</option>
+                        <option value="paid" {{ request('bill_status') == 'paid' ? 'selected' : '' }}>Bill Paid</option>
+                    </select>
+                </div>
+
                 <div class="col-md-2">
                     <select name="date_sort" class="form-select" onchange="this.form.submit()">
                         <option value="latest" {{ request('date_sort', 'latest') == 'latest' ? 'selected' : '' }}>Latest to Oldest</option>
@@ -60,8 +69,8 @@
                 <div class="col-md-1">
                     <button type="submit" class="btn btn-primary w-100">Filter</button>
                 </div>
-                @if(request()->filled('search') || request()->filled('from_date') || request()->filled('to_date') || request('date_sort') === 'oldest')
-                <div class="col-md-2">
+                @if(request()->filled('search') || request()->filled('from_date') || request()->filled('to_date') || request()->filled('bill_status') || request('date_sort') === 'oldest')
+                <div class="col-md-1">
                     <a href="{{ route('admin.transport.bulties.index') }}" class="btn btn-outline-secondary w-100">Clear</a>
                 </div>
                 @endif
@@ -176,7 +185,25 @@
                             </div>
                             @endcanany
                         </td>
-                        <td class="fw-semibold">{{ $bulty->lr_no }}</td>
+                        @php
+                            $isPaid = ($bulty->invoice?->status === 'paid')
+                                || ($bulty->tollInvoice?->status === 'paid')
+                                || ($bulty->bill_status === 'billed' && (float) ($bulty->total_amount ?? 0) > 0 && (float) ($bulty->remaining_amount ?? 0) <= 0);
+                            $isBilled = $bulty->bill_status === 'billed' || !empty($bulty->invoice_id) || !empty($bulty->toll_invoice_id);
+                            if ($isPaid) {
+                                $billColor = 'success';
+                                $billTitle = 'Bill Paid';
+                            } elseif ($isBilled) {
+                                $billColor = 'warning';
+                                $billTitle = 'Bill Generated (Unpaid)';
+                            } else {
+                                $billColor = 'danger';
+                                $billTitle = 'Bill Pending';
+                            }
+                        @endphp
+                        <td class="fw-semibold">
+                            <span class="badge bg-label-{{ $billColor }} fw-semibold" title="{{ $billTitle }}">{{ $bulty->lr_no }}</span>
+                        </td>
                         <td>{{ $bulty->lr_date ? (date('H:i:s', strtotime($bulty->lr_date)) !== '00:00:00' ? date('d M Y, h:i A', strtotime($bulty->lr_date)) : date('d M Y', strtotime($bulty->lr_date))) : '-' }}</td>
                         <td><strong>{{ $bulty->vehicle->vehicle_number ?? '-' }}</strong></td>
                         <td>{{ $bulty->company->name ?? '-' }}</td>
