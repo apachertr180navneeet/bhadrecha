@@ -1,43 +1,137 @@
 @extends('admin.layouts.app')
 
 @section('content')
-<div class="container-fluid flex-grow-1 container-p-y">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-        <div>
-            <h5 class="mb-0">Add Consignee</h5>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb breadcrumb-style1 mb-0 mt-1">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Home</a></li>
-                    <li class="breadcrumb-item"><a href="{{ route('admin.masters.consignees.index') }}">Consignees</a></li>
-                    <li class="breadcrumb-item active">Add</li>
-                </ol>
-            </nav>
+<div class="container-fluid flex-grow-1 container-p-y fuel-outstanding-wrap">
+
+    {{-- Compact Hero Header --}}
+    <div class="fuel-hero mb-3">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 position-relative fuel-hero-inner">
+            <div class="d-flex align-items-center gap-3">
+                <span class="fuel-hero-icon"><i class="bx bx-user-check"></i></span>
+                <div>
+                    <h4 class="fw-bold text-white mb-1 fuel-hero-title">Add Consignee</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Home</a></li>
+                            <li class="breadcrumb-item"><a href="javascript:void(0);">Masters</a></li>
+                            <li class="breadcrumb-item"><a href="{{ route('admin.masters.consignees.index') }}">Consignees</a></li>
+                            <li class="breadcrumb-item active">Add</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <a href="{{ route('admin.masters.consignees.index') }}" class="btn btn-erp-glass-back btn-sm">
+                    <i class="bx bx-arrow-back me-1"></i> Back to List
+                </a>
+            </div>
         </div>
     </div>
-    <div class="card"><div class="card-body">
-        <form method="POST" action="{{ route('admin.masters.consignees.store') }}">
-            @csrf
-            @if(auth()->user()->isSuperAdmin())
-            <div class="row g-3 mb-3">
-                <div class="col-md-6"><label class="form-label">Company *</label><select name="company_id" id="company_id" class="form-select" required><option value="">Select Company</option>@foreach(\App\Models\Company::where('status','active')->get() as $c)<option value="{{ $c->id }}" {{ old('company_id') == $c->id ? 'selected' : '' }}>{{ $c->name }}</option>@endforeach</select></div>
-                <div class="col-md-6"><label class="form-label">Branch</label><select name="branch_id" id="branch_id" class="form-select"><option value="">Select Branch</option></select></div>
-            </div>
-            @else
-            <input type="hidden" name="company_id" value="{{ auth()->user()->company_id }}">
-            @endif
-            <div class="row g-3">
-                <div class="col-md-4"><label class="form-label">Name *</label><input type="text" name="name" class="form-control" value="{{ old('name') }}" required></div>
-                <div class="col-md-4"><label class="form-label">Phone</label><input type="text" name="phone" class="form-control" value="{{ old('phone') }}"></div>
-                <div class="col-md-4"><label class="form-label">Email</label><input type="email" name="email" class="form-control" value="{{ old('email') }}"></div>
-                <div class="col-md-4"><label class="form-label">GSTIN</label><input type="text" name="gstin" class="form-control" value="{{ old('gstin') }}"></div>
-                <div class="col-md-4"><label class="form-label">City</label><input type="text" name="city" class="form-control" value="{{ old('city') }}"></div>
-                <div class="col-md-6"><label class="form-label">State</label><input type="text" name="state" class="form-control" value="{{ old('state') }}"></div>
-                <div class="col-md-6"><label class="form-label">Pincode</label><input type="text" name="pincode" class="form-control" value="{{ old('pincode') }}"></div>
-                <div class="col-12"><label class="form-label">Address</label><textarea name="address" class="form-control" rows="2">{{ old('address') }}</textarea></div>
-            </div>
-            <div class="mt-4 d-grid gap-2 d-md-flex"><button type="submit" class="btn btn-primary">Save Consignee</button> <a href="{{ route('admin.masters.consignees.index') }}" class="btn btn-secondary">Cancel</a></div>
-        </form>
-    </div></div>
+
+    {{-- Form Panel --}}
+    <div class="billing-panel-card">
+        <div class="billing-panel-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0"><i class="bx bx-plus-circle me-2"></i>New Consignee</h5>
+            <span class="billing-panel-count">Required *</span>
+        </div>
+        <div class="card-body p-3">
+            <form method="POST" action="{{ route('admin.masters.consignees.store') }}">
+                @csrf
+
+                @if(auth()->user()->isSuperAdmin())
+                <div class="billing-panel-box mb-3">
+                    <div class="billing-sec-title">
+                        <i class="bx bx-buildings"></i> Company &amp; Branch
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-dark mb-1">Company <span class="text-danger">*</span></label>
+                            <select name="company_id" id="company_id" class="form-select form-select-sm @error('company_id') is-invalid @enderror" required>
+                                <option value="">Select Company</option>
+                                @foreach(\App\Models\Company::where('status','active')->get() as $c)
+                                    <option value="{{ $c->id }}" {{ old('company_id') == $c->id ? 'selected' : '' }}>{{ $c->name }}</option>
+                                @endforeach
+                            </select>
+                            @error('company_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-dark mb-1">Branch</label>
+                            <select name="branch_id" id="branch_id" class="form-select form-select-sm @error('branch_id') is-invalid @enderror">
+                                <option value="">Select Branch</option>
+                            </select>
+                            @error('branch_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+                    </div>
+                </div>
+                @else
+                <input type="hidden" name="company_id" value="{{ auth()->user()->company_id }}">
+                @endif
+
+                {{-- Basic & Contact Details --}}
+                <div class="billing-panel-box-white mb-3">
+                    <div class="billing-sec-title">
+                        <i class="bx bx-id-card"></i> Basic &amp; Contact Details
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold text-dark mb-1">Name <span class="text-danger">*</span></label>
+                            <input type="text" name="name" class="form-control form-control-sm @error('name') is-invalid @enderror" value="{{ old('name') }}" placeholder="Consignee full name" required>
+                            @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold text-dark mb-1">Phone</label>
+                            <input type="text" name="phone" class="form-control form-control-sm @error('phone') is-invalid @enderror" value="{{ old('phone') }}" placeholder="Contact number">
+                            @error('phone') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold text-dark mb-1">Email</label>
+                            <input type="email" name="email" class="form-control form-control-sm @error('email') is-invalid @enderror" value="{{ old('email') }}" placeholder="email@example.com">
+                            @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-dark mb-1">GSTIN</label>
+                            <input type="text" name="gstin" class="form-control form-control-sm @error('gstin') is-invalid @enderror" value="{{ old('gstin') }}" placeholder="15-character GSTIN">
+                            @error('gstin') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Address & Location --}}
+                <div class="billing-panel-box mb-3">
+                    <div class="billing-sec-title">
+                        <i class="bx bx-map-pin"></i> Address &amp; Location
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold text-dark mb-1">City</label>
+                            <input type="text" name="city" class="form-control form-control-sm @error('city') is-invalid @enderror" value="{{ old('city') }}" placeholder="City">
+                            @error('city') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold text-dark mb-1">State</label>
+                            <input type="text" name="state" class="form-control form-control-sm @error('state') is-invalid @enderror" value="{{ old('state') }}" placeholder="State">
+                            @error('state') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold text-dark mb-1">Pincode</label>
+                            <input type="text" name="pincode" class="form-control form-control-sm @error('pincode') is-invalid @enderror" value="{{ old('pincode') }}" placeholder="Pincode">
+                            @error('pincode') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-bold text-dark mb-1">Address</label>
+                            <textarea name="address" class="form-control form-control-sm @error('address') is-invalid @enderror" rows="2" placeholder="Full street address...">{{ old('address') }}</textarea>
+                            @error('address') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-end gap-2 pt-2 border-top">
+                    <a href="{{ route('admin.masters.consignees.index') }}" class="btn btn-outline-secondary erp-btn-cancel btn-sm">Cancel</a>
+                    <button type="submit" class="btn btn-erp-orange btn-sm"><i class="bx bx-save me-1"></i> Save Consignee</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
 @endsection
 
@@ -50,16 +144,13 @@
                 $.ajax({
                     url: '{{ url("admin/users/get-branches") }}/' + companyId,
                     type: 'GET',
-                    dataType: 'json',
                     success: function(data) {
                         $('#branch_id').empty();
                         $('#branch_id').append('<option value="">Select Branch</option>');
-                        if (Array.isArray(data)) {
-                            $.each(data, function(key, branch) {
-                                var selected = branch.id == selectedBranchId ? 'selected' : '';
-                                $('#branch_id').append('<option value="' + branch.id + '" ' + selected + '>' + branch.name + '</option>');
-                            });
-                        }
+                        $.each(data, function(key, branch) {
+                            var selected = branch.id == selectedBranchId ? 'selected' : '';
+                            $('#branch_id').append('<option value="' + branch.id + '" ' + selected + '>' + branch.name + '</option>');
+                        });
                         $('#branch_id').trigger('change');
                     }
                 });

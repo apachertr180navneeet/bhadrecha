@@ -1,65 +1,143 @@
 @extends('admin.layouts.app')
 
 @section('content')
-<div class="container-fluid flex-grow-1 container-p-y">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-        <div>
-            <h5 class="mb-0">Add Driver</h5>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb breadcrumb-style1 mb-0 mt-1">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Home</a></li>
-                    <li class="breadcrumb-item"><a href="{{ route('admin.masters.drivers.index') }}">Drivers</a></li>
-                    <li class="breadcrumb-item active">Add</li>
-                </ol>
-            </nav>
+<div class="container-fluid flex-grow-1 container-p-y fuel-outstanding-wrap">
+
+    {{-- Compact Hero Header --}}
+    <div class="fuel-hero mb-3">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 position-relative fuel-hero-inner">
+            <div class="d-flex align-items-center gap-3">
+                <span class="fuel-hero-icon"><i class="bx bx-id-card"></i></span>
+                <div>
+                    <h4 class="fw-bold text-white mb-1 fuel-hero-title">Add Driver</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Home</a></li>
+                            <li class="breadcrumb-item"><a href="javascript:void(0);">Masters</a></li>
+                            <li class="breadcrumb-item"><a href="{{ route('admin.masters.drivers.index') }}">Drivers</a></li>
+                            <li class="breadcrumb-item active">Add</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <a href="{{ route('admin.masters.drivers.index') }}" class="btn btn-erp-glass-back btn-sm">
+                    <i class="bx bx-arrow-back me-1"></i> Back to List
+                </a>
+            </div>
         </div>
     </div>
-    <div class="card">
-        <div class="card-body">
+
+    {{-- Form Panel --}}
+    <div class="billing-panel-card">
+        <div class="billing-panel-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0"><i class="bx bx-plus-circle me-2"></i>New Driver</h5>
+            <span class="billing-panel-count">Required *</span>
+        </div>
+        <div class="card-body p-3">
             <form method="POST" action="{{ route('admin.masters.drivers.store') }}" enctype="multipart/form-data">
                 @csrf
-                <div class="row g-3">
-                    <div class="col-md-4"><label class="form-label">Driver ID</label><input type="text" name="driver_id" class="form-control" value="{{ old('driver_id') }}"></div>
-                    <div class="col-md-4"><label class="form-label">Name *</label><input type="text" name="name" class="form-control" value="{{ old('name') }}" required></div>
-                    <div class="col-md-4"><label class="form-label">Phone *</label><input type="text" name="phone" class="form-control" value="{{ old('phone') }}" required></div>
-                    <div class="col-md-4"><label class="form-label">License Number *</label><input type="text" name="license_number" class="form-control" value="{{ old('license_number') }}" required></div>
-                    <div class="col-md-4"><label class="form-label">License Expiry</label><input type="date" max="9999-12-31" name="license_expiry" class="form-control" value="{{ old('license_expiry') }}"></div>
-                    <div class="col-md-4"><label class="form-label">Emergency Contact</label><input type="text" name="emergency_contact" class="form-control" value="{{ old('emergency_contact') }}"></div>
-                    <div class="col-md-4"><label class="form-label">City</label><input type="text" name="city" class="form-control" value="{{ old('city') }}"></div>
-                    <div class="col-md-4"><label class="form-label">State</label><input type="text" name="state" class="form-control" value="{{ old('state') }}"></div>
-                    <div class="col-12"><label class="form-label">Address</label><textarea name="address" class="form-control" rows="2">{{ old('address') }}</textarea></div>
+
+                {{-- Driver & License Details --}}
+                <div class="billing-panel-box-white mb-3">
+                    <div class="billing-sec-title">
+                        <i class="bx bx-user"></i> Driver &amp; License Details
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold text-dark mb-1">Driver ID</label>
+                            <input type="text" name="driver_id" class="form-control form-control-sm @error('driver_id') is-invalid @enderror" value="{{ old('driver_id') }}" placeholder="e.g. DRV-001">
+                            @error('driver_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold text-dark mb-1">Name <span class="text-danger">*</span></label>
+                            <input type="text" name="name" class="form-control form-control-sm @error('name') is-invalid @enderror" value="{{ old('name') }}" placeholder="Driver full name" required>
+                            @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold text-dark mb-1">Phone <span class="text-danger">*</span></label>
+                            <input type="text" name="phone" class="form-control form-control-sm @error('phone') is-invalid @enderror" value="{{ old('phone') }}" placeholder="Contact number" required>
+                            @error('phone') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold text-dark mb-1">License Number <span class="text-danger">*</span></label>
+                            <input type="text" name="license_number" class="form-control form-control-sm @error('license_number') is-invalid @enderror" value="{{ old('license_number') }}" placeholder="Driving license number" required>
+                            @error('license_number') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold text-dark mb-1">License Expiry</label>
+                            <input type="date" max="9999-12-31" name="license_expiry" class="form-control form-control-sm @error('license_expiry') is-invalid @enderror" value="{{ old('license_expiry') }}">
+                            @error('license_expiry') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold text-dark mb-1">Emergency Contact</label>
+                            <input type="text" name="emergency_contact" class="form-control form-control-sm @error('emergency_contact') is-invalid @enderror" value="{{ old('emergency_contact') }}" placeholder="Emergency phone">
+                            @error('emergency_contact') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+                    </div>
                 </div>
 
-                <hr class="my-4">
-                <h6 class="fw-bold mb-3"><i class="bx bx-file me-1"></i> Documents</h6>
-                <div class="row g-3">
-                    <div class="col-md-4">
-                        <label class="form-label">License Front</label>
-                        <input type="file" name="license_front" class="form-control" accept="image/jpeg,image/png">
+                {{-- Address & Location --}}
+                <div class="billing-panel-box mb-3">
+                    <div class="billing-sec-title">
+                        <i class="bx bx-map-pin"></i> Address &amp; Location
                     </div>
-                    <div class="col-md-4">
-                        <label class="form-label">License Back</label>
-                        <input type="file" name="license_back" class="form-control" accept="image/jpeg,image/png">
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label">Aadhar Front</label>
-                        <input type="file" name="aadhar_front" class="form-control" accept="image/jpeg,image/png">
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label">Aadhar Back</label>
-                        <input type="file" name="aadhar_back" class="form-control" accept="image/jpeg,image/png">
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label">Pan Front</label>
-                        <input type="file" name="pan_front" class="form-control" accept="image/jpeg,image/png">
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label">Pan Back</label>
-                        <input type="file" name="pan_back" class="form-control" accept="image/jpeg,image/png">
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-dark mb-1">City</label>
+                            <input type="text" name="city" class="form-control form-control-sm @error('city') is-invalid @enderror" value="{{ old('city') }}" placeholder="City">
+                            @error('city') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-dark mb-1">State</label>
+                            <input type="text" name="state" class="form-control form-control-sm @error('state') is-invalid @enderror" value="{{ old('state') }}" placeholder="State">
+                            @error('state') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-bold text-dark mb-1">Address</label>
+                            <textarea name="address" class="form-control form-control-sm @error('address') is-invalid @enderror" rows="2" placeholder="Full residential address...">{{ old('address') }}</textarea>
+                            @error('address') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
                     </div>
                 </div>
 
-                <div class="mt-4 d-grid gap-2 d-md-flex"><button type="submit" class="btn btn-primary">Save Driver</button> <a href="{{ route('admin.masters.drivers.index') }}" class="btn btn-secondary">Cancel</a></div>
+                {{-- Documents --}}
+                <div class="billing-panel-box-white mb-3">
+                    <div class="billing-sec-title">
+                        <i class="bx bx-file"></i> Documents
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold text-dark mb-1">License Front</label>
+                            <input type="file" name="license_front" class="form-control form-control-sm" accept="image/jpeg,image/png">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold text-dark mb-1">License Back</label>
+                            <input type="file" name="license_back" class="form-control form-control-sm" accept="image/jpeg,image/png">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold text-dark mb-1">Aadhar Front</label>
+                            <input type="file" name="aadhar_front" class="form-control form-control-sm" accept="image/jpeg,image/png">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold text-dark mb-1">Aadhar Back</label>
+                            <input type="file" name="aadhar_back" class="form-control form-control-sm" accept="image/jpeg,image/png">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold text-dark mb-1">Pan Front</label>
+                            <input type="file" name="pan_front" class="form-control form-control-sm" accept="image/jpeg,image/png">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold text-dark mb-1">Pan Back</label>
+                            <input type="file" name="pan_back" class="form-control form-control-sm" accept="image/jpeg,image/png">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-end gap-2 pt-2 border-top">
+                    <a href="{{ route('admin.masters.drivers.index') }}" class="btn btn-outline-secondary erp-btn-cancel btn-sm">Cancel</a>
+                    <button type="submit" class="btn btn-erp-orange btn-sm"><i class="bx bx-save me-1"></i> Save Driver</button>
+                </div>
             </form>
         </div>
     </div>

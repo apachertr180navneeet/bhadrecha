@@ -1,59 +1,82 @@
 @extends('admin.layouts.app')
 
 @section('content')
-<div class="container-fluid flex-grow-1 container-p-y">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-3">
-        <div>
-            <h5 class="fw-bold mb-1">Recycle Bin - Tyre Brands</h5>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb breadcrumb-style1 mb-0">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
-                    <li class="breadcrumb-item"><a href="{{ route('admin.masters.tyre-brands.index') }}">Tyre Brands</a></li>
-                    <li class="breadcrumb-item active">Recycle Bin</li>
-                </ol>
-            </nav>
-        </div>
-        <div>
-            <a href="{{ route('admin.masters.tyre-brands.index') }}" class="btn btn-secondary"><i class="bx bx-arrow-back me-1"></i> Back to List</a>
+@php
+    $totalTrashed = method_exists($brands, 'total') ? $brands->total() : $brands->count();
+@endphp
+
+<div class="container-fluid flex-grow-1 container-p-y fuel-outstanding-wrap">
+
+    {{-- Compact Hero Header --}}
+    <div class="fuel-hero mb-3">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 position-relative fuel-hero-inner">
+            <div class="d-flex align-items-center gap-3">
+                <span class="fuel-hero-icon"><i class="bx bx-trash"></i></span>
+                <div>
+                    <h4 class="fw-bold text-white mb-1 fuel-hero-title">Recycle Bin — Tyre Brands</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Home</a></li>
+                            <li class="breadcrumb-item"><a href="javascript:void(0);">Masters</a></li>
+                            <li class="breadcrumb-item"><a href="{{ route('admin.masters.tyre-brands.index') }}">Tyre Brands</a></li>
+                            <li class="breadcrumb-item active">Recycle Bin</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <a href="{{ route('admin.masters.tyre-brands.index') }}" class="btn btn-erp-glass-back btn-sm">
+                    <i class="bx bx-arrow-back me-1"></i> Back to List
+                </a>
+                <a href="{{ route('admin.masters.tyre-brands.create') }}" class="btn btn-erp-orange btn-sm">
+                    <i class="bx bx-plus me-1"></i> Add Tyre Brand
+                </a>
+            </div>
         </div>
     </div>
 
-    <div class="card">
+    {{-- Deleted Tyre Brands Table --}}
+    <div class="fuel-table-card">
+        <div class="px-3 py-2 border-bottom bg-light d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h6 class="mb-0 fw-bold text-dark"><i class="bx bx-trash-alt me-1 text-danger"></i>Deleted Tyre Brands</h6>
+            <span class="badge bg-label-danger fw-semibold">{{ $totalTrashed }} Deleted</span>
+        </div>
         <div class="table-responsive text-nowrap">
-            <table class="table table-hover">
-                <thead class="table-light">
+            <table class="table fuel-table align-middle mb-0">
+                <thead>
                     <tr>
                         <th>#</th>
-                        <th class="text-center" style="width: 100px;">Actions</th>
+                        <th class="text-center text-nowrap">Actions</th>
                         <th>Brand Name</th>
                         <th>Code</th>
-                        <th>Deleted At</th>
+                        <th class="text-nowrap">Deleted At</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($brands as $key => $brand)
                     <tr>
-                        <td>{{ ($brands->currentPage() - 1) * $brands->perPage() + $key + 1 }}</td>
+                        <td class="text-muted fw-semibold text-nowrap">{{ ($brands->currentPage() - 1) * $brands->perPage() + $key + 1 }}</td>
                         <td class="text-center text-nowrap">
-                            <form action="{{ route('admin.masters.tyre-brands.restore', $brand->id) }}" method="POST" class="d-inline">
-                                @csrf
-                                @method('PUT')
-                                <button type="submit" class="btn btn-sm btn-icon btn-outline-success" title="Restore"><i class="bx bx-undo"></i></button>
-                            </form>
-                            <form action="{{ route('admin.masters.tyre-brands.force-delete', $brand->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to permanently delete this brand?');">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-icon btn-outline-danger" title="Permanently Delete"><i class="bx bx-trash-alt"></i></button>
-                            </form>
+                            <div class="d-inline-flex align-items-center gap-1">
+                                <button type="button" class="btn btn-tbl-action btn-tbl-pay" onclick="handleRestore({{ $brand->id }}, '{{ addslashes($brand->name) }}')" title="Restore"><i class="bx bx-revision"></i></button>
+                                <button type="button" class="btn btn-tbl-action btn-tbl-del" onclick="handleForceDelete({{ $brand->id }}, '{{ addslashes($brand->name) }}')" title="Permanently Delete"><i class="bx bx-trash"></i></button>
+                            </div>
                         </td>
-                        <td class="fw-semibold">{{ $brand->name }}</td>
-                        <td>{{ $brand->code ?? '-' }}</td>
-                        <td>{{ $brand->deleted_at->format('d-m-Y H:i A') }}</td>
+                        <td class="text-nowrap fw-bold text-dark">{{ $brand->name }}</td>
+                        <td class="text-nowrap">
+                            @if($brand->code)
+                                <span class="billing-lr-pill">{{ $brand->code }}</span>
+                            @else
+                                <span class="text-muted">-</span>
+                            @endif
+                        </td>
+                        <td class="text-nowrap text-muted">{{ $brand->deleted_at->format('d M Y, h:i A') }}</td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="5" class="text-center py-4">
-                            <p class="text-muted mb-0">No deleted tyre brands found.</p>
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            <i class="bx bx-trash inv-empty-icon d-block mb-2"></i>
+                            <div class="fw-semibold">No deleted tyre brands found</div>
                         </td>
                     </tr>
                     @endforelse
@@ -61,10 +84,29 @@
             </table>
         </div>
         @if($brands->hasPages())
-        <div class="card-footer bg-transparent border-top py-3">
+        <div class="px-3 py-2 border-top bg-light">
             {{ $brands->links() }}
         </div>
         @endif
     </div>
 </div>
+
+<form id="force-delete-form" method="POST" class="d-none">@csrf @method('DELETE')</form>
+<form id="restore-form" method="POST" class="d-none">@csrf @method('PUT')</form>
+@endsection
+
+@section('script')
+<script>
+    function handleRestore(id, name) {
+        Swal.fire({ title: 'Restore Tyre Brand?', text: "Are you sure you want to restore '" + name + "'?", icon: 'question', showCancelButton: true, confirmButtonColor: '#696cff', cancelButtonColor: '#3085d6', confirmButtonText: 'Yes, restore it!' }).then((result) => {
+            if (result.isConfirmed) { const form = document.getElementById('restore-form'); form.action = "{{ url('admin/masters/tyre-brands') }}/" + id + "/restore"; form.submit(); }
+        });
+    }
+
+    function handleForceDelete(id, name) {
+        Swal.fire({ title: 'Permanently Delete?', text: "This will permanently delete '" + name + "'!", icon: 'error', showCancelButton: true, confirmButtonColor: '#d33', cancelButtonColor: '#3085d6', confirmButtonText: 'Yes, permanently delete!' }).then((result) => {
+            if (result.isConfirmed) { const form = document.getElementById('force-delete-form'); form.action = "{{ url('admin/masters/tyre-brands') }}/" + id + "/force-delete"; form.submit(); }
+        });
+    }
+</script>
 @endsection

@@ -1,55 +1,98 @@
 @extends('admin.layouts.app')
 
 @section('content')
-<div class="container-fluid flex-grow-1 container-p-y">
+@php
+    $totalTrashed = method_exists($fuelCompanies, 'total') ? $fuelCompanies->total() : $fuelCompanies->count();
+@endphp
 
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-        <div>
-            <h5 class="mb-0">Fuel Companies</h5>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb breadcrumb-style1 mb-0 mt-1">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Home</a></li>
-                    <li class="breadcrumb-item">Masters</li>
-                    <li class="breadcrumb-item active">Recycle Bin</li>
-                </ol>
-            </nav>
-        </div>
-        <div>
-            <a href="{{ route('admin.masters.fuel-companies.index') }}" class="btn btn-secondary"><i class="bx bx-arrow-back me-1"></i> Back to List</a>
-            <a href="{{ route('admin.masters.fuel-companies.create') }}" class="btn btn-primary"><i class="bx bx-plus me-1"></i> Add Fuel Company</a>
+<div class="container-fluid flex-grow-1 container-p-y fuel-outstanding-wrap">
+
+    {{-- Compact Hero Header --}}
+    <div class="fuel-hero mb-3">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 position-relative fuel-hero-inner">
+            <div class="d-flex align-items-center gap-3">
+                <span class="fuel-hero-icon"><i class="bx bx-trash"></i></span>
+                <div>
+                    <h4 class="fw-bold text-white mb-1 fuel-hero-title">Recycle Bin — Fuel Companies</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Home</a></li>
+                            <li class="breadcrumb-item"><a href="javascript:void(0);">Masters</a></li>
+                            <li class="breadcrumb-item"><a href="{{ route('admin.masters.fuel-companies.index') }}">Fuel Companies</a></li>
+                            <li class="breadcrumb-item active">Recycle Bin</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <a href="{{ route('admin.masters.fuel-companies.index') }}" class="btn btn-erp-glass-back btn-sm">
+                    <i class="bx bx-arrow-back me-1"></i> Back to List
+                </a>
+                <a href="{{ route('admin.masters.fuel-companies.create') }}" class="btn btn-erp-orange btn-sm">
+                    <i class="bx bx-plus me-1"></i> Add Fuel Company
+                </a>
+            </div>
         </div>
     </div>
 
-    <div class="card">
-        <div class="table-responsive">
-            <table class="table table-hover">
-                <thead class="table-light">
-                    <tr><th>#</th><th class="text-center text-nowrap" style="width: 100px;">Actions</th><th>Fuel Company</th><th>Status</th><th class="text-nowrap">Deleted At</th></tr>
+    {{-- Deleted Fuel Companies Table --}}
+    <div class="fuel-table-card">
+        <div class="px-3 py-2 border-bottom bg-light d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h6 class="mb-0 fw-bold text-dark"><i class="bx bx-trash-alt me-1 text-danger"></i>Deleted Fuel Companies</h6>
+            <span class="badge bg-label-danger fw-semibold">{{ $totalTrashed }} Deleted</span>
+        </div>
+        <div class="table-responsive text-nowrap">
+            <table class="table fuel-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th class="text-center text-nowrap">Actions</th>
+                        <th>Fuel Company</th>
+                        <th class="text-nowrap">Status</th>
+                        <th class="text-nowrap">Deleted At</th>
+                    </tr>
                 </thead>
                 <tbody>
                     @forelse($fuelCompanies as $index => $fuelCompany)
                     <tr>
-                        <td class="text-nowrap">{{ $fuelCompanies->firstItem() + $index }}</td>
+                        <td class="text-muted fw-semibold text-nowrap">{{ $fuelCompanies->firstItem() + $index }}</td>
                         <td class="text-center text-nowrap">
-                            <button type="button" class="btn btn-sm btn-icon btn-outline-success" onclick="handleRestore({{ $fuelCompany->id }}, '{{ $fuelCompany->name }}')" title="Restore"><i class="bx bx-revision"></i></button>
-                            <button type="button" class="btn btn-sm btn-icon btn-outline-danger" onclick="handleForceDelete({{ $fuelCompany->id }}, '{{ $fuelCompany->name }}')" title="Permanently Delete"><i class="bx bx-trash"></i></button>
+                            <div class="d-inline-flex align-items-center gap-1">
+                                <button type="button" class="btn btn-tbl-action btn-tbl-pay" onclick="handleRestore({{ $fuelCompany->id }}, '{{ $fuelCompany->name }}')" title="Restore"><i class="bx bx-revision"></i></button>
+                                <button type="button" class="btn btn-tbl-action btn-tbl-del" onclick="handleForceDelete({{ $fuelCompany->id }}, '{{ $fuelCompany->name }}')" title="Permanently Delete"><i class="bx bx-trash"></i></button>
+                            </div>
                         </td>
-                        <td class="text-nowrap"><strong>{{ $fuelCompany->name }}</strong></td>
-                        <td>{{ $fuelCompany->status ?? '-' }}</td>
-                        <td class="text-nowrap">{{ $fuelCompany->deleted_at->format('d M Y, h:i A') }}</td>
+                        <td class="text-nowrap fw-bold text-dark">{{ $fuelCompany->name }}</td>
+                        <td class="text-nowrap">
+                            @if($fuelCompany->status)
+                                <span class="badge bg-label-{{ $fuelCompany->status == 'active' ? 'success' : 'danger' }}">{{ ucfirst($fuelCompany->status) }}</span>
+                            @else
+                                <span class="text-muted">-</span>
+                            @endif
+                        </td>
+                        <td class="text-nowrap text-muted">{{ $fuelCompany->deleted_at->format('d M Y, h:i A') }}</td>
                     </tr>
                     @empty
-                    <tr><td colspan="5" class="text-center py-4 text-muted">No fuel companies in recycle bin</td></tr>
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            <i class="bx bx-trash inv-empty-icon d-block mb-2"></i>
+                            <div class="fw-semibold">No fuel companies in recycle bin</div>
+                        </td>
+                    </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
-        <div class="card-footer">{{ $fuelCompanies->links() }}</div>
+        @if($fuelCompanies->hasPages())
+        <div class="px-3 py-2 border-top bg-light">
+            {{ $fuelCompanies->links() }}
+        </div>
+        @endif
     </div>
 </div>
 
-<form id="force-delete-form" method="POST" style="display: none;">@csrf @method('DELETE')</form>
-<form id="restore-form" method="POST" style="display: none;">@csrf @method('PUT')</form>
+<form id="force-delete-form" method="POST" class="d-none">@csrf @method('DELETE')</form>
+<form id="restore-form" method="POST" class="d-none">@csrf @method('PUT')</form>
 @endsection
 
 @section('script')

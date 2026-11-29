@@ -1,55 +1,92 @@
 @extends('admin.layouts.app')
 
 @section('content')
-<div class="container-fluid flex-grow-1 container-p-y">
+@php
+    $totalTrashed = method_exists($fuelPumps, 'total') ? $fuelPumps->total() : $fuelPumps->count();
+@endphp
 
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-        <div>
-            <h5 class="mb-0">Fuel Pumps</h5>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb breadcrumb-style1 mb-0 mt-1">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Home</a></li>
-                    <li class="breadcrumb-item">Masters</li>
-                    <li class="breadcrumb-item active">Recycle Bin</li>
-                </ol>
-            </nav>
-        </div>
-        <div>
-            <a href="{{ route('admin.masters.fuel-pumps.index') }}" class="btn btn-secondary"><i class="bx bx-arrow-back me-1"></i> Back to List</a>
-            <a href="{{ route('admin.masters.fuel-pumps.create') }}" class="btn btn-primary"><i class="bx bx-plus me-1"></i> Add Fuel Pump</a>
+<div class="container-fluid flex-grow-1 container-p-y fuel-outstanding-wrap">
+
+    {{-- Compact Hero Header --}}
+    <div class="fuel-hero mb-3">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 position-relative fuel-hero-inner">
+            <div class="d-flex align-items-center gap-3">
+                <span class="fuel-hero-icon"><i class="bx bx-trash"></i></span>
+                <div>
+                    <h4 class="fw-bold text-white mb-1 fuel-hero-title">Recycle Bin — Fuel Pumps</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Home</a></li>
+                            <li class="breadcrumb-item"><a href="javascript:void(0);">Masters</a></li>
+                            <li class="breadcrumb-item"><a href="{{ route('admin.masters.fuel-pumps.index') }}">Fuel Pumps</a></li>
+                            <li class="breadcrumb-item active">Recycle Bin</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <a href="{{ route('admin.masters.fuel-pumps.index') }}" class="btn btn-erp-glass-back btn-sm">
+                    <i class="bx bx-arrow-back me-1"></i> Back to List
+                </a>
+                <a href="{{ route('admin.masters.fuel-pumps.create') }}" class="btn btn-erp-orange btn-sm">
+                    <i class="bx bx-plus me-1"></i> Add Fuel Pump
+                </a>
+            </div>
         </div>
     </div>
 
-    <div class="card">
-        <div class="table-responsive">
-            <table class="table table-hover">
-                <thead class="table-light">
-                    <tr><th>#</th><th class="text-center text-nowrap" style="width: 100px;">Actions</th><th>Fuel Company</th><th>Fuel Pump Name</th><th class="text-nowrap">Deleted At</th></tr>
+    {{-- Deleted Fuel Pumps Table --}}
+    <div class="fuel-table-card">
+        <div class="px-3 py-2 border-bottom bg-light d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h6 class="mb-0 fw-bold text-dark"><i class="bx bx-trash-alt me-1 text-danger"></i>Deleted Fuel Pumps</h6>
+            <span class="badge bg-label-danger fw-semibold">{{ $totalTrashed }} Deleted</span>
+        </div>
+        <div class="table-responsive text-nowrap">
+            <table class="table fuel-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th class="text-center text-nowrap">Actions</th>
+                        <th>Fuel Company</th>
+                        <th>Fuel Pump Name</th>
+                        <th class="text-nowrap">Deleted At</th>
+                    </tr>
                 </thead>
                 <tbody>
                     @forelse($fuelPumps as $index => $fuelPump)
                     <tr>
-                        <td class="text-nowrap">{{ $fuelPumps->firstItem() + $index }}</td>
+                        <td class="text-muted fw-semibold text-nowrap">{{ $fuelPumps->firstItem() + $index }}</td>
                         <td class="text-center text-nowrap">
-                            <button type="button" class="btn btn-sm btn-icon btn-outline-success" onclick="handleRestore({{ $fuelPump->id }}, '{{ $fuelPump->name }}')" title="Restore"><i class="bx bx-revision"></i></button>
-                            <button type="button" class="btn btn-sm btn-icon btn-outline-danger" onclick="handleForceDelete({{ $fuelPump->id }}, '{{ $fuelPump->name }}')" title="Permanently Delete"><i class="bx bx-trash"></i></button>
+                            <div class="d-inline-flex align-items-center gap-1">
+                                <button type="button" class="btn btn-tbl-action btn-tbl-pay" onclick="handleRestore({{ $fuelPump->id }}, '{{ $fuelPump->name }}')" title="Restore"><i class="bx bx-revision"></i></button>
+                                <button type="button" class="btn btn-tbl-action btn-tbl-del" onclick="handleForceDelete({{ $fuelPump->id }}, '{{ $fuelPump->name }}')" title="Permanently Delete"><i class="bx bx-trash"></i></button>
+                            </div>
                         </td>
-                        <td class="text-nowrap">{{ $fuelPump->fuelCompany->name ?? '-' }}</td>
-                        <td class="text-nowrap"><strong>{{ $fuelPump->name }}</strong></td>
-                        <td class="text-nowrap">{{ $fuelPump->deleted_at->format('d M Y, h:i A') }}</td>
+                        <td class="text-nowrap text-muted">{{ $fuelPump->fuelCompany->name ?? '-' }}</td>
+                        <td class="text-nowrap fw-bold text-dark">{{ $fuelPump->name }}</td>
+                        <td class="text-nowrap text-muted">{{ $fuelPump->deleted_at->format('d M Y, h:i A') }}</td>
                     </tr>
                     @empty
-                    <tr><td colspan="5" class="text-center py-4 text-muted">No fuel pumps in recycle bin</td></tr>
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            <i class="bx bx-trash inv-empty-icon d-block mb-2"></i>
+                            <div class="fw-semibold">No fuel pumps in recycle bin</div>
+                        </td>
+                    </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
-        <div class="card-footer">{{ $fuelPumps->links() }}</div>
+        @if($fuelPumps->hasPages())
+        <div class="px-3 py-2 border-top bg-light">
+            {{ $fuelPumps->links() }}
+        </div>
+        @endif
     </div>
 </div>
 
-<form id="force-delete-form" method="POST" style="display: none;">@csrf @method('DELETE')</form>
-<form id="restore-form" method="POST" style="display: none;">@csrf @method('PUT')</form>
+<form id="force-delete-form" method="POST" class="d-none">@csrf @method('DELETE')</form>
+<form id="restore-form" method="POST" class="d-none">@csrf @method('PUT')</form>
 @endsection
 
 @section('script')

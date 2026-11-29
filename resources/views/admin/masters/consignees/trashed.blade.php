@@ -1,67 +1,106 @@
 @extends('admin.layouts.app')
 
 @section('content')
-<div class="container-xxl flex-grow-1 container-p-y">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h4 class="fw-bold py-3 mb-0"><span class="text-muted fw-light">Consignees /</span> Recycle Bin </h4>
-        <a href="{{ route('admin.masters.consignees.index') }}" class="btn btn-secondary"><i class="bx bx-arrow-back"></i> Back to List</a>
+@php
+    $totalTrashed = method_exists($consignees, 'total') ? $consignees->total() : $consignees->count();
+@endphp
+
+<div class="container-fluid flex-grow-1 container-p-y fuel-outstanding-wrap">
+
+    {{-- Compact Hero Header --}}
+    <div class="fuel-hero mb-3">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 position-relative fuel-hero-inner">
+            <div class="d-flex align-items-center gap-3">
+                <span class="fuel-hero-icon"><i class="bx bx-trash"></i></span>
+                <div>
+                    <h4 class="fw-bold text-white mb-1 fuel-hero-title">Recycle Bin — Consignees</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Home</a></li>
+                            <li class="breadcrumb-item"><a href="javascript:void(0);">Masters</a></li>
+                            <li class="breadcrumb-item"><a href="{{ route('admin.masters.consignees.index') }}">Consignees</a></li>
+                            <li class="breadcrumb-item active">Recycle Bin</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <a href="{{ route('admin.masters.consignees.index') }}" class="btn btn-erp-glass-back btn-sm">
+                    <i class="bx bx-arrow-back me-1"></i> Back to List
+                </a>
+                <a href="{{ route('admin.masters.consignees.create') }}" class="btn btn-erp-orange btn-sm">
+                    <i class="bx bx-plus me-1"></i> Add Consignee
+                </a>
+            </div>
+        </div>
     </div>
 
-    <div class="card">
-        <h5 class="card-header">Recycle Bin</h5>
+    {{-- Deleted Consignees Table --}}
+    <div class="fuel-table-card">
+        <div class="px-3 py-2 border-bottom bg-light d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h6 class="mb-0 fw-bold text-dark"><i class="bx bx-trash-alt me-1 text-danger"></i>Deleted Consignees</h6>
+            <span class="badge bg-label-danger fw-semibold">{{ $totalTrashed }} Deleted</span>
+        </div>
         <div class="table-responsive text-nowrap">
-            <table class="table">
+            <table class="table fuel-table align-middle mb-0">
                 <thead>
                     <tr>
                         <th>#</th>
-                        <th class="text-center text-nowrap" style="width: 100px;">Actions</th>
+                        <th class="text-center text-nowrap">Actions</th>
                         <th>Name</th>
                         <th>Phone</th>
                         <th>Email</th>
                         <th>GSTIN</th>
                         <th>City</th>
-                        @if(auth()->user()->isSuperAdmin())<th>Company</th><th>Branch</th>@endif
-                        <th>Deleted At</th>
+                        @if(auth()->user()->isSuperAdmin())
+                        <th>Company</th>
+                        <th>Branch</th>
+                        @endif
+                        <th class="text-nowrap">Deleted At</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($consignees as $index => $consignee)
                     <tr>
-                        <td>{{ $consignees->firstItem() + $index }}</td>
+                        <td class="text-muted fw-semibold text-nowrap">{{ $consignees->firstItem() + $index }}</td>
                         <td class="text-center text-nowrap">
-                            <button type="button" class="btn btn-sm btn-icon btn-outline-success" onclick="handleRestore({{ $consignee->id }}, '{{ $consignee->name }}')" title="Restore"><i class="bx bx-revision"></i></button>
-                            <button type="button" class="btn btn-sm btn-icon btn-outline-danger" onclick="handleForceDelete({{ $consignee->id }}, '{{ $consignee->name }}')" title="Permanently Delete"><i class="bx bx-trash"></i></button>
+                            <div class="d-inline-flex align-items-center gap-1">
+                                <button type="button" class="btn btn-tbl-action btn-tbl-pay" onclick="handleRestore({{ $consignee->id }}, '{{ $consignee->name }}')" title="Restore"><i class="bx bx-revision"></i></button>
+                                <button type="button" class="btn btn-tbl-action btn-tbl-del" onclick="handleForceDelete({{ $consignee->id }}, '{{ $consignee->name }}')" title="Permanently Delete"><i class="bx bx-trash"></i></button>
+                            </div>
                         </td>
-                        <td><strong>{{ $consignee->name }}</strong></td>
-                        <td>{{ $consignee->phone }}</td>
-                        <td>{{ $consignee->email ?? '-' }}</td>
-                        <td>{{ $consignee->gstin ?? '-' }}</td>
-                        <td>{{ $consignee->city ?? '-' }}</td>
+                        <td class="text-nowrap fw-bold text-dark">{{ $consignee->name }}</td>
+                        <td class="text-nowrap">{{ $consignee->phone }}</td>
+                        <td class="text-muted text-nowrap">{{ $consignee->email ?? '-' }}</td>
+                        <td class="text-muted text-nowrap font-monospace small">{{ $consignee->gstin ?? '-' }}</td>
+                        <td class="text-nowrap">{{ $consignee->city ?? '-' }}</td>
                         @if(auth()->user()->isSuperAdmin())
-                        <td>{{ $consignee->company->name ?? '-' }}</td>
-                        <td>{{ $consignee->branch->name ?? '-' }}</td>
+                        <td class="text-muted text-nowrap">{{ $consignee->company->name ?? '-' }}</td>
+                        <td class="text-muted text-nowrap">{{ $consignee->branch->name ?? '-' }}</td>
                         @endif
-                        <td>{{ $consignee->deleted_at->format('d M Y, h:i A') }}</td>
+                        <td class="text-nowrap text-muted">{{ $consignee->deleted_at->format('d M Y, h:i A') }}</td>
                     </tr>
                     @empty
-                    <tr><td colspan="{{ auth()->user()->isSuperAdmin() ? 11 : 9 }}" class="text-center">No consignees in recycle bin</td></tr>
+                    <tr>
+                        <td colspan="{{ auth()->user()->isSuperAdmin() ? 10 : 8 }}" class="text-center py-5 text-muted">
+                            <i class="bx bx-trash inv-empty-icon d-block mb-2"></i>
+                            <div class="fw-semibold">No consignees in recycle bin</div>
+                        </td>
+                    </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
-        <div class="card-footer">
+        @if($consignees->hasPages())
+        <div class="px-3 py-2 border-top bg-light">
             {{ $consignees->links() }}
         </div>
+        @endif
     </div>
 </div>
 
-<form id="force-delete-form" method="POST" style="display: none;">
-    @csrf @method('DELETE')
-</form>
-<form id="restore-form" method="POST" style="display: none;">
-    @csrf @method('PUT')
-</form>
-
+<form id="force-delete-form" method="POST" class="d-none">@csrf @method('DELETE')</form>
+<form id="restore-form" method="POST" class="d-none">@csrf @method('PUT')</form>
 @endsection
 
 @section('script')
