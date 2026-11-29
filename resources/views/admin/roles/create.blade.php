@@ -51,11 +51,14 @@
         <div class="card billing-panel-card border-0 mb-3">
             <div class="card-body p-3 p-md-4">
 
-                {{-- Role Name Section --}}
+                {{-- Role Details --}}
                 <div class="billing-panel-box-white mb-3">
-                    <div class="d-flex align-items-center gap-2 mb-3">
-                        <i class="bx bx-id-card text-primary"></i>
-                        <h6 class="mb-0 fw-semibold">Role Details</h6>
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bx bx-id-card text-primary"></i>
+                            <h6 class="mb-0 fw-semibold">Role Details</h6>
+                        </div>
+                        <span class="badge bg-label-primary" id="selected_perm_count">0 Selected</span>
                     </div>
                     <div class="row g-3">
                         <div class="col-md-6 col-lg-5">
@@ -76,21 +79,19 @@
                     </div>
                 </div>
 
-                {{-- Permissions Matrix Section --}}
+                {{-- Permissions Matrix --}}
                 <div class="billing-panel-box">
                     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
                         <div class="d-flex align-items-center gap-2">
                             <i class="bx bx-lock-alt text-primary"></i>
                             <h6 class="mb-0 fw-semibold">Permissions Matrix</h6>
+                            <span class="badge bg-label-secondary">{{ count($permissionRows) }} Modules</span>
                         </div>
                         <div class="col-12 col-md-5 col-lg-4">
                             <div class="input-group input-group-sm">
-                                <span class="input-group-text bg-white border-end-0">
-                                    <i class="bx bx-search text-muted"></i>
-                                </span>
                                 <input type="text"
                                        id="permission_search"
-                                       class="form-control form-control-sm border-start-0"
+                                       class="form-control form-control-sm"
                                        placeholder="Search module or permission...">
                                 <button type="button"
                                         class="btn btn-outline-secondary btn-sm d-none"
@@ -102,57 +103,59 @@
                         </div>
                     </div>
 
-                    <div class="table-responsive mb-3">
-                        <table class="table table-sm table-bordered fuel-table permissions-table mb-0">
-                            <thead>
-                                <tr>
-                                    <th>Module</th>
-                                    <th class="text-center" width="90">
-                                        <div class="form-check d-inline-flex align-items-center gap-1 mb-0">
-                                            <input class="form-check-input all-select-all" type="checkbox" id="select_all_permissions">
-                                            <label class="form-check-label" for="select_all_permissions">All</label>
-                                        </div>
-                                    </th>
-                                    @foreach($actionLabels as $label)
-                                        <th class="text-center" width="95">{{ $label }}</th>
-                                    @endforeach
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach($permissionRows as $entity => $rowPermissions)
-                                    @php $rowSlug = Illuminate\Support\Str::slug($entity, '_'); @endphp
-                                    <tr data-entity="{{ $rowSlug }}">
-                                        <td>
-                                            <span class="module-chip fw-medium">{{ ucwords($entity) }}</span>
-                                        </td>
-                                        <td class="text-center">
-                                            <div class="form-check d-inline-block mb-0">
-                                                <input class="form-check-input row-select-all"
-                                                       type="checkbox"
-                                                       data-row="{{ $rowSlug }}"
-                                                       id="row_all_{{ $rowSlug }}">
+                    <div class="card fuel-table-card border mb-0">
+                        <div class="table-responsive">
+                            <table class="table table-sm fuel-table erp-role-matrix mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Module</th>
+                                        <th class="text-center" width="90">
+                                            <div class="form-check d-inline-flex align-items-center gap-1 mb-0">
+                                                <input class="form-check-input all-select-all" type="checkbox" id="select_all_permissions">
+                                                <label class="form-check-label" for="select_all_permissions">All</label>
                                             </div>
-                                        </td>
-                                        @foreach(array_keys($actionLabels) as $actionKey)
-                                            <td class="text-center">
-                                                @if(isset($rowPermissions[$actionKey]))
-                                                    <div class="form-check d-inline-block mb-0">
-                                                        <input class="form-check-input permissions-checkbox entity-checkbox entity-{{ $rowSlug }}"
-                                                               type="checkbox"
-                                                               name="permissions[]"
-                                                               value="{{ $rowPermissions[$actionKey]->id }}"
-                                                               id="perm_{{ $rowPermissions[$actionKey]->id }}"
-                                                               {{ in_array($rowPermissions[$actionKey]->id, $selectedPermissions) ? 'checked' : '' }}>
-                                                    </div>
-                                                @else
-                                                    <span class="text-muted">&mdash;</span>
-                                                @endif
-                                            </td>
+                                        </th>
+                                        @foreach($actionLabels as $label)
+                                            <th class="text-center" width="90">{{ $label }}</th>
                                         @endforeach
                                     </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                    @foreach($permissionRows as $entity => $rowPermissions)
+                                        @php $rowSlug = Illuminate\Support\Str::slug($entity, '_'); @endphp
+                                        <tr data-entity="{{ $rowSlug }}">
+                                            <td>
+                                                <span class="fw-semibold text-dark">{{ ucwords($entity) }}</span>
+                                            </td>
+                                            <td class="text-center">
+                                                <div class="form-check d-inline-block mb-0">
+                                                    <input class="form-check-input row-select-all"
+                                                           type="checkbox"
+                                                           data-row="{{ $rowSlug }}"
+                                                           id="row_all_{{ $rowSlug }}">
+                                                </div>
+                                            </td>
+                                            @foreach(array_keys($actionLabels) as $actionKey)
+                                                <td class="text-center">
+                                                    @if(isset($rowPermissions[$actionKey]))
+                                                        <div class="form-check d-inline-block mb-0">
+                                                            <input class="form-check-input permissions-checkbox entity-checkbox entity-{{ $rowSlug }}"
+                                                                   type="checkbox"
+                                                                   name="permissions[]"
+                                                                   value="{{ $rowPermissions[$actionKey]->id }}"
+                                                                   id="perm_{{ $rowPermissions[$actionKey]->id }}"
+                                                                   {{ in_array($rowPermissions[$actionKey]->id, $selectedPermissions) ? 'checked' : '' }}>
+                                                        </div>
+                                                    @else
+                                                        <span class="text-muted">&mdash;</span>
+                                                    @endif
+                                                </td>
+                                            @endforeach
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
 
                     @if(count($otherPermissions))
@@ -219,7 +222,12 @@ function updatePermissionState() {
         allSelect.checked = allCheckboxes.length > 0 && allCheckedCount === allCheckboxes.length;
     }
 
-    document.querySelectorAll('.permissions-table tbody tr:not(#no_permission_match_row)').forEach(function(row) {
+    var countBadge = document.getElementById('selected_perm_count');
+    if (countBadge) {
+        countBadge.textContent = allCheckedCount + ' Selected';
+    }
+
+    document.querySelectorAll('.erp-role-matrix tbody tr:not(#no_permission_match_row)').forEach(function(row) {
         var rowCheckboxes = row.querySelectorAll('.entity-checkbox');
         var rowChecked = row.querySelectorAll('.entity-checkbox:checked');
         var rowSelect = row.querySelector('.row-select-all');
@@ -269,7 +277,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
 
             // 1. Filter Module Matrix Table Rows
-            var rows = document.querySelectorAll('.permissions-table tbody tr:not(#no_permission_match_row)');
+            var rows = document.querySelectorAll('.erp-role-matrix tbody tr:not(#no_permission_match_row)');
             var hasMatrixMatch = false;
 
             rows.forEach(function(row) {
@@ -282,7 +290,7 @@ document.addEventListener('DOMContentLoaded', function() {
             var noMatchRow = document.getElementById('no_permission_match_row');
             if (!hasMatrixMatch) {
                 if (!noMatchRow) {
-                    var tbody = document.querySelector('.permissions-table tbody');
+                    var tbody = document.querySelector('.erp-role-matrix tbody');
                     noMatchRow = document.createElement('tr');
                     noMatchRow.id = 'no_permission_match_row';
                     noMatchRow.innerHTML = '<td colspan="6" class="text-center py-4 text-muted"><i class="bx bx-search-alt-2 fs-3 d-block mb-1"></i>No modules matching "' + query + '"</td>';
