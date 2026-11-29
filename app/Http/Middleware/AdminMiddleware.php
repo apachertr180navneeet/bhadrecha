@@ -48,6 +48,14 @@ class AdminMiddleware
                 return redirect()->route('admin.login')->with('error', 'Your session was logged out due to device limit or Super Admin action.');
             }
 
+            if ($device && !$user->isDeviceTypeAllowed($device->device_type ?? 'desktop')) {
+                $device->delete();
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+                return redirect()->route('admin.login')->with('error', 'Login from this device type has been restricted by Super Admin.');
+            }
+
             if ($device && (!$device->last_active_at || $device->last_active_at->lt(now()->subMinute()))) {
                 $device->update(['last_active_at' => now()]);
             }

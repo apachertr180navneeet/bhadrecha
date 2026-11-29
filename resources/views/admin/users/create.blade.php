@@ -198,6 +198,39 @@
                     </div>
                 </div>
 
+                @if(auth()->check() && auth()->user()->isTrueSuperAdmin())
+                <div class="billing-panel-box-white mt-3">
+                    <h6 class="fw-bold mb-3 text-dark"><i class="bx bx-devices me-1 text-primary"></i>Device Login Restrictions</h6>
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold mb-1">Maximum Allowed Devices</label>
+                            <input type="number" name="device_limit" class="form-control form-control-sm" min="0" max="100" value="{{ old('device_limit') }}" placeholder="Unlimited (0 or blank)">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold mb-1">Allow Desktop / Laptop Login</label>
+                            <select name="allow_desktop_login" class="form-select form-select-sm">
+                                <option value="1" {{ old('allow_desktop_login', '1') == '1' ? 'selected' : '' }}>Yes</option>
+                                <option value="0" {{ old('allow_desktop_login') === '0' ? 'selected' : '' }}>No</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold mb-1">Allow Mobile Login</label>
+                            <select name="allow_mobile_login" class="form-select form-select-sm">
+                                <option value="1" {{ old('allow_mobile_login', '1') == '1' ? 'selected' : '' }}>Yes</option>
+                                <option value="0" {{ old('allow_mobile_login') === '0' ? 'selected' : '' }}>No</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold mb-1">Allow Tablet Login</label>
+                            <select name="allow_tablet_login" class="form-select form-select-sm">
+                                <option value="1" {{ old('allow_tablet_login', '1') == '1' ? 'selected' : '' }}>Yes</option>
+                                <option value="0" {{ old('allow_tablet_login') === '0' ? 'selected' : '' }}>No</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                @endif
+
             </div>
 
             <div class="card-footer d-flex justify-content-end gap-2 bg-transparent border-top px-3 px-md-4 py-3">

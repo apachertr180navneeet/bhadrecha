@@ -95,6 +95,7 @@ Route::name('admin.')->prefix('admin')->group(function () {
         Route::get('logout', [AdminAuthController::class, 'logout'])->name('logout');
         Route::get('profile', [AdminAuthController::class, 'adminProfile'])->name('profile');
         Route::post('profile', [AdminAuthController::class, 'updateAdminProfile'])->name('update.profile');
+        Route::post('profile/devices/{device}/revoke', [AdminAuthController::class, 'revokeOwnDevice'])->name('profile.revoke-device');
 
         Route::get('activity-logs', [SuperAdminController::class, 'activityLogs'])->name('activity-logs');
         Route::get('database-backup', [DatabaseBackupController::class, 'index'])->name('database-backup');

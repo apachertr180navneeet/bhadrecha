@@ -204,6 +204,39 @@
                     </div>
                 </div>
 
+                @if(auth()->check() && auth()->user()->isTrueSuperAdmin())
+                <div class="billing-panel-box-white mt-3">
+                    <h6 class="fw-bold mb-3 text-dark"><i class="bx bx-devices me-1 text-primary"></i>Device Login Restrictions</h6>
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold mb-1">Maximum Allowed Devices</label>
+                            <input type="number" name="device_limit" class="form-control form-control-sm" min="0" max="100" value="{{ old('device_limit', $user->device_limit) }}" placeholder="Unlimited (0 or blank)">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold mb-1">Allow Desktop / Laptop Login</label>
+                            <select name="allow_desktop_login" class="form-select form-select-sm">
+                                <option value="1" {{ old('allow_desktop_login', (int) ($user->allow_desktop_login ?? true)) == 1 ? 'selected' : '' }}>Yes</option>
+                                <option value="0" {{ old('allow_desktop_login', (int) ($user->allow_desktop_login ?? true)) == 0 ? 'selected' : '' }}>No</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold mb-1">Allow Mobile Login</label>
+                            <select name="allow_mobile_login" class="form-select form-select-sm">
+                                <option value="1" {{ old('allow_mobile_login', (int) ($user->allow_mobile_login ?? true)) == 1 ? 'selected' : '' }}>Yes</option>
+                                <option value="0" {{ old('allow_mobile_login', (int) ($user->allow_mobile_login ?? true)) == 0 ? 'selected' : '' }}>No</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold mb-1">Allow Tablet Login</label>
+                            <select name="allow_tablet_login" class="form-select form-select-sm">
+                                <option value="1" {{ old('allow_tablet_login', (int) ($user->allow_tablet_login ?? true)) == 1 ? 'selected' : '' }}>Yes</option>
+                                <option value="0" {{ old('allow_tablet_login', (int) ($user->allow_tablet_login ?? true)) == 0 ? 'selected' : '' }}>No</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                @endif
+
             </div>
 
             <div class="card-footer d-flex justify-content-end gap-2 bg-transparent border-top px-3 px-md-4 py-3">
@@ -216,6 +249,68 @@
             </div>
         </div>
     </form>
+
+    @if(auth()->check() && auth()->user()->isTrueSuperAdmin())
+    <div class="card fuel-table-card border-0 mt-3">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bx bx-laptop text-primary"></i>
+                <h6 class="mb-0 fw-semibold">Active Device Sessions</h6>
+                <span class="badge bg-label-primary">{{ isset($activeDevices) ? $activeDevices->count() : 0 }}</span>
+            </div>
+            <a href="{{ route('admin.device-limits.index') }}" class="btn btn-sm btn-outline-primary">
+                <i class="bx bx-map-pin me-1"></i> Full Device &amp; Geo Monitor
+            </a>
+        </div>
+        <div class="table-responsive text-nowrap">
+            <table class="table fuel-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Device</th>
+                        <th>Type</th>
+                        <th>Device ID</th>
+                        <th>IP Address</th>
+                        <th>Location</th>
+                        <th>Last Active</th>
+                        <th class="text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($activeDevices ?? [] as $dev)
+                        <tr>
+                            <td>
+                                <div class="fw-semibold text-dark">{{ $dev->device_name ?: 'Unknown Device' }}</div>
+                                <div class="text-muted small">{{ $dev->os }} &middot; {{ $dev->browser }} {{ $dev->browser_version }}</div>
+                            </td>
+                            <td><span class="badge bg-label-info text-uppercase">{{ $dev->device_type ?? 'desktop' }}</span></td>
+                            <td class="text-muted small"><code>{{ $dev->device_id ? \Illuminate\Support\Str::limit($dev->device_id, 18) : '-' }}</code></td>
+                            <td class="text-muted">{{ $dev->ip_address ?: '-' }}</td>
+                            <td class="text-muted small">
+                                {{ $dev->location_label }}
+                                @if($dev->location_source)
+                                    <span class="badge bg-label-secondary ms-1 text-uppercase">{{ $dev->location_source }}</span>
+                                @endif
+                            </td>
+                            <td class="text-muted small">{{ $dev->last_active_at ? $dev->last_active_at->diffForHumans() : '-' }}</td>
+                            <td class="text-center">
+                                <form action="{{ route('admin.device-limits.revoke-device', $dev->id) }}" method="POST" class="d-inline">
+                                    @csrf
+                                    <button type="submit" class="btn btn-tbl-action btn-tbl-del" title="Terminate Session">
+                                        <i class="bx bx-log-out"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">No active device sessions for this user.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+    @endif
 
 </div>
 @endsection

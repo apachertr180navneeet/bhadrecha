@@ -10670,3 +10670,15 @@ select.form-select:focus {
 .device-limit-group .form-control {
     min-width: 105px;
 }
+
+.device-map-container {
+    height: 340px;
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid #E2E8F0;
+}
+
+.device-perm-checks .form-check-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+}

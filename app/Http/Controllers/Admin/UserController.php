@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Models\UserDevice;
 use App\Models\Company;
 use App\Models\Branch;
 use App\Models\ActivityLog;
@@ -186,6 +187,18 @@ class UserController extends Controller
         $user->avatar = '';
         $user->bio = '';
 
+        if ($this->isTrueSuperAdmin()) {
+            $limit = $request->filled('device_limit') && (int) $request->device_limit > 0
+                ? (int) $request->device_limit
+                : null;
+            $user->device_limit = $limit;
+            $user->allow_desktop_login = (bool) $request->input('allow_desktop_login', 1);
+            $user->allow_mobile_login = (bool) $request->input('allow_mobile_login', 1);
+            $user->allow_tablet_login = (bool) $request->input('allow_tablet_login', 1);
+            $user->device_limit_updated_by = auth()->id();
+            $user->device_limit_updated_at = now();
+        }
+
         $user->save();
         $user->assignRole($validated['role']);
 
@@ -229,7 +242,9 @@ class UserController extends Controller
         $excludedRoles = $this->isTrueSuperAdmin() ? ['Super Admin'] : ['Admin', 'Super Admin'];
         $roles = Role::whereNotIn('name', $excludedRoles)->get();
         $states = City::distinct()->where('status', 'active')->orderBy('state')->pluck('state')->mapWithKeys(fn($s) => [$s => true])->toArray();
-        return view('admin.users.edit', compact('user', 'companies', 'branches', 'roles', 'states', 'assignedBranchIds'));
+        UserDevice::pruneExpired($user->id);
+        $activeDevices = $user->devices()->orderByDesc('last_active_at')->get();
+        return view('admin.users.edit', compact('user', 'companies', 'branches', 'roles', 'states', 'assignedBranchIds', 'activeDevices'));
     }
 
     public function update(Request $request, User $user)
@@ -272,6 +287,18 @@ class UserController extends Controller
         $user->address = $validated['address'] ?? '';
         $user->city = $validated['city'] ?? '';
         $user->state = $validated['state'] ?? '';
+
+        if ($this->isTrueSuperAdmin()) {
+            $limit = $request->filled('device_limit') && (int) $request->device_limit > 0
+                ? (int) $request->device_limit
+                : null;
+            $user->device_limit = $limit;
+            $user->allow_desktop_login = (bool) $request->input('allow_desktop_login', 1);
+            $user->allow_mobile_login = (bool) $request->input('allow_mobile_login', 1);
+            $user->allow_tablet_login = (bool) $request->input('allow_tablet_login', 1);
+            $user->device_limit_updated_by = auth()->id();
+            $user->device_limit_updated_at = now();
+        }
 
         $user->save();
 

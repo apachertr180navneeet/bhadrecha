@@ -171,6 +171,75 @@
             </div>
         </div>
     </div>
+
+    {{-- Active Device Sessions --}}
+    <div class="card fuel-table-card border-0 mt-3">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bx bx-devices text-primary"></i>
+                <h6 class="mb-0 fw-semibold">My Active Device Sessions</h6>
+                <span class="badge bg-label-primary">{{ isset($activeDevices) ? $activeDevices->count() : 0 }}</span>
+            </div>
+            <span class="text-muted small">
+                Limit: {{ $user->device_limit ? $user->device_limit . ' Device(s)' : 'Unlimited' }}
+            </span>
+        </div>
+        <div class="table-responsive text-nowrap">
+            <table class="table fuel-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Device</th>
+                        <th>Type</th>
+                        <th>IP Address</th>
+                        <th>Location</th>
+                        <th>Last Active</th>
+                        <th class="text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @php $currentSid = session()->getId(); @endphp
+                    @forelse($activeDevices ?? [] as $dev)
+                        <tr>
+                            <td>
+                                <div class="fw-semibold text-dark">
+                                    {{ $dev->device_name ?: 'Unknown Device' }}
+                                    @if($dev->session_id === $currentSid)
+                                        <span class="badge bg-label-success ms-1">Current</span>
+                                    @endif
+                                </div>
+                                <div class="text-muted small">{{ $dev->os }} &middot; {{ $dev->browser }} {{ $dev->browser_version }}</div>
+                            </td>
+                            <td><span class="badge bg-label-info text-uppercase">{{ $dev->device_type ?? 'desktop' }}</span></td>
+                            <td class="text-muted">{{ $dev->ip_address ?: '-' }}</td>
+                            <td class="text-muted small">
+                                {{ $dev->location_label }}
+                                @if($dev->location_source)
+                                    <span class="badge bg-label-secondary ms-1 text-uppercase">{{ $dev->location_source }}</span>
+                                @endif
+                            </td>
+                            <td class="text-muted small">{{ $dev->last_active_at ? $dev->last_active_at->diffForHumans() : '-' }}</td>
+                            <td class="text-center">
+                                @if($dev->session_id === $currentSid)
+                                    <span class="text-muted small">Active</span>
+                                @else
+                                    <form action="{{ route('admin.profile.revoke-device', $dev->id) }}" method="POST" class="d-inline">
+                                        @csrf
+                                        <button type="submit" class="btn btn-tbl-action btn-tbl-del" title="Logout This Device">
+                                            <i class="bx bx-log-out"></i>
+                                        </button>
+                                    </form>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">No active device sessions found.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
 @endsection
 

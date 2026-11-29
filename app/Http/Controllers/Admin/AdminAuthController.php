@@ -7,7 +7,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\User;
 use App\Models\UserDevice;
+use App\Models\UserLoginHistory;
 use App\Models\City;
+use App\Services\GeoLocationService;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Cache;
@@ -59,13 +61,23 @@ class AdminAuthController extends Controller
                 $user = Auth::user();
 
                 if (in_array($user->role, ['admin', 'user']) || $user->roles->count() > 0) {
+                    $loginMeta = $request->only([
+                        'device_id',
+                        'geo_latitude',
+                        'geo_longitude',
+                        'geo_permission_status',
+                    ]);
+
                     if ($user->hasTwoFactorEnabled()) {
                         Auth::logout();
-                        session(['2fa_user_id' => $user->id]);
+                        session([
+                            '2fa_user_id' => $user->id,
+                            '2fa_login_meta' => $loginMeta,
+                        ]);
                         return redirect()->route('admin.2fa.verify');
                     }
 
-                    if ($limitError = $this->checkAndRegisterDevice($request, $user)) {
+                    if ($limitError = $this->checkAndRegisterDevice($request, $user, $loginMeta)) {
                         Auth::logout();
                         return back()->with("error", $limitError);
                     }
@@ -141,10 +153,11 @@ class AdminAuthController extends Controller
 
         Cache::put($cacheKey, true, 60);
 
-        session()->forget('2fa_user_id');
+        $loginMeta = session('2fa_login_meta', []);
+        session()->forget(['2fa_user_id', '2fa_login_meta']);
         Auth::login($user);
 
-        if ($limitError = $this->checkAndRegisterDevice($request, $user)) {
+        if ($limitError = $this->checkAndRegisterDevice($request, $user, $loginMeta)) {
             Auth::logout();
             return redirect()->route('admin.login')->with('error', $limitError);
         }
@@ -164,11 +177,11 @@ class AdminAuthController extends Controller
 
     public function cancelTwoFactor()
     {
-        session()->forget('2fa_user_id');
+        session()->forget(['2fa_user_id', '2fa_login_meta']);
         return redirect()->route('admin.login');
     }
 
-    private function checkAndRegisterDevice(Request $request, User $user): ?string
+    private function checkAndRegisterDevice(Request $request, User $user, array $meta = []): ?string
     {
         UserDevice::pruneExpired($user->id);
 
@@ -178,47 +191,137 @@ class AdminAuthController extends Controller
             Cookie::queue('bhadrecha_device_token', $deviceToken, 60 * 24 * 365);
         }
 
+        $rawDeviceId = $meta['device_id'] ?? $request->input('device_id');
+        $deviceId = $rawDeviceId ? substr(preg_replace('/[^a-zA-Z0-9_-]/', '', (string) $rawDeviceId), 0, 100) : null;
+        if (empty($deviceId)) {
+            $deviceId = substr(hash('sha256', $deviceToken), 0, 36);
+        }
+
         $sessionId = session()->getId();
         $userAgent = (string) $request->userAgent();
-        $deviceName = UserDevice::parseDeviceName($userAgent);
+        $ua = UserDevice::parseUserAgentDetails($userAgent);
         $ipAddress = $request->ip();
 
+        $geo = GeoLocationService::resolveLocation(
+            $ipAddress,
+            $meta['geo_latitude'] ?? $request->input('geo_latitude'),
+            $meta['geo_longitude'] ?? $request->input('geo_longitude'),
+            $meta['geo_permission_status'] ?? $request->input('geo_permission_status')
+        );
+
+        // Enforce Desktop/Laptop, Mobile, and Tablet permissions for ALL users including Super Admin
+        if (!$user->isDeviceTypeAllowed($ua['device_type'])) {
+            $typeLabel = $ua['device_type'] === 'desktop' ? 'Desktop / Laptop' : ucfirst($ua['device_type']);
+            $reason = "Login from {$typeLabel} devices is restricted for your account. Please contact Super Admin.";
+
+            UserLoginHistory::create([
+                'user_id' => $user->id,
+                'session_id' => $sessionId,
+                'device_id' => $deviceId,
+                'device_name' => $ua['device_name'],
+                'device_type' => $ua['device_type'],
+                'os' => $ua['os'],
+                'browser' => $ua['browser'],
+                'browser_version' => $ua['browser_version'],
+                'ip_address' => $ipAddress,
+                'latitude' => $geo['latitude'],
+                'longitude' => $geo['longitude'],
+                'city' => $geo['city'],
+                'state' => $geo['state'],
+                'country' => $geo['country'],
+                'location_source' => $geo['location_source'],
+                'login_status' => 'blocked_device_type',
+                'blocked_reason' => $reason,
+                'logged_in_at' => now(),
+            ]);
+
+            return $reason;
+        }
+
         $existing = UserDevice::where('user_id', $user->id)
-            ->where(function ($q) use ($deviceToken, $sessionId) {
+            ->where(function ($q) use ($deviceToken, $sessionId, $deviceId) {
                 $q->where('device_token', $deviceToken)
-                    ->orWhere('session_id', $sessionId);
+                    ->orWhere('session_id', $sessionId)
+                    ->orWhere('device_id', $deviceId);
             })
             ->first();
 
-        if ($existing) {
-            $existing->update([
-                'session_id' => $sessionId,
-                'device_token' => $deviceToken,
-                'device_name' => $deviceName,
-                'ip_address' => $ipAddress,
-                'user_agent' => $userAgent,
-                'logged_in_at' => now(),
-                'last_active_at' => now(),
-            ]);
-            return null;
-        }
-
-        if (!empty($user->device_limit) && $user->device_limit > 0) {
+        if (!$existing && !empty($user->device_limit) && $user->device_limit > 0) {
             $activeCount = UserDevice::where('user_id', $user->id)->count();
             if ($activeCount >= (int) $user->device_limit) {
-                return "Device limit reached ({$activeCount}/{$user->device_limit}). Please logout from another device or contact Super Admin.";
+                $reason = "Device limit reached ({$activeCount}/{$user->device_limit}). Please logout from another device or contact Super Admin.";
+
+                UserLoginHistory::create([
+                    'user_id' => $user->id,
+                    'session_id' => $sessionId,
+                    'device_id' => $deviceId,
+                    'device_name' => $ua['device_name'],
+                    'device_type' => $ua['device_type'],
+                    'os' => $ua['os'],
+                    'browser' => $ua['browser'],
+                    'browser_version' => $ua['browser_version'],
+                    'ip_address' => $ipAddress,
+                    'latitude' => $geo['latitude'],
+                    'longitude' => $geo['longitude'],
+                    'city' => $geo['city'],
+                    'state' => $geo['state'],
+                    'country' => $geo['country'],
+                    'location_source' => $geo['location_source'],
+                    'login_status' => 'blocked_limit',
+                    'blocked_reason' => $reason,
+                    'logged_in_at' => now(),
+                ]);
+
+                return $reason;
             }
         }
 
-        UserDevice::create([
+        $devicePayload = [
             'user_id' => $user->id,
             'session_id' => $sessionId,
             'device_token' => $deviceToken,
-            'device_name' => $deviceName,
+            'device_id' => $deviceId,
+            'device_name' => $ua['device_name'],
+            'device_type' => $ua['device_type'],
+            'os' => $ua['os'],
+            'browser' => $ua['browser'],
+            'browser_version' => $ua['browser_version'],
             'ip_address' => $ipAddress,
+            'latitude' => $geo['latitude'],
+            'longitude' => $geo['longitude'],
+            'city' => $geo['city'],
+            'state' => $geo['state'],
+            'country' => $geo['country'],
+            'location_source' => $geo['location_source'],
             'user_agent' => $userAgent,
             'logged_in_at' => now(),
             'last_active_at' => now(),
+        ];
+
+        if ($existing) {
+            $existing->update($devicePayload);
+        } else {
+            UserDevice::create($devicePayload);
+        }
+
+        UserLoginHistory::create([
+            'user_id' => $user->id,
+            'session_id' => $sessionId,
+            'device_id' => $deviceId,
+            'device_name' => $ua['device_name'],
+            'device_type' => $ua['device_type'],
+            'os' => $ua['os'],
+            'browser' => $ua['browser'],
+            'browser_version' => $ua['browser_version'],
+            'ip_address' => $ipAddress,
+            'latitude' => $geo['latitude'],
+            'longitude' => $geo['longitude'],
+            'city' => $geo['city'],
+            'state' => $geo['state'],
+            'country' => $geo['country'],
+            'location_source' => $geo['location_source'],
+            'login_status' => 'success',
+            'logged_in_at' => now(),
         ]);
 
         return null;
@@ -330,8 +433,14 @@ class AdminAuthController extends Controller
     {
         try{
             if (Auth::check()) {
+                $sid = session()->getId();
+                UserLoginHistory::where('user_id', Auth::id())
+                    ->where('session_id', $sid)
+                    ->whereNull('logged_out_at')
+                    ->update(['logged_out_at' => now()]);
+
                 UserDevice::where('user_id', Auth::id())
-                    ->where('session_id', session()->getId())
+                    ->where('session_id', $sid)
                     ->delete();
             }
             Session::flush();
@@ -347,13 +456,30 @@ class AdminAuthController extends Controller
     {
         try{
             $user = Auth::user();
+            UserDevice::pruneExpired($user->id);
+            $activeDevices = $user->devices()->orderByDesc('last_active_at')->get();
             $states = City::distinct()->where('status', 'active')->orderBy('state')->pluck('state')->mapWithKeys(fn($s) => [$s => true])->toArray();
-            return view("admin.auth.profile", compact("user", "states"));
+            return view("admin.auth.profile", compact("user", "states", "activeDevices"));
 
         }
         catch(Exception $e){
             return back()->with("error",$e->getMessage());
         }
+    }
+
+    public function revokeOwnDevice(UserDevice $device)
+    {
+        $user = Auth::user();
+        if (!$user || $device->user_id !== $user->id) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        if ($device->session_id === session()->getId()) {
+            return redirect()->back()->with('error', 'Cannot revoke your current session here. Use Logout instead.');
+        }
+
+        $device->delete();
+        return redirect()->back()->with('success', 'Device session logged out successfully.');
     }
 
     public function updateAdminProfile(Request $request)

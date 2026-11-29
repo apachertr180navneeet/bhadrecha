@@ -95,13 +95,16 @@ class DeviceLimitController extends Controller
 
         $user->update([
             'device_limit' => $limit,
+            'allow_desktop_login' => $request->boolean('allow_desktop_login'),
+            'allow_mobile_login' => $request->boolean('allow_mobile_login'),
+            'allow_tablet_login' => $request->boolean('allow_tablet_login'),
             'device_limit_updated_by' => auth()->id(),
             'device_limit_updated_at' => now(),
         ]);
 
         $label = $limit ? "{$limit} device(s)" : 'Unlimited';
 
-        return redirect()->back()->with('success', "Device limit for " . ($user->full_name ?: $user->email) . " set to {$label}.");
+        return redirect()->back()->with('success', "Device settings for " . ($user->full_name ?: $user->email) . " updated (Limit: {$label}).");
     }
 
     public function devices(User $user)
@@ -117,11 +120,42 @@ class DeviceLimitController extends Controller
             ->map(function (UserDevice $device) use ($currentSessionId) {
                 return [
                     'id' => $device->id,
+                    'device_id' => $device->device_id ?: '-',
                     'device_name' => $device->device_name ?: 'Unknown Device',
+                    'device_type' => $device->device_type ?: 'desktop',
+                    'os' => $device->os ?: '-',
+                    'browser' => trim(($device->browser ?: '') . ' ' . ($device->browser_version ?: '')) ?: '-',
                     'ip_address' => $device->ip_address ?: '-',
+                    'latitude' => $device->latitude,
+                    'longitude' => $device->longitude,
+                    'location_label' => $device->location_label,
+                    'location_source' => $device->location_source ?: 'unavailable',
                     'logged_in_at' => $device->logged_in_at ? $device->logged_in_at->format('d M Y, h:i A') : '-',
                     'last_active_at' => $device->last_active_at ? $device->last_active_at->diffForHumans() : '-',
                     'is_current' => $device->session_id === $currentSessionId,
+                ];
+            });
+
+        $histories = $user->loginHistories()
+            ->orderByDesc('logged_in_at')
+            ->limit(25)
+            ->get()
+            ->map(function ($h) {
+                return [
+                    'device_id' => $h->device_id ?: '-',
+                    'device_name' => $h->device_name ?: 'Unknown Device',
+                    'device_type' => $h->device_type ?: 'desktop',
+                    'os' => $h->os ?: '-',
+                    'browser' => trim(($h->browser ?: '') . ' ' . ($h->browser_version ?: '')) ?: '-',
+                    'ip_address' => $h->ip_address ?: '-',
+                    'latitude' => $h->latitude,
+                    'longitude' => $h->longitude,
+                    'location_label' => $h->location_label,
+                    'location_source' => $h->location_source ?: 'unavailable',
+                    'login_status' => $h->login_status,
+                    'blocked_reason' => $h->blocked_reason,
+                    'logged_in_at' => $h->logged_in_at ? $h->logged_in_at->format('d M Y, h:i A') : '-',
+                    'logged_out_at' => $h->logged_out_at ? $h->logged_out_at->format('d M Y, h:i A') : null,
                 ];
             });
 
@@ -131,6 +165,7 @@ class DeviceLimitController extends Controller
             'user_email' => $user->email,
             'device_limit' => $user->device_limit,
             'devices' => $devices,
+            'histories' => $histories,
         ]);
     }
 

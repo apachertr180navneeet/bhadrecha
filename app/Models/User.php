@@ -30,6 +30,9 @@ class User extends Authenticatable implements JWTSubject
         'device_limit',
         'device_limit_updated_by',
         'device_limit_updated_at',
+        'allow_desktop_login',
+        'allow_mobile_login',
+        'allow_tablet_login',
         'role',
         'status',
         'address',
@@ -72,6 +75,9 @@ class User extends Authenticatable implements JWTSubject
         'two_factor_enabled_at' => 'datetime',
         'device_limit' => 'integer',
         'device_limit_updated_at' => 'datetime',
+        'allow_desktop_login' => 'boolean',
+        'allow_mobile_login' => 'boolean',
+        'allow_tablet_login' => 'boolean',
     ];
 
     public function getJWTIdentifier()
@@ -196,6 +202,20 @@ class User extends Authenticatable implements JWTSubject
     public function devices()
     {
         return $this->hasMany(UserDevice::class);
+    }
+
+    public function loginHistories()
+    {
+        return $this->hasMany(UserLoginHistory::class);
+    }
+
+    public function isDeviceTypeAllowed(string $deviceType): bool
+    {
+        return match (strtolower($deviceType)) {
+            'mobile' => $this->allow_mobile_login ?? true,
+            'tablet' => $this->allow_tablet_login ?? true,
+            default => $this->allow_desktop_login ?? true,
+        };
     }
 
     public function deviceLimitUpdatedByUser()
