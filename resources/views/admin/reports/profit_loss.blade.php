@@ -208,7 +208,9 @@ if (!function_exists('inr_format')) {
             <span class="billing-panel-count">Income vs Expenses</span>
         </div>
         <div class="card-body p-3">
-            <div id="pnlReportChart"></div>
+            <div class="erp-chart-scroll">
+                <div id="pnlReportChart" class="erp-chart-min-w"></div>
+            </div>
         </div>
     </div>
 

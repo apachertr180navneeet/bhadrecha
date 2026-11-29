@@ -219,7 +219,9 @@
                             <span class="erp-pnl-stat-val" style="color: #062E39;" id="pnlNetProfit">₹ 0</span>
                         </div>
                     </div>
-                    <div id="profitLossChart"></div>
+                    <div class="erp-chart-scroll">
+                        <div id="profitLossChart" class="erp-chart-min-w"></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -370,9 +372,11 @@ document.addEventListener('DOMContentLoaded', function() {
         responsive: [{
             breakpoint: 576,
             options: {
-                chart: { height: 260 },
-                legend: { horizontalAlign: 'center' },
-                plotOptions: { bar: { columnWidth: '65%' } }
+                chart: { height: 270 },
+                legend: { position: 'top', horizontalAlign: 'left' },
+                plotOptions: { bar: { columnWidth: '48%' } },
+                markers: { size: 3 },
+                stroke: { width: [0, 0, 2.5], curve: 'smooth' }
             }
         }]
     };
