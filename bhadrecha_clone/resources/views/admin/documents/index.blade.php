@@ -45,7 +45,7 @@
     <div class="card fuel-filter-card border-0 mb-3">
         <div class="card-body p-3">
             <form id="filterForm" class="row g-2 align-items-end">
-                <div class="col-12 col-sm-6 col-lg-2">
+                <div class="col-12 col-sm-6 col-lg-3">
                     <label class="form-label small fw-semibold mb-1" for="searchTerm">Search</label>
                     <input type="text"
                            id="searchTerm"
@@ -54,7 +54,7 @@
                 </div>
 
                 @if(auth()->user()->isSuperAdmin())
-                    <div class="col-12 col-sm-6 col-lg-2">
+                    <div class="col-12 col-sm-6 col-lg-3">
                         <label class="form-label small fw-semibold mb-1" for="filterCompany">Company</label>
                         <select id="filterCompany" class="form-select form-select-sm">
                             <option value="">All Companies</option>
@@ -65,7 +65,7 @@
                     </div>
                 @endif
 
-                <div class="col-12 col-sm-6 col-lg-2">
+                <div class="col-12 col-sm-6 col-lg-3">
                     <label class="form-label small fw-semibold mb-1" for="filterBranch">Branch</label>
                     <select id="filterBranch" class="form-select form-select-sm">
                         <option value="">All Branches</option>
@@ -75,7 +75,7 @@
                     </select>
                 </div>
 
-                <div class="col-12 col-sm-6 col-lg-2">
+                <div class="col-12 col-sm-6 col-lg-3">
                     <label class="form-label small fw-semibold mb-1" for="filterCategory">Category</label>
                     <select id="filterCategory" class="form-select form-select-sm">
                         <option value="">All Categories</option>
@@ -85,7 +85,7 @@
                     </select>
                 </div>
 
-                <div class="col-12 col-sm-6 col-lg-2">
+                <div class="col-12 col-sm-6 col-lg-3">
                     <label class="form-label small fw-semibold mb-1" for="filterFolder">Folder</label>
                     <select id="filterFolder" class="form-select form-select-sm">
                         <option value="">All Folders</option>
@@ -95,7 +95,7 @@
                     </select>
                 </div>
 
-                <div class="col-12 col-sm-6 col-lg-2">
+                <div class="col-12 col-sm-6 col-lg-3">
                     <label class="form-label small fw-semibold mb-1" for="filterExpiry">Expiry Filter</label>
                     <select id="filterExpiry" class="form-select form-select-sm">
                         <option value="">Any Expiry Date</option>
@@ -107,7 +107,7 @@
                     </select>
                 </div>
 
-                <div class="col-12 col-sm-6 col-lg-2">
+                <div class="col-12 col-sm-6 col-lg-3">
                     <label class="form-label small fw-semibold mb-1" for="filterStatus">File Status</label>
                     <select id="filterStatus" class="form-select form-select-sm">
                         <option value="">All Statuses</option>
@@ -118,13 +118,13 @@
                     </select>
                 </div>
 
-                <div class="col-12 col-sm-6 col-lg-1">
+                <div class="col-12 col-sm-6 col-lg-3">
                     <button type="button"
                             id="btnResetFilters"
-                            class="btn erp-btn-cancel btn-sm w-100"
+                            class="btn btn-outline-secondary btn-sm w-100"
                             data-bs-toggle="tooltip"
                             title="Reset Filters">
-                        <i class="bx bx-refresh me-1"></i>Reset
+                        <i class="bx bx-refresh me-1"></i>Reset Filters
                     </button>
                 </div>
             </form>
@@ -134,7 +134,7 @@
     {{-- Bulk Actions Toolbar & DataTable Card --}}
     <form id="bulkForm" action="{{ route('admin.documents.bulk-action') }}" method="POST">
         @csrf
-        <div class="card fuel-table-card border-0 mb-3">
+        <div class="card fuel-table-card erp-hide-dt-search border-0 mb-3">
             <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <div class="d-flex align-items-center flex-wrap gap-2">
                     <div class="col-auto">

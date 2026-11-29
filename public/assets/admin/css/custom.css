@@ -8620,6 +8620,13 @@ a.erp-tb-dd-opt.active i {
     justify-content: space-between;
 }
 
+.modal-header-premium .modal-title,
+.modal-header-premium h4,
+.modal-header-premium h5,
+.modal-header-premium h6 {
+    color: #FFFFFF !important;
+}
+
 .erp-modal-header .btn-close,
 .modal-header-premium .btn-close {
     position: static !important;
@@ -8630,6 +8637,7 @@ a.erp-tb-dd-opt.active i {
     padding: 0.45rem !important;
     opacity: 0.9 !important;
     box-shadow: none !important;
+    filter: invert(1) grayscale(100%) brightness(200%);
 }
 
 .erp-modal-header .btn-close:hover,
@@ -10418,14 +10426,14 @@ a.erp-tb-dd-opt.active i {
 }
 
 .form-select-sm + .select2-container--default .select2-selection--single {
-    height: 31px !important;
-    min-height: 31px !important;
+    height: 33px !important;
+    min-height: 33px !important;
     border-radius: 7px !important;
     font-size: 0.81rem !important;
 }
 
 .form-select-sm + .select2-container--default .select2-selection--single .select2-selection__rendered {
-    line-height: 29px !important;
+    line-height: 31px !important;
     padding-left: 0.65rem !important;
     padding-right: 1.85rem !important;
     color: #0F172A !important;
@@ -10433,13 +10441,13 @@ a.erp-tb-dd-opt.active i {
 }
 
 .form-select-sm + .select2-container--default .select2-selection--single .select2-selection__arrow {
-    height: 29px !important;
+    height: 31px !important;
     right: 6px !important;
 }
 
 .form-select-sm + .select2-container--default .select2-selection--single .select2-selection__clear {
-    height: 29px !important;
-    line-height: 28px !important;
+    height: 31px !important;
+    line-height: 30px !important;
     margin-right: 4px;
     color: #94A3B8;
 }
@@ -10534,4 +10542,14 @@ a.erp-tb-dd-opt.active i {
 select.form-select:focus {
     border-color: #062E39;
     box-shadow: 0 0 0 0.15rem rgba(6, 46, 57, 0.14);
+}
+
+.dt-container .dt-length select.form-select {
+    min-width: 72px;
+    padding-right: 1.85rem;
+}
+
+.erp-hide-dt-search .dt-search,
+.erp-hide-dt-search .dataTables_filter {
+    display: none;
 }

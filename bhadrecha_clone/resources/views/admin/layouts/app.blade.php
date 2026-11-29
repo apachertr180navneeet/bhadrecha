@@ -64,7 +64,7 @@
                             $target.each(function() {
                                 var $this = $(this);
                                 if ($this.data('select2')) return;
-                                if ($this.closest('.dataTables_wrapper, .swal2-container').length) return;
+                                if ($this.closest('.dataTables_wrapper, .dt-container, .swal2-container').length) return;
                                 var firstEmpty = $this.find('option[value=""]');
                                 var placeholderText = $this.attr('data-placeholder') || $this.attr('placeholder') || (firstEmpty.length ? firstEmpty.text() : ($this.find('option:first-child').text() || 'Select an option'));
                                 var isMultiple = $this.prop('multiple');
