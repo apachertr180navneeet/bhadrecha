@@ -80,7 +80,7 @@
     </div>
 
     {{-- Filters Panel --}}
-    <div class="fuel-filter-card mb-3">
+    <div class="fuel-filter-card p-3 mb-3">
         <form method="GET" action="{{ route('admin.employee-salary.employees-list') }}" id="filterForm">
             <div class="row g-2 align-items-end">
                 <div class="col-lg-5 col-md-5">

@@ -1,183 +1,186 @@
 @extends('admin.layouts.app')
 
 @section('content')
-<div class="container-fluid flex-grow-1 container-p-y">
+<div class="container-fluid flex-grow-1 container-p-y fuel-outstanding-wrap">
+
     @if(session('success'))
-    <div class="alert alert-success alert-dismissible fade show d-flex align-items-center" role="alert">
-        <i class="bx bx-check-circle me-2" style="font-size: 20px;"></i>
+    <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3 d-flex align-items-center" role="alert">
+        <i class="bx bx-check-circle fs-5 me-2"></i>
         <span>{{ session('success') }}</span>
         <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
     </div>
     @endif
     @if(session('error'))
-    <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center" role="alert">
-        <i class="bx bx-x-circle me-2" style="font-size: 20px;"></i>
+    <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-3 d-flex align-items-center" role="alert">
+        <i class="bx bx-x-circle fs-5 me-2"></i>
         <span>{{ session('error') }}</span>
         <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
     </div>
     @endif
     @if(session('info'))
-    <div class="alert alert-info alert-dismissible fade show d-flex align-items-center" role="alert">
-        <i class="bx bx-info-circle me-2" style="font-size: 20px;"></i>
+    <div class="alert alert-info alert-dismissible fade show shadow-sm mb-3 d-flex align-items-center" role="alert">
+        <i class="bx bx-info-circle fs-5 me-2"></i>
         <span>{{ session('info') }}</span>
         <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
     </div>
     @endif
 
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
-        <div>
-            <h4 class="fw-bold mb-1" style="font-size: 24px;">Attendance Overview</h4>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb breadcrumb-style1 mb-0" style="font-size: 14px;">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
-                    <li class="breadcrumb-item active">Attendance</li>
-                </ol>
-            </nav>
-        </div>
-        <div class="d-flex gap-2">
-            <button type="button" class="btn btn-primary rounded-pill px-4" onclick="openMarkModal({{ auth()->id() }}, '{{ auth()->user()->full_name }}')">
-                <i class="bx bx-edit me-1"></i> Mark Attendance
-            </button>
-            <form method="POST" action="{{ route('admin.attendance.check-in') }}" style="display:inline">
-                @csrf
-                <input type="hidden" name="date" value="{{ date('Y-m-d') }}">
-                <button type="submit" class="btn btn-success rounded-pill px-4"><i class="bx bx-log-in me-1"></i> Check In</button>
-            </form>
-            <form method="POST" action="{{ route('admin.attendance.check-out') }}" style="display:inline">
-                @csrf
-                <input type="hidden" name="date" value="{{ date('Y-m-d') }}">
-                <button type="submit" class="btn btn-warning text-white rounded-pill px-4"><i class="bx bx-log-out me-1"></i> Check Out</button>
-            </form>
-        </div>
-    </div>
-
-    <div class="row g-4 mb-4">
-        <div class="col-md-3 col-6">
-            <div class="stat-card card-green p-3">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="icon-box" style="background: rgba(113,221,55,0.12); color: #71dd37;">
-                        <i class="bx bx-check-circle"></i>
-                    </div>
-                    <div>
-                        <div class="stat-label text-success">Present</div>
-                        <div class="stat-value text-success">{{ $todayStats['present'] ?? 0 }}</div>
-                        <small class="text-muted">today</small>
-                    </div>
+    {{-- Compact Hero Header --}}
+    <div class="fuel-hero mb-3">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 position-relative fuel-hero-inner">
+            <div class="d-flex align-items-center gap-3">
+                <span class="fuel-hero-icon"><i class="bx bx-calendar-check"></i></span>
+                <div>
+                    <h4 class="fw-bold text-white mb-1 fuel-hero-title">Attendance Overview</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+                            <li class="breadcrumb-item active">Attendance</li>
+                        </ol>
+                    </nav>
                 </div>
             </div>
-        </div>
-        <div class="col-md-3 col-6">
-            <div class="stat-card card-red p-3">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="icon-box" style="background: rgba(255,62,29,0.12); color: #ff3e1d;">
-                        <i class="bx bx-x-circle"></i>
-                    </div>
-                    <div>
-                        <div class="stat-label text-danger">Absent</div>
-                        <div class="stat-value text-danger">{{ $todayStats['absent'] ?? 0 }}</div>
-                        <small class="text-muted">today</small>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3 col-6">
-            <div class="stat-card card-orange p-3">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="icon-box" style="background: rgba(255,171,0,0.12); color: #ffab00;">
-                        <i class="bx bx-time"></i>
-                    </div>
-                    <div>
-                        <div class="stat-label text-warning">Half Day / Leave</div>
-                        <div class="stat-value text-warning">{{ ($todayStats['half-day'] ?? 0) + ($todayStats['leave'] ?? 0) }}</div>
-                        <small class="text-muted">today</small>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3 col-6">
-            <div class="stat-card card-blue p-3">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="icon-box" style="background: rgba(105,108,255,0.12); color: #696cff;">
-                        <i class="bx bx-calendar"></i>
-                    </div>
-                    <div>
-                        <div class="stat-label text-primary">Period</div>
-                        <div class="stat-value text-primary">{{ Carbon\Carbon::create()->month($month)->format('M') }}</div>
-                        <small class="text-muted">{{ $year }}</small>
-                    </div>
-                </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <button type="button" class="btn btn-erp-orange btn-sm" onclick="openMarkModal({{ auth()->id() }}, '{{ auth()->user()->full_name }}')">
+                    <i class="bx bx-edit me-1"></i> Mark Attendance
+                </button>
+                <form method="POST" action="{{ route('admin.attendance.check-in') }}" class="d-inline">
+                    @csrf
+                    <input type="hidden" name="date" value="{{ date('Y-m-d') }}">
+                    <button type="submit" class="btn btn-erp-glass-back btn-sm"><i class="bx bx-log-in me-1"></i> Check In</button>
+                </form>
+                <form method="POST" action="{{ route('admin.attendance.check-out') }}" class="d-inline">
+                    @csrf
+                    <input type="hidden" name="date" value="{{ date('Y-m-d') }}">
+                    <button type="submit" class="btn btn-erp-glass-back btn-sm"><i class="bx bx-log-out me-1"></i> Check Out</button>
+                </form>
             </div>
         </div>
     </div>
 
-    <div class="card filter-card mb-4">
-        <div class="card-body px-4 py-3">
-            <form method="GET" class="row g-3 align-items-end">
-                <div class="col-md-3">
-                    <label class="form-label fw-semibold text-muted small mb-1">Month</label>
-                    <select name="month" class="form-select form-select-sm">
-                        @foreach(range(1, 12) as $m)
-                            <option value="{{ $m }}" {{ $month == $m ? 'selected' : '' }}>{{ Carbon\Carbon::create()->month($m)->format('F') }}</option>
-                        @endforeach
-                    </select>
+    {{-- 4-Card KPI Strip --}}
+    <div class="row g-3 mb-3">
+        <div class="col-xl-3 col-sm-6">
+            <div class="erp-kpi-card kpi-emerald">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="kpi-label">Present Today</div>
+                        <div class="kpi-value">{{ $todayStats['present'] ?? 0 }}</div>
+                        <div class="kpi-sub">Checked in / marked</div>
+                    </div>
+                    <div class="kpi-icon"><i class="bx bx-check-circle"></i></div>
                 </div>
-                <div class="col-md-2">
-                    <label class="form-label fw-semibold text-muted small mb-1">Year</label>
-                    <select name="year" class="form-select form-select-sm">
-                        @for($y = date('Y') - 2; $y <= date('Y') + 1; $y++)
-                            <option value="{{ $y }}" {{ $year == $y ? 'selected' : '' }}>{{ $y }}</option>
-                        @endfor
-                    </select>
+            </div>
+        </div>
+        <div class="col-xl-3 col-sm-6">
+            <div class="erp-kpi-card kpi-danger">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="kpi-label">Absent Today</div>
+                        <div class="kpi-value">{{ $todayStats['absent'] ?? 0 }}</div>
+                        <div class="kpi-sub">Marked absent</div>
+                    </div>
+                    <div class="kpi-icon"><i class="bx bx-x-circle"></i></div>
                 </div>
-                @if(auth()->user()->isSuperAdmin())
-                <div class="col-md-3">
-                    <label class="form-label fw-semibold text-muted small mb-1">Employee</label>
-                    <select name="user_id" class="form-select form-select-sm">
-                        <option value="">All Employees</option>
-                        @foreach($users as $u)
-                            <option value="{{ $u->id }}" {{ $employeeId == $u->id ? 'selected' : '' }}>{{ $u->full_name }}</option>
-                        @endforeach
-                    </select>
+            </div>
+        </div>
+        <div class="col-xl-3 col-sm-6">
+            <div class="erp-kpi-card kpi-amber">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="kpi-label">Half Day / Leave</div>
+                        <div class="kpi-value">{{ ($todayStats['half-day'] ?? 0) + ($todayStats['leave'] ?? 0) }}</div>
+                        <div class="kpi-sub">Today's partial / leave</div>
+                    </div>
+                    <div class="kpi-icon"><i class="bx bx-time"></i></div>
                 </div>
-                @endif
-                <div class="col-md-2">
-                    <button type="submit" class="btn btn-primary w-100 btn-sm"><i class="bx bx-filter-alt me-1"></i> Apply</button>
+            </div>
+        </div>
+        <div class="col-xl-3 col-sm-6">
+            <div class="erp-kpi-card kpi-featured">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="kpi-label">Selected Period</div>
+                        <div class="kpi-value">{{ Carbon\Carbon::create()->month($month)->format('M') }} {{ $year }}</div>
+                        <div class="kpi-sub">{{ $daysInMonth }} calendar days</div>
+                    </div>
+                    <div class="kpi-icon"><i class="bx bx-calendar"></i></div>
                 </div>
-                <div class="col-md-2">
-                    <a href="{{ route('admin.attendance.index') }}" class="btn btn-outline-secondary w-100 btn-sm">Reset</a>
-                </div>
-            </form>
+            </div>
         </div>
     </div>
 
-    <div class="d-flex gap-4 mb-3 flex-wrap align-items-center">
-        <span class="legend-item d-flex align-items-center"><span class="legend-dot att-present"></span> Present</span>
-        <span class="legend-item d-flex align-items-center"><span class="legend-dot att-absent"></span> Absent</span>
-        <span class="legend-item d-flex align-items-center"><span class="legend-dot att-half-day"></span> Half Day</span>
-        <span class="legend-item d-flex align-items-center"><span class="legend-dot att-leave"></span> Leave</span>
-        <span class="legend-item d-flex align-items-center"><span class="legend-dot att-sunday"></span> Sunday</span>
+    {{-- Filter Bar --}}
+    <div class="fuel-filter-card p-3 mb-3">
+        <form method="GET" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Month</label>
+                <select name="month" class="form-select form-select-sm">
+                    @foreach(range(1, 12) as $m)
+                        <option value="{{ $m }}" {{ $month == $m ? 'selected' : '' }}>{{ Carbon\Carbon::create()->month($m)->format('F') }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Year</label>
+                <select name="year" class="form-select form-select-sm">
+                    @for($y = date('Y') - 2; $y <= date('Y') + 1; $y++)
+                        <option value="{{ $y }}" {{ $year == $y ? 'selected' : '' }}>{{ $y }}</option>
+                    @endfor
+                </select>
+            </div>
+            @if(auth()->user()->isSuperAdmin())
+            <div class="col-md-4">
+                <label class="form-label">Employee</label>
+                <select name="user_id" class="form-select form-select-sm">
+                    <option value="">All Employees</option>
+                    @foreach($users as $u)
+                        <option value="{{ $u->id }}" {{ $employeeId == $u->id ? 'selected' : '' }}>{{ $u->full_name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            @endif
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-erp-orange btn-sm flex-fill"><i class="bx bx-filter-alt me-1"></i> Apply</button>
+                <a href="{{ route('admin.attendance.index') }}" class="btn btn-outline-secondary erp-btn-cancel btn-sm flex-fill">Reset</a>
+            </div>
+        </form>
     </div>
 
-    <div class="card shadow-sm" style="border: none; border-radius: 16px;">
-        <div class="table-responsive" style="border-radius: 16px;">
-            <table class="table table-bordered attendance-grid mb-0" style="border-color: #eaecef;">
+    {{-- Legend --}}
+    <div class="d-flex gap-3 mb-3 flex-wrap align-items-center px-1">
+        <span class="legend-item d-flex align-items-center small fw-semibold text-dark"><span class="legend-dot att-present"></span> Present</span>
+        <span class="legend-item d-flex align-items-center small fw-semibold text-dark"><span class="legend-dot att-absent"></span> Absent</span>
+        <span class="legend-item d-flex align-items-center small fw-semibold text-dark"><span class="legend-dot att-half-day"></span> Half Day</span>
+        <span class="legend-item d-flex align-items-center small fw-semibold text-dark"><span class="legend-dot att-leave"></span> Leave</span>
+        <span class="legend-item d-flex align-items-center small fw-semibold text-dark"><span class="legend-dot att-sunday"></span> Sunday</span>
+    </div>
+
+    {{-- Attendance Matrix Table --}}
+    <div class="fuel-table-card">
+        <div class="px-3 py-2 border-bottom bg-light d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h6 class="mb-0 fw-bold text-dark"><i class="bx bx-grid-alt me-1 text-primary"></i>Monthly Attendance Sheet — {{ Carbon\Carbon::create()->month($month)->format('F') }} {{ $year }}</h6>
+            <span class="badge bg-label-primary fw-semibold">{{ $users->count() }} Employee{{ $users->count() === 1 ? '' : 's' }}</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-bordered attendance-grid mb-0">
                 <thead>
                     <tr>
-                        <th class="emp-head" style="min-width: 200px;">Employee</th>
-                        <th style="min-width: 80px;">Company</th>
+                        <th class="emp-head att-col-emp">Employee</th>
+                        <th class="att-col-co">Company</th>
                         @for($d = 1; $d <= $daysInMonth; $d++)
                             @php
                                 $dateObj = Carbon\Carbon::create(intval($year), intval($month), $d);
                                 $isSunday = $dateObj->isSunday();
                             @endphp
-                            <th class="{{ $isSunday ? 'bg-light' : '' }}" style="min-width: 36px;">
-                                <div style="font-size: 12px;">{{ $d }}</div>
+                            <th class="att-col-day {{ $isSunday ? 'att-sun-head' : '' }}">
+                                <div class="att-day-num">{{ $d }}</div>
                                 <div class="day-header {{ $isSunday ? 'sun' : '' }}">{{ $dateObj->format('D') }}</div>
                             </th>
                         @endfor
-                        <th class="status-column" style="min-width: 44px;"><i class="bx bx-check text-success" style="font-size: 18px;"></i></th>
-                        <th class="status-column" style="min-width: 44px;"><i class="bx bx-x text-danger" style="font-size: 18px;"></i></th>
-                        <th class="status-column" style="min-width: 44px;"><i class="bx bx-bookmark text-primary" style="font-size: 18px;"></i></th>
+                        <th class="status-column att-col-stat" title="Present"><i class="bx bx-check text-success fs-5"></i></th>
+                        <th class="status-column att-col-stat" title="Absent"><i class="bx bx-x text-danger fs-5"></i></th>
+                        <th class="status-column att-col-stat" title="Leave"><i class="bx bx-bookmark text-info fs-5"></i></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -190,18 +193,18 @@
                         @endphp
                         <tr>
                             <td class="emp-cell">
-                                <div class="d-flex align-items-center justify-content-between">
+                                <div class="d-flex align-items-center justify-content-between gap-2">
                                     <div>
                                         <span class="fw-bold d-block text-dark">{{ $user->full_name }}</span>
-                                        <small class="text-muted" style="font-size: 11px;">{{ $user->roles->first()?->name ?? 'N/A' }}</small>
+                                        <small class="text-muted att-role-sub">{{ $user->roles->first()?->name ?? 'N/A' }}</small>
                                     </div>
-                                    <button type="button" class="btn mark-btn btn-sm" title="Mark Attendance"
+                                    <button type="button" class="btn btn-tbl-action btn-tbl-edit" title="Mark Attendance"
                                         onclick="openMarkModal({{ $user->id }}, '{{ $user->full_name }}')">
-                                        <i class="bx bx-edit" style="font-size: 14px;"></i>
+                                        <i class="bx bx-edit"></i>
                                     </button>
                                 </div>
                             </td>
-                            <td><span style="font-size: 12px; color: #5d6778;">{{ $user->company?->name ?? '-' }}</span></td>
+                            <td><span class="att-co-text">{{ $user->company?->name ?? '-' }}</span></td>
                             @for($d = 1; $d <= $daysInMonth; $d++)
                                 @php
                                     $dateObj = Carbon\Carbon::create(intval($year), intval($month), $d);
@@ -245,7 +248,7 @@
                             <td class="status-column"><span class="summary-num text-primary">{{ $leaveCount }}</span></td>
                         </tr>
                     @empty
-                        <tr><td colspan="{{ $daysInMonth + 6 }}" class="text-center py-5 text-muted">No employees found for the selected period.</td></tr>
+                        <tr><td colspan="{{ $daysInMonth + 5 }}" class="text-center py-5 text-muted">No employees found for the selected period.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -253,49 +256,61 @@
     </div>
 </div>
 
+{{-- Mark Attendance Modal --}}
 <div class="modal fade" id="markAttendanceModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-sm">
-        <div class="modal-content shadow-lg border-0" style="border-radius: 16px;">
-            <div class="modal-header border-bottom-0 pb-0" style="border: none;">
+        <div class="modal-content shadow-lg border-0 erp-modal-content">
+            <div class="modal-header erp-modal-header">
                 <div>
-                    <h5 class="modal-title fw-bold text-dark">Mark Attendance</h5>
-                    <p class="text-muted small mb-0" id="markModalEmployee" style="font-size: 13px;">-</p>
+                    <h5 class="modal-title fw-bold text-white erp-modal-title mb-0">Mark Attendance</h5>
+                    <p class="text-white-50 small mb-0" id="markModalEmployee">-</p>
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
-            <hr class="my-2 mx-3">
-            <div class="modal-body pt-0">
+            <div class="modal-body erp-modal-body p-3">
                 <form method="POST" action="{{ route('admin.attendance.mark') }}">
                     @csrf
                     <input type="hidden" name="user_id" id="mark_user_id">
                     <div class="mb-3">
-                        <label class="form-label fw-semibold text-dark small">Date</label>
-                        <input type="date" max="9999-12-31" name="date" class="form-control" value="{{ date('Y-m-d') }}" required>
+                        <label class="form-label fw-bold text-dark small mb-1">Date</label>
+                        <input type="date" max="9999-12-31" name="date" class="form-control form-control-sm" value="{{ date('Y-m-d') }}" required>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-semibold text-dark small">Status</label>
-                        <div class="d-flex gap-2" id="statusOptions">
-                            <label class="btn btn-outline-success btn-sm rounded-pill px-3" data-value="present">
-                                <input type="radio" name="status" value="present" class="d-none"> Present
-                            </label>
-                            <label class="btn btn-outline-danger btn-sm rounded-pill px-3" data-value="absent">
-                                <input type="radio" name="status" value="absent" class="d-none"> Absent
-                            </label>
-                            <label class="btn btn-outline-warning btn-sm rounded-pill px-3" data-value="half-day">
-                                <input type="radio" name="status" value="half-day" class="d-none"> Half Day
-                            </label>
-                            <label class="btn btn-outline-primary btn-sm rounded-pill px-3" data-value="leave">
-                                <input type="radio" name="status" value="leave" class="d-none"> Leave
-                            </label>
+                        <label class="form-label fw-bold text-dark small mb-1">Status</label>
+                        <div class="row g-2" id="statusOptions">
+                            <div class="col-6">
+                                <label class="btn btn-outline-success btn-sm w-100 rounded-3 py-2" data-value="present">
+                                    <input type="radio" name="status" value="present" class="d-none">
+                                    <i class="bx bx-check-circle me-1"></i> Present
+                                </label>
+                            </div>
+                            <div class="col-6">
+                                <label class="btn btn-outline-danger btn-sm w-100 rounded-3 py-2" data-value="absent">
+                                    <input type="radio" name="status" value="absent" class="d-none">
+                                    <i class="bx bx-x-circle me-1"></i> Absent
+                                </label>
+                            </div>
+                            <div class="col-6">
+                                <label class="btn btn-outline-warning btn-sm w-100 rounded-3 py-2" data-value="half-day">
+                                    <input type="radio" name="status" value="half-day" class="d-none">
+                                    <i class="bx bx-time me-1"></i> Half Day
+                                </label>
+                            </div>
+                            <div class="col-6">
+                                <label class="btn btn-outline-primary btn-sm w-100 rounded-3 py-2" data-value="leave">
+                                    <input type="radio" name="status" value="leave" class="d-none">
+                                    <i class="bx bx-calendar-minus me-1"></i> Leave
+                                </label>
+                            </div>
                         </div>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-semibold text-dark small">Remarks</label>
+                        <label class="form-label fw-bold text-dark small mb-1">Remarks</label>
                         <input type="text" name="remarks" class="form-control form-control-sm" placeholder="Optional">
                     </div>
-                    <div class="d-flex justify-content-end gap-2 mt-4">
-                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-primary btn-sm rounded-pill px-4"><i class="bx bx-save me-1"></i> Save</button>
+                    <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+                        <button type="button" class="btn btn-outline-secondary erp-btn-cancel btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-erp-orange btn-sm"><i class="bx bx-save me-1"></i> Save</button>
                     </div>
                 </form>
             </div>
