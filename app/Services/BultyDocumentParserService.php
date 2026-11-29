@@ -382,10 +382,16 @@ class BultyDocumentParserService
                 if (preg_match('/^(?:Tax\s*Invoice|Delivery\s*Challan|Invoice\s*No|Gst\s*Inv|Document\s*No|E-?Way\s*Bill|IRN\b|Ack\s*No|Vehicle|L\.?R\.?\s*No|Dated?\b|Whether\s*Tax\s*Payable|Reverse\s*Charge|Name\s*&\s*Address\s*of|Details\s*of\s*(?:Receiver|Consignee)|Place\s*of\s*Supply|Transporter|Description\s*of\s*Goods|HSN\b|Sl\.?\s*No|Sr\.?\s*No)/i', $line)) {
                     break;
                 }
+                if (preg_match('/^(?:AUTHORISED\s+SIGNATORY|SUBJECT\s+TO\b.*JURISDICTION|\(Formerly\s+known\s+as|\(UNIT\s*[:\-]|REGD\.?\s*OFFICE|HEAD\s*OFFICE|CORPORATE\s*OFFICE)/i', $line)) {
+                    continue;
+                }
+                if (preg_match('/\b(?:CEMENT\s+WORKS|PVT\.?\s*LTD\.?|PRIVATE\s+LIMITED|LIMITED|LTD\.?)\b/i', $line) && !preg_match('/\b(?:VILLAGE|TEHSIL|DIST|ROAD|MARG|PLOT|SECTOR|\d{6})\b/i', $line)) {
+                    continue;
+                }
                 // Strip metadata labels and trailing values
                 $cleaned = preg_replace('/\b(?:TIN|GSTIN\/UIN|GSTIN|GST\s*No\.?|PAN|CIN|State\s*Name|State\s*Code|Phone|Mobile|Mob|Ph|Tel|Email|E-?mail|Website|Web)\b\s*[:\-]?\s*.*$/i', '', $line);
                 // If line starts with garbled OCR noise before TEHSIL:/VILLAGE:/DIST:, jump to the clean address keyword
-                if (preg_match('/\b(TEHSIL|VILLAGE|DIST\.?|DISTRICT|PLOT|ROAD|SECTOR)\s*:/i', $cleaned, $am, PREG_OFFSET_CAPTURE) && $am[0][1] > 0) {
+                if (preg_match('/\b(TEHSIL|VILLAGE|DIST\.?|DISTRICT|PLOT|ROAD|SECTOR)\s*[:\-]/i', $cleaned, $am, PREG_OFFSET_CAPTURE) && $am[0][1] > 0) {
                     $cleaned = substr($cleaned, $am[0][1]);
                 }
                 // Filter pipe-separated OCR columns
