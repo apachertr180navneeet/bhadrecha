@@ -3,21 +3,228 @@
 @section('style')
 <style>
 .table-sm-compact > :not(caption) > * > * { padding: .2rem .3rem; font-size: .75rem; white-space: nowrap; }
+
+.trip-create-hero {
+    background:
+        radial-gradient(circle at 90% 18%, rgba(253, 85, 35, 0.24) 0%, transparent 42%),
+        linear-gradient(135deg, #041E25 0%, #062E39 58%, #0A4150 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 13px;
+    padding: 1.15rem 1.4rem;
+    color: #ffffff;
+    box-shadow: 0 6px 22px rgba(4, 30, 37, 0.14);
+    margin-bottom: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+.trip-lr-pill {
+    background: linear-gradient(135deg, #FD5523 0%, #FF7043 100%);
+    color: #ffffff;
+    padding: 0.32rem 0.85rem;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    box-shadow: 0 3px 10px rgba(253, 85, 35, 0.3);
+}
+.trip-create-hero .breadcrumb-item,
+.trip-create-hero .breadcrumb-item a {
+    color: #CBD5E1 !important;
+    text-decoration: none;
+    font-size: 0.78rem;
+}
+.trip-create-hero .breadcrumb-item a:hover { color: #FF8A65 !important; }
+.trip-create-hero .breadcrumb-item.active { color: #FF8A65 !important; font-weight: 600; }
+.btn-hero-back {
+    height: 36px;
+    padding: 0 0.9rem;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #FFFFFF !important;
+    font-size: 0.79rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    text-decoration: none !important;
+    transition: all 0.15s ease;
+}
+.btn-hero-back:hover {
+    background: #FD5523;
+    border-color: #FD5523;
+    color: #FFFFFF !important;
+}
+
+.trip-form-wrap .card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0 !important;
+    border-top: 3px solid #062E39 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 2px 10px rgba(6, 46, 57, 0.04) !important;
+}
+.trip-form-wrap .card-body > h6.fw-bold,
+.trip-form-wrap .card-body > .d-flex h6.fw-bold {
+    color: #062E39;
+    font-size: 0.96rem;
+    border-left: 3.5px solid #FD5523;
+    padding-left: 0.65rem;
+}
+.trip-form-wrap .bilty-info-tile {
+    background: #F8FAFC;
+    border: 1px solid #F1F5F9;
+    border-radius: 8px;
+    padding: 0.45rem 0.7rem;
+    margin-bottom: 0;
+    color: #0F172A;
+    font-size: 0.85rem;
+}
+.trip-form-wrap .form-label {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #475569;
+    margin-bottom: 0.3rem;
+}
+.trip-form-wrap .form-control,
+.trip-form-wrap .form-select {
+    min-height: 38px;
+    height: auto !important;
+    padding: 0.42rem 0.75rem !important;
+    line-height: 1.45 !important;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    font-size: 0.83rem;
+    color: #0F172A;
+    background-color: #F8FAFC;
+    transition: all 0.15s ease;
+}
+.trip-form-wrap .form-select {
+    padding-right: 2.15rem !important;
+}
+.trip-form-wrap .form-control:focus,
+.trip-form-wrap .form-select:focus {
+    background-color: #FFFFFF;
+    border-color: #062E39;
+    box-shadow: 0 0 0 3px rgba(6, 46, 57, 0.09);
+}
+.trip-form-wrap .form-control[readonly] {
+    background-color: #F1F5F9;
+    font-weight: 700;
+    color: #062E39;
+}
+.trip-form-wrap .detail-entry {
+    background: #F8FAFC !important;
+    border: 1px solid #E2E8F0 !important;
+    border-left: 3.5px solid #062E39 !important;
+    border-radius: 10px !important;
+}
+.trip-summary-tile {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-bottom: 3px solid #062E39;
+    border-radius: 10px;
+    padding: 0.65rem 0.85rem;
+    transition: all 0.15s ease;
+}
+.trip-summary-tile:hover {
+    border-color: #CBD5E1;
+    box-shadow: 0 4px 12px rgba(6, 46, 57, 0.06);
+}
+.trip-summary-tile .summary-lbl {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748B;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-bottom: 0.3rem;
+}
+.trip-summary-tile .summary-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+.trip-summary-tile .summary-currency {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #062E39;
+}
+.trip-summary-tile input.form-control[readonly] {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    min-height: 26px !important;
+    font-size: 1.05rem !important;
+    font-weight: 800 !important;
+    color: #062E39 !important;
+}
+.trip-submit-bar {
+    background:
+        radial-gradient(circle at 90% 20%, rgba(253, 85, 35, 0.24) 0%, transparent 45%),
+        linear-gradient(135deg, #041E25 0%, #062E39 60%, #0A4150 100%);
+    border-radius: 12px;
+    padding: 1rem 1.35rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    box-shadow: 0 6px 22px rgba(4, 30, 37, 0.16);
+    margin-bottom: 1.5rem;
+}
+.btn-trip-save {
+    height: 40px;
+    padding: 0 1.4rem;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #FD5523 0%, #FF7043 100%);
+    border: none;
+    color: #FFFFFF !important;
+    font-size: 0.86rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    box-shadow: 0 4px 14px rgba(253, 85, 35, 0.35);
+    cursor: pointer;
+    transition: all 0.16s ease;
+}
+.btn-trip-save:hover {
+    box-shadow: 0 6px 18px rgba(253, 85, 35, 0.45);
+    transform: translateY(-1px);
+}
+@media (max-width: 767.98px) {
+    .trip-create-hero { padding: 1rem; }
+    .trip-form-wrap .card-body { padding: 1rem !important; }
+}
 </style>
 @endsection
 
 @section('content')
-<div class="container-fluid flex-grow-1 container-p-y" style="overflow-x:hidden;">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-3">
+<div class="container-fluid flex-grow-1 container-p-y trip-form-wrap" style="overflow-x:hidden;">
+    <div class="trip-create-hero">
         <div>
-            <h5 class="fw-bold mb-1">Create Trip</h5>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb breadcrumb-style1 mb-0">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
-                    <li class="breadcrumb-item"><a href="{{ route('admin.transport.trips.index') }}">Trips</a></li>
-                    <li class="breadcrumb-item active">Create Trip</li>
-                </ol>
-            </nav>
+            <div class="d-flex align-items-center gap-2 flex-wrap mb-2">
+                <span class="trip-lr-pill">{{ $builty->lr_no }}</span>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+                        <li class="breadcrumb-item"><a href="{{ route('admin.transport.trips.index') }}">Trips</a></li>
+                        <li class="breadcrumb-item active">Create Trip</li>
+                    </ol>
+                </nav>
+            </div>
+            <h4 class="fw-bold text-white mb-0" style="font-size: 1.3rem;">Create Trip</h4>
+        </div>
+        <div>
+            <a href="{{ route('admin.transport.trips.index') }}" class="btn-hero-back">
+                <i class="bx bx-arrow-back"></i>
+                <span>Back to Trips</span>
+            </a>
         </div>
     </div>
 
@@ -29,37 +236,37 @@
             <div class="card-body">
                 <h6 class="fw-bold mb-3">Bilty Information</h6>
                 <div class="row g-3">
-                    <div class="col-md-3">
+                    <div class="col-6 col-md-3">
                         <label class="form-label small text-muted">LR No</label>
-                        <p class="fw-semibold">{{ $builty->lr_no }}</p>
+                        <p class="fw-semibold bilty-info-tile">{{ $builty->lr_no }}</p>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-6 col-md-3">
                         <label class="form-label small text-muted">Date</label>
-                        <p class="fw-semibold">{{ $builty->lr_date ? date('d M Y', strtotime($builty->lr_date)) : '-' }}</p>
+                        <p class="fw-semibold bilty-info-tile">{{ $builty->lr_date ? date('d M Y', strtotime($builty->lr_date)) : '-' }}</p>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-12 col-md-3">
                         <label class="form-label small text-muted">Consignor</label>
-                        <p class="fw-semibold">{{ $builty->consignor->name ?? '-' }}</p>
+                        <p class="fw-semibold bilty-info-tile">{{ $builty->consignor->name ?? '-' }}</p>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-12 col-md-3">
                         <label class="form-label small text-muted">Consignee</label>
-                        <p class="fw-semibold">{{ $builty->consignee->name ?? '-' }}</p>
+                        <p class="fw-semibold bilty-info-tile">{{ $builty->consignee->name ?? '-' }}</p>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-6 col-md-3">
                         <label class="form-label small text-muted">From</label>
-                        <p class="fw-semibold">{{ $builty->originCity->name ?? '-' }}</p>
+                        <p class="fw-semibold bilty-info-tile">{{ $builty->originCity->name ?? '-' }}</p>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-6 col-md-3">
                         <label class="form-label small text-muted">To</label>
-                        <p class="fw-semibold">{{ $builty->destinationCity->name ?? '-' }}</p>
+                        <p class="fw-semibold bilty-info-tile">{{ $builty->destinationCity->name ?? '-' }}</p>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-6 col-md-3">
                         <label class="form-label small text-muted">Total Amount</label>
-                        <p class="fw-semibold">₹{{ number_format($builty->total_amount, 2) }}</p>
+                        <p class="fw-semibold bilty-info-tile" style="color: #062E39;">₹{{ number_format($builty->total_amount, 2) }}</p>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-6 col-md-3">
                         <label class="form-label small text-muted">Advance Amount</label>
-                        <p class="fw-semibold">₹{{ number_format($builty->advance_amount, 2) }}</p>
+                        <p class="fw-semibold bilty-info-tile" style="color: #059669;">₹{{ number_format($builty->advance_amount, 2) }}</p>
                     </div>
                 </div>
             </div>
@@ -68,26 +275,51 @@
         <div class="card shadow-sm border-0 mb-4">
             <div class="card-body">
                 <h6 class="fw-bold mb-3">Trip Summary</h6>
-                <div class="row g-3">
-                    <div class="col-md-4">
-                        <label class="form-label">Fast Tag Total Amount</label>
-                        <input type="number" step="0.01" name="fasttag_total_amount" id="fasttag_total_amount" class="form-control" value="0" readonly>
+                <div class="row g-2 g-md-3">
+                    <div class="col-6 col-sm-4 col-lg">
+                        <div class="trip-summary-tile" style="border-bottom-color: #062E39;">
+                            <div class="summary-lbl"><i class="bx bx-credit-card" style="color: #062E39;"></i> Fast Tag</div>
+                            <div class="summary-input-wrap">
+                                <span class="summary-currency">₹</span>
+                                <input type="number" step="0.01" name="fasttag_total_amount" id="fasttag_total_amount" class="form-control" value="0" readonly>
+                            </div>
+                        </div>
                     </div>
-                    <div class="col-md-4">
-                        <label class="form-label">Fuel Amount</label>
-                        <input type="number" step="0.01" name="fuel_amount" id="fuel_amount" class="form-control" value="0" readonly>
+                    <div class="col-6 col-sm-4 col-lg">
+                        <div class="trip-summary-tile" style="border-bottom-color: #FD5523;">
+                            <div class="summary-lbl"><i class="bx bx-gas-pump" style="color: #FD5523;"></i> Fuel</div>
+                            <div class="summary-input-wrap">
+                                <span class="summary-currency" style="color: #FD5523;">₹</span>
+                                <input type="number" step="0.01" name="fuel_amount" id="fuel_amount" class="form-control" value="0" readonly>
+                            </div>
+                        </div>
                     </div>
-                    <div class="col-md-4">
-                        <label class="form-label">Other Amount</label>
-                        <input type="number" step="0.01" name="other_amount" id="other_amount" class="form-control" value="0" readonly>
+                    <div class="col-6 col-sm-4 col-lg">
+                        <div class="trip-summary-tile" style="border-bottom-color: #64748B;">
+                            <div class="summary-lbl"><i class="bx bx-wallet" style="color: #64748B;"></i> Other</div>
+                            <div class="summary-input-wrap">
+                                <span class="summary-currency">₹</span>
+                                <input type="number" step="0.01" name="other_amount" id="other_amount" class="form-control" value="0" readonly>
+                            </div>
+                        </div>
                     </div>
-                    <div class="col-md-4">
-                        <label class="form-label">AdBlue Amount</label>
-                        <input type="number" step="0.01" name="adblue_total_amount" id="adblue_total_amount" class="form-control" value="0" readonly>
+                    <div class="col-6 col-sm-6 col-lg">
+                        <div class="trip-summary-tile" style="border-bottom-color: #0284C7;">
+                            <div class="summary-lbl"><i class="bx bx-water" style="color: #0284C7;"></i> AdBlue</div>
+                            <div class="summary-input-wrap">
+                                <span class="summary-currency" style="color: #0284C7;">₹</span>
+                                <input type="number" step="0.01" name="adblue_total_amount" id="adblue_total_amount" class="form-control" value="0" readonly>
+                            </div>
+                        </div>
                     </div>
-                    <div class="col-md-4">
-                        <label class="form-label">Advance Amount</label>
-                        <input type="number" step="0.01" name="advance_total_amount" id="advance_total_amount" class="form-control" value="0" readonly>
+                    <div class="col-12 col-sm-6 col-lg">
+                        <div class="trip-summary-tile" style="border-bottom-color: #10B981;">
+                            <div class="summary-lbl"><i class="bx bx-money" style="color: #10B981;"></i> Advance</div>
+                            <div class="summary-input-wrap">
+                                <span class="summary-currency" style="color: #059669;">₹</span>
+                                <input type="number" step="0.01" name="advance_total_amount" id="advance_total_amount" class="form-control" value="0" readonly>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -100,7 +332,7 @@
                         <h6 class="fw-bold mb-0">Fast Tag Details</h6>
                         @if(!empty($builty->vehicle) && !empty($startDateTime))
                         <small class="text-muted">
-                            <i class="bx bx-truck me-1"></i><strong>{{ $builty->vehicle->vehicle_number }}</strong> &bull;
+                            <i class="bx bxs-truck me-1"></i><strong>{{ $builty->vehicle->vehicle_number }}</strong> &bull;
                             <i class="bx bx-time-five me-1"></i>Range: {{ $startDateTime->format('d M Y') }} &rarr; {{ $endDateTime->format('d M Y, h:i A') }}
                             @if(!empty($deliveryDateTime))
                             &bull; <span class="text-success"><i class="bx bx-check-circle me-1"></i>Delivered: {{ $deliveryDateTime->format('d M, h:i A') }}</span>
@@ -451,9 +683,15 @@
             </div>
         </div>
 
-        <div class="d-flex justify-content-end gap-2 mb-4">
-            <a href="{{ route('admin.transport.trips.index') }}" class="btn btn-outline-secondary">Cancel</a>
-            <button type="submit" class="btn btn-primary"><i class="bx bx-save me-1"></i> Save Trip</button>
+        <div class="trip-submit-bar">
+            <div class="text-white">
+                <div class="fw-bold" style="font-size: 0.92rem;">Ready to save trip for {{ $builty->lr_no }}?</div>
+                <div class="small" style="color: #CBD5E1; font-size: 0.77rem;">Verify FastTag, Fuel, AdBlue &amp; Advance totals before saving.</div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <a href="{{ route('admin.transport.trips.index') }}" class="btn-hero-back">Cancel</a>
+                <button type="submit" class="btn-trip-save"><i class="bx bx-save fs-6"></i> Save Trip</button>
+            </div>
         </div>
     </form>
 </div>
