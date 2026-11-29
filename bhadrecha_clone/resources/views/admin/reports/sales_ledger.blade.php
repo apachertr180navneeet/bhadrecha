@@ -1,52 +1,58 @@
 @extends('admin.layouts.app')
 
 @section('content')
-<div class="container-fluid flex-grow-1 container-p-y">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
-        <div>
-            <h4 class="fw-bold mb-1">Sales Ledger & Outstanding Report</h4>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb breadcrumb-style1 mb-0">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
-                    <li class="breadcrumb-item"><a href="#">Reports</a></li>
-                    <li class="breadcrumb-item active">Sales Ledger</li>
-                </ol>
-            </nav>
-        </div>
-        <div class="d-flex flex-wrap gap-2">
-            <div class="btn-group">
-                <button type="button" class="btn btn-success btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                    <i class="bx bx-file me-1"></i> Export Excel
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end">
-                    <li>
-                        <a class="dropdown-item" href="{{ route('admin.reports.sales-ledger.export-excel', array_merge(request()->all(), ['export_type' => 'detailed'])) }}">
-                            <i class="bx bx-list-ul me-1 text-primary"></i> Detailed Ledger Export
-                        </a>
-                    </li>
-                    <li>
-                        <a class="dropdown-item" href="{{ route('admin.reports.sales-ledger.export-excel', array_merge(request()->all(), ['export_type' => 'branch_overview'])) }}">
-                            <i class="bx bx-buildings me-1 text-success"></i> Branch Overview Export
-                        </a>
-                    </li>
-                </ul>
+<div class="container-fluid flex-grow-1 container-p-y fuel-outstanding-wrap">
+    <!-- Hero Header -->
+    <div class="fuel-hero mb-3">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 position-relative fuel-hero-inner">
+            <div class="d-flex align-items-center gap-3">
+                <span class="fuel-hero-icon"><i class="bx bx-book-open"></i></span>
+                <div>
+                    <h4 class="fw-bold text-white mb-1 fuel-hero-title">Sales Ledger &amp; Outstanding Report</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+                            <li class="breadcrumb-item"><a href="#">Reports</a></li>
+                            <li class="breadcrumb-item active">Sales Ledger</li>
+                        </ol>
+                    </nav>
+                </div>
             </div>
-            @if(auth()->user()->can('edit sales ledger') || auth()->user()->isSuperAdmin())
-            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#receiveAmountModal">
-                <i class="bx bx-rupee me-1"></i> Receive Amount
-            </button>
-            @endif
-            <a href="{{ route('admin.reports.sales-ledger.history') }}" class="btn btn-outline-secondary btn-sm">
-                <i class="bx bx-history me-1"></i> Receiving History
-            </a>
-            <a href="{{ route('admin.reports.tds-report') }}" class="btn btn-outline-info btn-sm">
-                <i class="bx bx-receipt me-1"></i> TDS Report
-            </a>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <a href="{{ route('admin.reports.sales-ledger.history') }}" class="btn btn-erp-glass-back">
+                    <i class="bx bx-history me-1"></i> Receiving History
+                </a>
+                <a href="{{ route('admin.reports.tds-report') }}" class="btn btn-erp-glass-back">
+                    <i class="bx bx-receipt me-1"></i> TDS Report
+                </a>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-erp-export dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bx bx-spreadsheet me-1"></i> Export Excel
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                        <li>
+                            <a class="dropdown-item" href="{{ route('admin.reports.sales-ledger.export-excel', array_merge(request()->all(), ['export_type' => 'detailed'])) }}">
+                                <i class="bx bx-list-ul me-1 text-primary"></i> Detailed Ledger Export
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="{{ route('admin.reports.sales-ledger.export-excel', array_merge(request()->all(), ['export_type' => 'branch_overview'])) }}">
+                                <i class="bx bx-buildings me-1 text-success"></i> Branch Overview Export
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                @if(auth()->user()->can('edit sales ledger') || auth()->user()->isSuperAdmin())
+                <button type="button" class="btn btn-erp-orange" data-bs-toggle="modal" data-bs-target="#receiveAmountModal">
+                    <i class="bx bx-rupee me-1"></i> Receive Amount
+                </button>
+                @endif
+            </div>
         </div>
     </div>
 
     @if(session('success'))
-        <div class="alert alert-success alert-dismissible shadow-sm mb-4" role="alert">
+        <div class="alert alert-success alert-dismissible shadow-sm mb-3" role="alert">
             <div class="d-flex align-items-center">
                 <i class="bx bx-check-circle fs-4 me-2"></i>
                 <div>{{ session('success') }}</div>
@@ -56,7 +62,7 @@
     @endif
 
     @if(session('error'))
-        <div class="alert alert-danger alert-dismissible shadow-sm mb-4" role="alert">
+        <div class="alert alert-danger alert-dismissible shadow-sm mb-3" role="alert">
             <div class="d-flex align-items-center">
                 <i class="bx bx-error-circle fs-4 me-2"></i>
                 <div>{{ session('error') }}</div>
@@ -66,7 +72,7 @@
     @endif
 
     @if($errors->any())
-        <div class="alert alert-danger alert-dismissible shadow-sm mb-4" role="alert">
+        <div class="alert alert-danger alert-dismissible shadow-sm mb-3" role="alert">
             <div class="d-flex align-items-center">
                 <i class="bx bx-error-circle fs-4 me-2"></i>
                 <div>
@@ -82,173 +88,172 @@
     @endif
 
     <!-- Summary Metrics Cards -->
-    <div class="row g-3 mb-4">
-        <div class="col-md-2 col-sm-6 col-12">
-            <div class="card border-0 shadow-sm metric-card bg-label-secondary h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="fw-semibold text-secondary small">Total Base Amount</span>
-                        <i class="bx bx-calculator fs-4 text-secondary"></i>
+    <div class="row g-2 mb-3">
+        <div class="col-xl col-md-4 col-sm-6 col-12">
+            <div class="erp-kpi-card kpi-featured">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="kpi-lbl">Total Receivable</div>
+                        <div class="kpi-val">₹{{ number_format($totalReceivableAll ?? 0, 2) }}</div>
+                        <p class="kpi-sub">Net Payable Amount</p>
                     </div>
-                    <h4 class="card-title mb-1 text-secondary">₹{{ number_format($totalAmountWithoutGstAll ?? 0, 2) }}</h4>
-                    <p class="mb-0 text-muted small">w/o GST</p>
+                    <span class="kpi-icon-box kpi-icon-orange"><i class="bx bx-money"></i></span>
                 </div>
             </div>
         </div>
-        <div class="col-md-2 col-sm-6 col-12">
-            <div class="card border-0 shadow-sm metric-card bg-label-info h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="fw-semibold text-info small">Total GST</span>
-                        <i class="bx bx-receipt fs-4 text-info"></i>
+        <div class="col-xl col-md-4 col-sm-6 col-12">
+            <div class="erp-kpi-card kpi-emerald">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="kpi-lbl">Base Amount</div>
+                        <div class="kpi-val kpi-val-emerald">₹{{ number_format($totalAmountWithoutGstAll ?? 0, 2) }}</div>
+                        <p class="kpi-sub">w/o GST</p>
                     </div>
-                    <h4 class="card-title mb-1 text-info">₹{{ number_format($totalGstAll ?? 0, 2) }}</h4>
-                    <p class="mb-0 text-muted small">GST Charged</p>
+                    <span class="kpi-icon-box kpi-icon-emerald"><i class="bx bx-calculator"></i></span>
                 </div>
             </div>
         </div>
-        <div class="col-md-3 col-sm-6 col-12">
-            <div class="card border-0 shadow-sm metric-card bg-label-primary h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="fw-semibold text-primary">Total Receivable Amount</span>
-                        <i class="bx bx-money fs-4 text-primary"></i>
+        <div class="col-xl col-md-4 col-sm-6 col-12">
+            <div class="erp-kpi-card kpi-amber">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="kpi-lbl">Total GST</div>
+                        <div class="kpi-val kpi-val-amber">₹{{ number_format($totalGstAll ?? 0, 2) }}</div>
+                        <p class="kpi-sub">GST Charged</p>
                     </div>
-                    <h4 class="card-title mb-1 text-primary">₹{{ number_format($totalReceivableAll ?? 0, 2) }}</h4>
-                    <p class="mb-0 text-muted small">Net Payable Amount</p>
+                    <span class="kpi-icon-box kpi-icon-amber"><i class="bx bx-receipt"></i></span>
                 </div>
             </div>
         </div>
-        <div class="col-md-2 col-sm-6 col-12">
-            <div class="card border-0 shadow-sm metric-card bg-label-success h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="fw-semibold text-success small">Total Received</span>
-                        <i class="bx bx-check-double fs-4 text-success"></i>
+        <div class="col-xl col-md-6 col-sm-6 col-12">
+            <div class="erp-kpi-card kpi-emerald">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="kpi-lbl">Total Received</div>
+                        <div class="kpi-val kpi-val-emerald">₹{{ number_format($totalReceivedAll ?? 0, 2) }}</div>
+                        <p class="kpi-sub">Recv. Amt + GST</p>
                     </div>
-                    <h4 class="card-title mb-1 text-success">₹{{ number_format($totalReceivedAll ?? 0, 2) }}</h4>
-                    <p class="mb-0 text-muted small">Recv. Amt + GST</p>
+                    <span class="kpi-icon-box kpi-icon-emerald"><i class="bx bx-check-double"></i></span>
                 </div>
             </div>
         </div>
-        <div class="col-md-3 col-sm-6 col-12">
-            @php
-                $netOut = $netOutstandingAll ?? 0.0;
-                $cardClass = $netOut > 0 ? 'bg-label-danger' : 'bg-label-success';
-                $textClass = $netOut > 0 ? 'text-danger' : 'text-success';
-            @endphp
-            <div class="card border-0 shadow-sm metric-card {{ $cardClass }} h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="fw-semibold {{ $textClass }}">Net Outstanding</span>
-                        <i class="bx bx-wallet fs-4 {{ $textClass }}"></i>
+        <div class="col-xl col-md-6 col-sm-12 col-12">
+            @php $netOut = $netOutstandingAll ?? 0.0; @endphp
+            <div class="erp-kpi-card {{ $netOut > 0 ? 'kpi-danger' : 'kpi-emerald' }}">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="kpi-lbl">Net Outstanding</div>
+                        <div class="kpi-val {{ $netOut > 0 ? 'kpi-val-danger' : 'kpi-val-emerald' }}">₹{{ number_format($netOut, 2) }}</div>
+                        <p class="kpi-sub">Pending from Customers</p>
                     </div>
-                    <h4 class="card-title mb-1 {{ $textClass }}">₹{{ number_format($netOut, 2) }}</h4>
-                    <p class="mb-0 text-muted small">Pending from Customers</p>
+                    <span class="kpi-icon-box {{ $netOut > 0 ? 'kpi-icon-danger' : 'kpi-icon-emerald' }}"><i class="bx bx-wallet"></i></span>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Filters Section -->
-    <div class="card shadow-sm border-0 mb-4">
-        <div class="card-header border-bottom py-3">
-            <h6 class="mb-0 fw-bold"><i class="bx bx-filter-alt me-1"></i> Filter Records</h6>
+    <!-- Filters Section (Collapsible) -->
+    <div class="fuel-filter-card mb-3">
+        <div class="billing-card-subheader d-flex justify-content-between align-items-center">
+            <button type="button" class="billing-collapse-btn" data-bs-toggle="collapse" data-bs-target="#collapseSalesFilter" aria-expanded="true" aria-controls="collapseSalesFilter">
+                <span class="billing-sec-title"><i class="bx bx-filter-alt me-1"></i> Filter Records</span>
+                <i class="bx bx-chevron-down fs-5"></i>
+            </button>
         </div>
-        <div class="card-body mt-3">
-            <form method="GET" action="{{ route('admin.reports.sales-ledger') }}" class="row g-3" id="salesLedgerFilterForm">
-                @if(auth()->user()->isSuperAdmin())
-                <div class="col-md-3 col-sm-6">
-                    <label class="form-label small fw-bold">Company</label>
-                    <select name="company_id" class="form-select">
-                        <option value="all">All Companies</option>
-                        @foreach($companies as $company)
-                        <option value="{{ $company->id }}" {{ request('company_id') == $company->id ? 'selected' : '' }}>{{ $company->name }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                @endif
-                <div class="col-md-3 col-sm-6">
-                    <label class="form-label small fw-bold">Branch</label>
-                    <select name="branch_id" class="form-select">
-                        <option value="">All Branches</option>
-                        @foreach($branches as $branch)
-                        <option value="{{ $branch->id }}" {{ request('branch_id') == $branch->id ? 'selected' : '' }}>{{ $branch->name }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="col-md-3 col-sm-6">
-                    <label class="form-label small fw-bold">Consigner</label>
-                    <select name="consignor_id" class="form-select">
-                        <option value="">All Consigners</option>
-                        @foreach($consignors as $consignor)
-                        <option value="{{ $consignor->id }}" {{ request('consignor_id') == $consignor->id ? 'selected' : '' }}>{{ $consignor->name }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="col-md-3 col-sm-6">
-                    <label class="form-label small fw-bold">Bill Number</label>
-                    <input type="text" name="bill_number" class="form-control" value="{{ request('bill_number') }}" placeholder="Search by Bill No or Case ID">
-                </div>
-                <div class="col-md-3 col-sm-6">
-                    <label class="form-label small fw-bold">E-Invoice / EE-Invoice No</label>
-                    <input type="text" name="e_invoice_no" class="form-control" value="{{ request('e_invoice_no') }}" placeholder="Search by E-Invoice or EE-Invoice">
-                </div>
-                <div class="col-md-3 col-sm-6">
-                    <label class="form-label small fw-bold">Case ID / Case Number</label>
-                    <input type="text" name="case_id" class="form-control" value="{{ request('case_id') }}" placeholder="Search by Case ID">
-                </div>
-                <div class="col-md-3 col-sm-6">
-                    <label class="form-label small fw-bold">Bill To</label>
-                    <input type="text" name="bill_to" class="form-control" value="{{ request('bill_to') }}" placeholder="Search by Bill To">
-                </div>
-                <div class="col-md-3 col-sm-6">
-                    <label class="form-label small fw-bold">Status</label>
-                    <select name="status" class="form-select">
-                        <option value="">All</option>
-                        <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>Pending</option>
-                        <option value="paid" {{ request('status') == 'paid' ? 'selected' : '' }}>Paid</option>
-                        <option value="cancelled" {{ request('status') == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
-                    </select>
-                </div>
-                <div class="col-md-3 col-sm-6">
-                    <label class="form-label small fw-bold">Receiving Amount</label>
-                    <select name="receiving_amount_status" class="form-select">
-                        <option value="">All</option>
-                        <option value="paid" {{ request('receiving_amount_status') == 'paid' ? 'selected' : '' }}>Paid</option>
-                        <option value="unpaid" {{ request('receiving_amount_status') == 'unpaid' ? 'selected' : '' }}>Unpaid</option>
-                    </select>
-                </div>
-                <div class="col-md-3 col-sm-6">
-                    <label class="form-label small fw-bold">Receiving GST</label>
-                    <select name="receiving_gst_status" class="form-select">
-                        <option value="">All</option>
-                        <option value="paid" {{ request('receiving_gst_status') == 'paid' ? 'selected' : '' }}>Paid</option>
-                        <option value="unpaid" {{ request('receiving_gst_status') == 'unpaid' ? 'selected' : '' }}>Unpaid</option>
-                    </select>
-                </div>
-                <div class="col-md-3 col-sm-6">
-                    <label class="form-label small fw-bold">From Date</label>
-                    <input type="date" name="date_from" class="form-control" value="{{ request('date_from') }}">
-                </div>
-                <div class="col-md-3 col-sm-6">
-                    <label class="form-label small fw-bold">To Date</label>
-                    <input type="date" name="date_to" class="form-control" value="{{ request('date_to') }}">
-                </div>
-                <div class="col-md-3 col-sm-6">
-                    <label class="form-label small fw-bold">Date Sort</label>
-                    <select name="date_sort" class="form-select">
-                        <option value="latest" {{ request('date_sort', 'latest') == 'latest' ? 'selected' : '' }}>Latest to Oldest</option>
-                        <option value="oldest" {{ request('date_sort') == 'oldest' ? 'selected' : '' }}>Oldest to Latest</option>
-                    </select>
-                </div>
-                <div class="col-md-3 col-sm-6 d-flex align-items-end">
-                    <div class="d-flex gap-2 w-100">
-                        <button type="submit" class="btn btn-primary w-50"><i class="bx bx-search me-1"></i> Apply</button>
-                        <a href="{{ route('admin.reports.sales-ledger') }}" class="btn btn-outline-secondary w-50"><i class="bx bx-refresh me-1"></i> Reset</a>
+        <div class="collapse show" id="collapseSalesFilter">
+            <div class="card-body py-2 px-3">
+                <form method="GET" action="{{ route('admin.reports.sales-ledger') }}" class="row g-2 align-items-end" id="salesLedgerFilterForm">
+                    @if(auth()->user()->isSuperAdmin())
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <label class="form-label">Company</label>
+                        <select name="company_id" class="form-select form-select-sm">
+                            <option value="all">All Companies</option>
+                            @foreach($companies as $company)
+                            <option value="{{ $company->id }}" {{ request('company_id') == $company->id ? 'selected' : '' }}>{{ $company->name }}</option>
+                            @endforeach
+                        </select>
                     </div>
-                </div>
-            </form>
+                    @endif
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <label class="form-label">Branch</label>
+                        <select name="branch_id" class="form-select form-select-sm">
+                            <option value="">All Branches</option>
+                            @foreach($branches as $branch)
+                            <option value="{{ $branch->id }}" {{ request('branch_id') == $branch->id ? 'selected' : '' }}>{{ $branch->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <label class="form-label">Consigner</label>
+                        <select name="consignor_id" class="form-select form-select-sm">
+                            <option value="">All Consigners</option>
+                            @foreach($consignors as $consignor)
+                            <option value="{{ $consignor->id }}" {{ request('consignor_id') == $consignor->id ? 'selected' : '' }}>{{ $consignor->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <label class="form-label">Bill Number</label>
+                        <input type="text" name="bill_number" class="form-control form-control-sm" value="{{ request('bill_number') }}" placeholder="Search Bill No or Case ID">
+                    </div>
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <label class="form-label">E-Invoice / EE-Invoice</label>
+                        <input type="text" name="e_invoice_no" class="form-control form-control-sm" value="{{ request('e_invoice_no') }}" placeholder="Search E-Invoice or EE-Invoice">
+                    </div>
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <label class="form-label">Case ID / Number</label>
+                        <input type="text" name="case_id" class="form-control form-control-sm" value="{{ request('case_id') }}" placeholder="Search Case ID">
+                    </div>
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <label class="form-label">Bill To</label>
+                        <input type="text" name="bill_to" class="form-control form-control-sm" value="{{ request('bill_to') }}" placeholder="Search Bill To">
+                    </div>
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <label class="form-label">Status</label>
+                        <select name="status" class="form-select form-select-sm">
+                            <option value="">All</option>
+                            <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>Pending</option>
+                            <option value="paid" {{ request('status') == 'paid' ? 'selected' : '' }}>Paid</option>
+                            <option value="cancelled" {{ request('status') == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="col-lg-2 col-md-4 col-sm-6">
+                        <label class="form-label">Receiving Amt</label>
+                        <select name="receiving_amount_status" class="form-select form-select-sm">
+                            <option value="">All</option>
+                            <option value="paid" {{ request('receiving_amount_status') == 'paid' ? 'selected' : '' }}>Paid</option>
+                            <option value="unpaid" {{ request('receiving_amount_status') == 'unpaid' ? 'selected' : '' }}>Unpaid</option>
+                        </select>
+                    </div>
+                    <div class="col-lg-2 col-md-4 col-sm-6">
+                        <label class="form-label">Receiving GST</label>
+                        <select name="receiving_gst_status" class="form-select form-select-sm">
+                            <option value="">All</option>
+                            <option value="paid" {{ request('receiving_gst_status') == 'paid' ? 'selected' : '' }}>Paid</option>
+                            <option value="unpaid" {{ request('receiving_gst_status') == 'unpaid' ? 'selected' : '' }}>Unpaid</option>
+                        </select>
+                    </div>
+                    <div class="col-lg-2 col-md-4 col-sm-6">
+                        <label class="form-label">From Date</label>
+                        <input type="date" name="date_from" class="form-control form-control-sm" value="{{ request('date_from') }}">
+                    </div>
+                    <div class="col-lg-2 col-md-4 col-sm-6">
+                        <label class="form-label">To Date</label>
+                        <input type="date" name="date_to" class="form-control form-control-sm" value="{{ request('date_to') }}">
+                    </div>
+                    <div class="col-lg-2 col-md-4 col-sm-6">
+                        <label class="form-label">Date Sort</label>
+                        <select name="date_sort" class="form-select form-select-sm">
+                            <option value="latest" {{ request('date_sort', 'latest') == 'latest' ? 'selected' : '' }}>Latest to Oldest</option>
+                            <option value="oldest" {{ request('date_sort') == 'oldest' ? 'selected' : '' }}>Oldest to Latest</option>
+                        </select>
+                    </div>
+                    <div class="col-lg-2 col-md-8 col-sm-12 d-flex gap-2">
+                        <button type="submit" class="btn btn-filter-apply flex-grow-1"><i class="bx bx-search me-1"></i> Apply</button>
+                        <a href="{{ route('admin.reports.sales-ledger') }}" class="btn btn-outline-secondary btn-filter-reset px-2" title="Reset"><i class="bx bx-refresh"></i></a>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
 
@@ -256,41 +261,41 @@
         $hasInvoiceQuery = request()->filled('bill_number') || request()->filled('case_id') || request()->filled('e_invoice_no') || request()->filled('ee_invoice_no') || request()->filled('bill_to') || request()->filled('status') || request()->filled('receiving_amount_status') || request()->filled('receiving_gst_status') || request()->filled('page');
     @endphp
     <!-- Tabs Layout -->
-    <div class="card shadow-sm border-0">
-        <div class="card-header p-0">
-            <ul class="nav nav-tabs nav-tabs-custom border-bottom" id="salesLedgerTabs" role="tablist">
+    <div class="fuel-tabs-card">
+        <div class="fuel-tabs-header">
+            <ul class="nav nav-tabs nav-tabs-custom" id="salesLedgerTabs" role="tablist">
                 <li class="nav-item">
                     <button class="nav-link {{ $hasInvoiceQuery ? '' : 'active' }}" id="branch-overview-tab" data-bs-toggle="tab" data-bs-target="#branch-overview" type="button" role="tab">
-                        <i class="bx bx-buildings me-1"></i> Branch Overview (Outstanding Report)
+                        <i class="bx bx-buildings me-1"></i> Branch Overview
                     </button>
                 </li>
                 <li class="nav-item">
                     <button class="nav-link {{ $hasInvoiceQuery ? 'active' : '' }}" id="sales-ledger-tab" data-bs-toggle="tab" data-bs-target="#sales-ledger" type="button" role="tab">
-                        <i class="bx bx-book-open me-1"></i> Sales Ledger (Bills & Invoices)
+                        <i class="bx bx-book-open me-1"></i> Sales Ledger (Bills &amp; Invoices)
                     </button>
                 </li>
                 <li class="nav-item">
                     <button class="nav-link" id="payment-logs-tab" data-bs-toggle="tab" data-bs-target="#payment-logs" type="button" role="tab">
-                        <i class="bx bx-credit-card me-1"></i> Payment Logs (Receiving History)
+                        <i class="bx bx-credit-card me-1"></i> Payment Logs
                     </button>
                 </li>
             </ul>
         </div>
-        <div class="card-body">
+        <div class="card-body p-0">
             <div class="tab-content p-0">
                 <!-- TAB 1: Branch Overview (Outstanding Report) -->
                 <div class="tab-pane fade {{ $hasInvoiceQuery ? '' : 'show active' }}" id="branch-overview" role="tabpanel">
-                    <div class="alert alert-info border-0 shadow-sm d-flex align-items-center mb-3">
-                        <i class="bx bx-info-circle me-2 fs-4"></i>
+                    <div class="erp-ledger-note d-flex align-items-center m-3 mb-2">
+                        <i class="bx bx-info-circle me-2 fs-5 erp-pump-name"></i>
                         <span>This report provides a branch-wise calculation of total receivable amount, GST, received amounts, and outstanding balances.</span>
                     </div>
 
-                    <div class="table-responsive text-nowrap">
-                        <table class="table table-hover align-middle table-sm">
-                            <thead class="table-light">
+                    <div class="fuel-table-wrap">
+                        <table class="table table-hover align-middle fuel-table billing-create-table text-nowrap">
+                            <thead>
                                 <tr>
                                     <th>S.No</th>
-                                    <th class="text-center" style="width: 110px;">Action</th>
+                                    <th class="text-center th-actions-md">Action</th>
                                     <th>Company</th>
                                     <th>Branch Name</th>
                                     <th class="text-center">Total Bills</th>
@@ -360,18 +365,18 @@
 
                 <!-- TAB 2: Sales Ledger (Bills & Invoices) -->
                 <div class="tab-pane fade {{ $hasInvoiceQuery ? 'show active' : '' }}" id="sales-ledger" role="tabpanel">
-                    <div class="table-responsive text-nowrap">
-                        <table class="table table-hover table-sm align-middle">
-                            <thead class="table-light">
+                    <div class="fuel-table-wrap text-nowrap">
+                        <table class="table table-hover align-middle fuel-table billing-create-table">
+                            <thead>
                                 <tr>
                                     <th>S.No</th>
                                     @if(auth()->user()->can('edit sales ledger') || auth()->user()->isSuperAdmin())
-                                    <th class="text-center" style="width: 110px;">Action</th>
+                                    <th class="text-center th-actions-md">Action</th>
                                     @endif
                                     <th>
-                                        <a href="{{ request()->fullUrlWithQuery(['date_sort' => request('date_sort') === 'oldest' ? 'latest' : 'oldest']) }}#sales-ledger" class="text-dark text-decoration-none d-inline-flex align-items-center gap-1">
+                                        <a href="{{ request()->fullUrlWithQuery(['date_sort' => request('date_sort') === 'oldest' ? 'latest' : 'oldest']) }}#sales-ledger" class="text-white text-decoration-none d-inline-flex align-items-center gap-1">
                                             Date
-                                            <i class="bx {{ request('date_sort') === 'oldest' ? 'bx-sort-up text-primary' : 'bx-sort-down text-primary' }}"></i>
+                                            <i class="bx {{ request('date_sort') === 'oldest' ? 'bx-sort-up' : 'bx-sort-down' }} erp-sort-icon"></i>
                                         </a>
                                     </th>
                                     <th>Company</th>
@@ -379,7 +384,7 @@
                                     <th>Bill No (Edit)</th>
                                     <th>Case ID</th>
                                     <th>Bill To</th>
-                                    <th class="text-end">Total Amt<br><small class="text-muted">(w/o GST)</small></th>
+                                    <th class="text-end">Total Amt (w/o GST)</th>
                                     <th class="text-end">GST</th>
                                     <th class="text-end">TDS</th>
                                     <th class="text-end">Deduction</th>
@@ -465,14 +470,14 @@
                                             </div>
                                             @if(!empty($invoice->effective_e_invoice_no))
                                                 <div class="mt-1">
-                                                    <span class="badge bg-label-secondary" style="font-size: 0.72rem;" title="E-Invoice Number">
+                                                    <span class="badge bg-label-secondary inv-sub-no" title="E-Invoice Number">
                                                         <i class="bx bx-file me-1"></i>E-Inv: {{ $invoice->effective_e_invoice_no }}
                                                     </span>
                                                 </div>
                                             @endif
                                             @if(!empty($invoice->ee_invoice_no))
                                                 <div class="mt-1">
-                                                    <span class="badge bg-label-warning text-dark" style="font-size: 0.72rem;" title="EE Invoice Number">
+                                                    <span class="badge bg-label-warning text-dark inv-sub-no" title="EE Invoice Number">
                                                         <i class="bx bx-receipt me-1"></i>EE-Inv: {{ $invoice->ee_invoice_no }}
                                                     </span>
                                                 </div>
@@ -528,13 +533,13 @@
 
                 <!-- TAB 3: Payment Logs (Receiving History) -->
                 <div class="tab-pane fade" id="payment-logs" role="tabpanel">
-                    <div class="table-responsive text-nowrap">
-                        <table class="table table-hover table-sm align-middle">
-                            <thead class="table-light">
+                    <div class="fuel-table-wrap text-nowrap">
+                        <table class="table table-hover align-middle fuel-table billing-create-table">
+                            <thead>
                                 <tr>
                                     <th>#</th>
                                     @if(auth()->user()->can('edit sales ledger') || auth()->user()->isSuperAdmin())
-                                    <th class="text-center" style="width: 90px;">Action</th>
+                                    <th class="text-center th-actions-sm">Action</th>
                                     @endif
                                     <th>Date</th>
                                     <th>Bill No</th>
@@ -603,12 +608,12 @@
         <form id="editBillForm" action="" method="POST">
             @csrf
             @method('PUT')
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title"><i class="bx bx-edit me-1 text-primary"></i> Edit Bill Details</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-content border-0 shadow-lg erp-modal-content">
+                <div class="modal-header erp-modal-header">
+                    <h5 class="modal-title text-white fw-bold erp-modal-title"><i class="bx bx-edit me-1 erp-sort-icon"></i> Edit Bill Details</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body">
+                <div class="modal-body erp-modal-body p-4">
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label">Bill Number <span class="text-danger">*</span></label>
@@ -688,12 +693,12 @@
     <div class="modal-dialog modal-lg" role="document">
         <form action="{{ route('admin.reports.sales-ledger.receive') }}" method="POST">
             @csrf
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title"><i class="bx bx-rupee me-1 text-success"></i> Receive Amount</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-content border-0 shadow-lg erp-modal-content">
+                <div class="modal-header erp-modal-header">
+                    <h5 class="modal-title text-white fw-bold erp-modal-title"><i class="bx bx-rupee me-1 erp-sort-icon"></i> Receive Amount</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body">
+                <div class="modal-body erp-modal-body p-4">
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label">Date <span class="text-danger">*</span></label>
@@ -777,12 +782,12 @@
         <form id="editReceivingForm" action="" method="POST">
             @csrf
             @method('PUT')
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title"><i class="bx bx-edit me-1 text-primary"></i> Edit Receive Amount</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-content border-0 shadow-lg erp-modal-content">
+                <div class="modal-header erp-modal-header">
+                    <h5 class="modal-title text-white fw-bold erp-modal-title"><i class="bx bx-edit me-1 erp-sort-icon"></i> Edit Receive Amount</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body">
+                <div class="modal-body erp-modal-body p-4">
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label">Date <span class="text-danger">*</span></label>
