@@ -5,38 +5,38 @@
 			min-height: 58px !important;
 			height: 58px !important;
 			padding: 0 1rem !important;
-			background: linear-gradient(90deg, rgba(6, 46, 57, 0.04) 0%, #ffffff 30%, #ffffff 72%, rgba(253, 85, 35, 0.06) 100%) !important;
-			backdrop-filter: blur(12px);
-			border: 1px solid #E2E8F0 !important;
+			background:
+				radial-gradient(circle at 92% 20%, rgba(253, 85, 35, 0.18) 0%, transparent 32%),
+				linear-gradient(90deg, #041E25 0%, #062E39 52%, #0A4150 100%) !important;
+			border: 1px solid rgba(255, 255, 255, 0.09) !important;
 			border-radius: 11px !important;
-			box-shadow: 0 2px 6px rgba(6, 46, 57, 0.05), 0 8px 20px rgba(6, 46, 57, 0.05) !important;
+			box-shadow: 0 4px 18px rgba(4, 30, 37, 0.18) !important;
 			position: relative;
 			overflow: visible;
 		}
 		.admin-header::before {
 			content: "";
 			position: absolute;
-			top: 0;
+			bottom: 0;
 			left: 16px;
 			right: 16px;
-			height: 2.5px;
-			border-radius: 0 0 4px 4px;
-			background: linear-gradient(90deg, #062E39 0%, #0E5A6D 55%, #FD5523 100%);
+			height: 2px;
+			border-radius: 2px;
+			background: linear-gradient(90deg, transparent 0%, rgba(253, 85, 35, 0.7) 50%, transparent 100%);
 			pointer-events: none;
 		}
 		.erp-hdr-toggle {
 			width: 36px;
 			height: 36px;
 			border-radius: 9px;
-			background: linear-gradient(135deg, #062E39 0%, #0A4150 100%);
-			border: none;
+			background: rgba(255, 255, 255, 0.1);
+			border: 1px solid rgba(255, 255, 255, 0.16);
 			color: #ffffff !important;
 			display: inline-flex;
 			align-items: center;
 			justify-content: center;
 			transition: all 0.16s ease;
 			padding: 0 !important;
-			box-shadow: 0 3px 8px rgba(6, 46, 57, 0.22);
 		}
 		.erp-hdr-toggle .bx-menu {
 			color: #ffffff !important;
@@ -44,7 +44,8 @@
 		}
 		.erp-hdr-toggle:hover {
 			background: linear-gradient(135deg, #FD5523 0%, #FF7043 100%);
-			box-shadow: 0 4px 12px rgba(253, 85, 35, 0.32);
+			border-color: #FD5523;
+			box-shadow: 0 4px 12px rgba(253, 85, 35, 0.35);
 			transform: translateY(-1px);
 		}
 		.erp-hdr-toggle:hover .bx-menu {
@@ -56,35 +57,35 @@
 			gap: 0.45rem;
 			height: 35px;
 			padding: 0 0.8rem;
-			background: rgba(253, 85, 35, 0.09);
-			border: 1px solid rgba(253, 85, 35, 0.24);
+			background: rgba(255, 255, 255, 0.08);
+			border: 1px solid rgba(255, 255, 255, 0.14);
 			border-radius: 8px;
 			font-size: 0.8rem;
-			font-weight: 700;
-			color: #062E39;
+			font-weight: 600;
+			color: #F1F5F9;
 		}
 		.erp-hdr-date i {
-			color: #FD5523;
+			color: #FF784E;
 			font-size: 1rem;
 		}
 		.erp-branch-pill {
 			display: inline-flex;
 			align-items: center;
 			height: 35px;
-			background: rgba(6, 46, 57, 0.06);
-			border: 1px solid rgba(6, 46, 57, 0.18);
+			background: rgba(255, 255, 255, 0.09);
+			border: 1px solid rgba(255, 255, 255, 0.16);
 			border-radius: 8px;
 			padding: 0 0.5rem 0 0.7rem;
 			gap: 0.35rem;
 			transition: all 0.15s ease;
 		}
 		.erp-branch-pill:focus-within {
-			background: #ffffff;
-			border-color: #062E39;
-			box-shadow: 0 0 0 3px rgba(6, 46, 57, 0.1);
+			background: rgba(255, 255, 255, 0.14);
+			border-color: #FD5523;
+			box-shadow: 0 0 0 3px rgba(253, 85, 35, 0.2);
 		}
 		.erp-branch-pill i {
-			color: #062E39;
+			color: #FF784E;
 			font-size: 1rem;
 			flex-shrink: 0;
 		}
@@ -93,18 +94,23 @@
 			background-color: transparent !important;
 			box-shadow: none !important;
 			font-size: 0.8rem;
-			font-weight: 700;
-			color: #062E39;
+			font-weight: 600;
+			color: #FFFFFF !important;
 			padding: 0 1.65rem 0 0.2rem !important;
 			height: 33px;
 			cursor: pointer;
 			width: auto !important;
 			min-width: 115px;
 			max-width: 200px;
+			background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23CBD5E1' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e") !important;
+		}
+		.erp-branch-pill select option {
+			color: #0F172A;
+			background: #FFFFFF;
 		}
 		.erp-quick-btn {
 			height: 34px;
-			padding: 0 0.8rem;
+			padding: 0 0.85rem;
 			border-radius: 8px;
 			font-size: 0.78rem;
 			font-weight: 600;
@@ -118,40 +124,44 @@
 		.erp-quick-btn-orange {
 			background: linear-gradient(135deg, #FD5523 0%, #FF7043 100%);
 			color: #ffffff !important;
-			box-shadow: 0 3px 10px rgba(253, 85, 35, 0.25);
+			box-shadow: 0 3px 10px rgba(253, 85, 35, 0.35);
 		}
 		.erp-quick-btn-orange:hover {
-			box-shadow: 0 5px 14px rgba(253, 85, 35, 0.36);
+			box-shadow: 0 5px 14px rgba(253, 85, 35, 0.45);
 			transform: translateY(-1px);
 			color: #ffffff !important;
 		}
 		.erp-quick-btn-teal {
-			background: rgba(6, 46, 57, 0.07);
-			border: 1px solid rgba(6, 46, 57, 0.16);
-			color: #062E39 !important;
+			background: rgba(255, 255, 255, 0.1);
+			border: 1px solid rgba(255, 255, 255, 0.18);
+			color: #FFFFFF !important;
 		}
 		.erp-quick-btn-teal:hover {
-			background: #062E39;
-			color: #ffffff !important;
-			border-color: #062E39;
+			background: rgba(255, 255, 255, 0.18);
+			color: #FFFFFF !important;
+			border-color: rgba(255, 255, 255, 0.3);
 		}
 		.erp-hdr-icon-btn {
 			width: 36px;
 			height: 36px;
 			border-radius: 9px;
-			background: rgba(6, 46, 57, 0.07);
-			border: 1px solid rgba(6, 46, 57, 0.15);
-			color: #062E39 !important;
+			background: rgba(255, 255, 255, 0.09);
+			border: 1px solid rgba(255, 255, 255, 0.16);
+			color: #FFFFFF !important;
 			display: inline-flex;
 			align-items: center;
 			justify-content: center;
 			transition: all 0.15s ease;
 			padding: 0 !important;
 		}
+		.erp-hdr-icon-btn i,
+		.erp-hdr-icon-btn .bx-bell {
+			color: #FFFFFF !important;
+		}
 		.erp-hdr-icon-btn:hover {
-			background: rgba(253, 85, 35, 0.12);
-			border-color: rgba(253, 85, 35, 0.35);
-			color: #FD5523 !important;
+			background: rgba(253, 85, 35, 0.22);
+			border-color: rgba(253, 85, 35, 0.5);
+			color: #FFFFFF !important;
 		}
 		.erp-user-pill {
 			display: inline-flex;
@@ -159,15 +169,14 @@
 			gap: 0.55rem;
 			height: 38px;
 			padding: 3px 12px 3px 4px !important;
-			background: linear-gradient(135deg, #062E39 0%, #0A4150 100%);
-			border: 1px solid #062E39;
+			background: rgba(255, 255, 255, 0.11);
+			border: 1px solid rgba(255, 255, 255, 0.18);
 			border-radius: 999px;
-			box-shadow: 0 3px 10px rgba(6, 46, 57, 0.18);
 			transition: all 0.16s ease;
 		}
 		.erp-user-pill:hover {
-			background: linear-gradient(135deg, #083846 0%, #0d5062 100%);
-			box-shadow: 0 4px 14px rgba(6, 46, 57, 0.25);
+			background: rgba(255, 255, 255, 0.18);
+			border-color: rgba(255, 255, 255, 0.28);
 		}
 		.erp-user-pill .avatar {
 			width: 30px;
