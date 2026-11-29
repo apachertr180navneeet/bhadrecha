@@ -776,6 +776,15 @@
             </li>
         @endcan
 
+        @if(auth()->check() && auth()->user()->hasRole('Super Admin'))
+            <li class="menu-item {{ request()->is('admin/two-factor*') ? 'active' : '' }}">
+                <a href="{{ route('admin.two-factor.index') }}" class="menu-link">
+                    <i class="menu-icon tf-icons bx bx-lock-alt"></i>
+                    <div data-i18n="2FA Security">2FA Security</div>
+                </a>
+            </li>
+        @endif
+
         <!-- Document Management Section -->
         @canany(['view documents', 'upload documents', 'manage categories', 'manage folders', 'view document reports', 'view activity', 'manage document trash'])
             <li class="menu-divider"></li>

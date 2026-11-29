@@ -23,6 +23,10 @@ class User extends Authenticatable implements JWTSubject
         'email',
         'phone',
         'password',
+        'google2fa_secret',
+        'two_factor_enabled',
+        'two_factor_enabled_at',
+        'two_factor_enabled_by',
         'role',
         'status',
         'address',
@@ -55,11 +59,14 @@ class User extends Authenticatable implements JWTSubject
     protected $hidden = [
         'password',
         'remember_token',
+        'google2fa_secret',
     ];
 
     protected $casts = [
         'email_verified_at' => 'datetime',
         'phone_verified_at' => 'datetime',
+        'two_factor_enabled' => 'boolean',
+        'two_factor_enabled_at' => 'datetime',
     ];
 
     public function getJWTIdentifier()
@@ -160,6 +167,25 @@ class User extends Authenticatable implements JWTSubject
     public function advances()
     {
         return $this->hasMany(EmployeeAdvance::class, 'user_id');
+    }
+
+    public function isTrueSuperAdmin(): bool
+    {
+        try {
+            return $this->hasRole('Super Admin');
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    public function hasTwoFactorEnabled(): bool
+    {
+        return (bool) $this->two_factor_enabled && !empty($this->google2fa_secret);
+    }
+
+    public function twoFactorEnabledByUser()
+    {
+        return $this->belongsTo(User::class, 'two_factor_enabled_by');
     }
 
     public function isSuperAdmin()

@@ -10,6 +10,7 @@ use App\Models\City;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
 use Mail, DB, Hash, Validator, Session, File,Exception;
+use PragmaRX\Google2FA\Google2FA;
 
 class AdminAuthController extends Controller
 {
@@ -55,6 +56,12 @@ class AdminAuthController extends Controller
                 $user = Auth::user();
 
                 if (in_array($user->role, ['admin', 'user']) || $user->roles->count() > 0) {
+                    if ($user->hasTwoFactorEnabled()) {
+                        Auth::logout();
+                        session(['2fa_user_id' => $user->id]);
+                        return redirect()->route('admin.2fa.verify');
+                    }
+
                     $user->last_login_at = now();
                     $user->save();
 
@@ -74,6 +81,67 @@ class AdminAuthController extends Controller
         catch(Exception $e){
             return back()->with("error", $e->getMessage());
         }
+    }
+
+    public function showTwoFactorForm()
+    {
+        $userId = session('2fa_user_id');
+        if (!$userId) {
+            return redirect()->route('admin.login')->with('error', 'Please login first.');
+        }
+
+        $user = User::find($userId);
+        if (!$user || !$user->hasTwoFactorEnabled()) {
+            session()->forget('2fa_user_id');
+            return redirect()->route('admin.login')->with('error', 'Two-factor authentication is not configured.');
+        }
+
+        return view('admin.auth.two-factor-verify', compact('user'));
+    }
+
+    public function verifyTwoFactor(Request $request)
+    {
+        $userId = session('2fa_user_id');
+        if (!$userId) {
+            return redirect()->route('admin.login')->with('error', 'Your login session expired. Please sign in again.');
+        }
+
+        $request->validate([
+            'one_time_password' => 'required|digits:6',
+        ]);
+
+        $user = User::find($userId);
+        if (!$user || !$user->hasTwoFactorEnabled()) {
+            session()->forget('2fa_user_id');
+            return redirect()->route('admin.login')->with('error', 'Account not found or 2FA disabled.');
+        }
+
+        $secret = TwoFactorController::decryptSecret($user->google2fa_secret);
+        $google2fa = new Google2FA();
+
+        if (!$secret || !$google2fa->verifyKey($secret, $request->one_time_password)) {
+            return back()->with('error', 'Invalid 6-digit Google Authenticator code. Please try again.');
+        }
+
+        session()->forget('2fa_user_id');
+        Auth::login($user);
+
+        $user->last_login_at = now();
+        $user->save();
+
+        session([
+            'current_company_id' => $user->company_id,
+            'current_branch_id' => $user->branch_id,
+            '2fa_verified' => true,
+        ]);
+
+        return redirect()->route('admin.dashboard')->with('success', 'Welcome to your dashboard.');
+    }
+
+    public function cancelTwoFactor()
+    {
+        session()->forget('2fa_user_id');
+        return redirect()->route('admin.login');
     }
 
     public function showForgetPasswordForm()
