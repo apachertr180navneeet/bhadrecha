@@ -32,7 +32,11 @@
         "psr-4": {
             "App\\": "app/",
             "Database\\Factories\\": "database/factories/",
-            "Database\\Seeders\\": "database/seeders/"
+            "Database\\Seeders\\": "database/seeders/",
+            "PragmaRX\\Google2FA\\": "vendor/pragmarx/google2fa/src/",
+            "BaconQrCode\\": "vendor/bacon/bacon-qr-code/src/",
+            "ParagonIE\\ConstantTime\\": "vendor/paragonie/constant_time_encoding/src/",
+            "DASPRiD\\Enum\\": "vendor/dasprid/enum/src/"
         }
     },
     "autoload-dev": {
