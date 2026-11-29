@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 48" fill="none">
+  <!-- Emblem -->
+  <rect x="2" y="4" width="40" height="40" rx="10" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.18)" stroke-width="1.2"/>
+  <path d="M12 16H25C28.3137 16 31 18.6863 31 22V22C31 25.3137 28.3137 28 25 28H12V16Z" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M12 28H26.5C29.5376 28 32 30.2386 32 33V33" stroke="#FD5523" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M23 11L34 22L23 33" stroke="#FD5523" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="15" cy="33" r="2.2" fill="#FFFFFF"/>
+  <circle cx="28" cy="33" r="2.2" fill="#FD5523"/>
+
+  <!-- Wordmark -->
+  <text x="52" y="25" font-family="'Plus Jakarta Sans', 'Inter', 'Segoe UI', sans-serif" font-size="19" font-weight="800" letter-spacing="-0.4" fill="#FFFFFF">Bhadrecha</text>
+  <rect x="52" y="31" width="14" height="2.4" rx="1.2" fill="#FD5523"/>
+  <text x="70" y="36" font-family="'Plus Jakarta Sans', 'Inter', 'Segoe UI', sans-serif" font-size="9.5" font-weight="700" letter-spacing="2.2" fill="#94A3B8">LOGISTICS</text>
+</svg>
