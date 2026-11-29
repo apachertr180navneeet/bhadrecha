@@ -10244,3 +10244,57 @@ a.erp-tb-dd-opt.active i {
 
 .erp-logo-preview { max-height: 80px; }
 .erp-sign-preview { max-height: 60px; }
+
+/* ===== Bill Format Tabs & Field Chips ===== */
+.erp-format-tabs {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 0.3rem;
+    display: inline-flex;
+    gap: 0.3rem;
+}
+.erp-format-tabs .nav-link {
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #475569;
+    padding: 0.4rem 0.9rem;
+}
+.erp-format-tabs .nav-link.active {
+    background: linear-gradient(135deg, #041E25 0%, #062E39 100%) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 2px 6px rgba(4, 30, 37, 0.22);
+}
+.erp-field-chip {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.38rem 0.6rem;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    background: #FFFFFF;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+    margin-bottom: 0;
+}
+.erp-field-chip:hover {
+    border-color: #062E39;
+    background: #F8FAFC;
+}
+.erp-field-chip:has(input:checked) {
+    border-color: #FD5523;
+    background: rgba(253, 85, 35, 0.06);
+}
+.erp-field-chip .form-check-input {
+    margin: 0;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+.erp-field-chip-label {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: #1E293B;
+    line-height: 1.2;
+    cursor: pointer;
+}
