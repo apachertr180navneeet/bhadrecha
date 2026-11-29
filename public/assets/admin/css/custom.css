@@ -7400,3 +7400,14 @@ body { background: var(--bs-body-bg) !important; }
     color: #FD5523;
     font-weight: 700;
 }
+.billing-table thead th,
+.billing-table tbody td {
+    padding: 0.52rem 0.55rem !important;
+    font-size: 0.79rem;
+}
+.billing-party-cell {
+    max-width: 155px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}

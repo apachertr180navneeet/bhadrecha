@@ -30,11 +30,11 @@
     <div class="fuel-filter-card mb-3">
         <div class="card-body py-2 px-3">
             <form method="GET" action="{{ route('admin.transport.billing') }}" class="row g-2 align-items-end">
-                <div class="col-lg-3 col-md-4 col-sm-6">
+                <div class="col-xl-3 col-lg-4 col-md-6">
                     <label class="form-label">Search</label>
                     <input type="text" name="search" class="form-control form-control-sm" placeholder="LR No, PO No, Consignor, Consignee..." value="{{ request('search') }}">
                 </div>
-                <div class="col-lg-3 col-md-4 col-sm-6">
+                <div class="col-xl-2 col-lg-4 col-md-6">
                     <label class="form-label">Consignor</label>
                     <select name="consignor_id" class="form-select form-select-sm">
                         <option value="">All Consignors</option>
@@ -45,54 +45,56 @@
                         @endforeach
                     </select>
                 </div>
-                <div class="col-lg-2 col-md-4 col-sm-6">
+                <div class="col-xl-2 col-lg-4 col-md-4">
                     <label class="form-label">From Date</label>
                     <input type="date" name="from_date" class="form-control form-control-sm" value="{{ request('from_date') }}">
                 </div>
-                <div class="col-lg-2 col-md-4 col-sm-6">
+                <div class="col-xl-2 col-lg-4 col-md-4">
                     <label class="form-label">To Date</label>
                     <input type="date" name="to_date" class="form-control form-control-sm" value="{{ request('to_date') }}">
                 </div>
-                <div class="col-lg-2 col-md-4 col-sm-6">
-                    <label class="form-label">Date Sort</label>
+                <div class="col-xl-1 col-lg-4 col-md-4">
+                    <label class="form-label">Sort</label>
                     <select name="date_sort" class="form-select form-select-sm" onchange="this.form.submit()">
-                        <option value="latest" {{ request('date_sort', 'latest') == 'latest' ? 'selected' : '' }}>Latest to Oldest</option>
-                        <option value="oldest" {{ request('date_sort') == 'oldest' ? 'selected' : '' }}>Oldest to Latest</option>
+                        <option value="latest" {{ request('date_sort', 'latest') == 'latest' ? 'selected' : '' }}>Latest</option>
+                        <option value="oldest" {{ request('date_sort') == 'oldest' ? 'selected' : '' }}>Oldest</option>
                     </select>
                 </div>
-                <div class="col-12 d-flex justify-content-end gap-2 pt-1">
+                <div class="col-xl-2 col-lg-4 col-md-12 d-flex gap-2">
+                    <button type="submit" class="btn btn-filter-apply flex-grow-1">
+                        <i class="bx bx-filter-alt me-1"></i> Filter
+                    </button>
                     @if(request()->filled('search') || request()->filled('consignor_id') || request()->filled('from_date') || request()->filled('to_date') || request('date_sort') === 'oldest')
-                    <a href="{{ route('admin.transport.billing') }}" class="btn btn-outline-secondary btn-filter-reset px-3">
-                        <i class="bx bx-refresh me-1"></i> Clear
+                    <a href="{{ route('admin.transport.billing') }}" class="btn btn-outline-secondary btn-filter-reset px-2" title="Clear Filters">
+                        <i class="bx bx-refresh"></i>
                     </a>
                     @endif
-                    <button type="submit" class="btn btn-filter-apply px-4">
-                        <i class="bx bx-filter-alt me-1"></i> Apply Filters
-                    </button>
                 </div>
             </form>
         </div>
     </div>
 
     <!-- Selected Count Bar -->
-    <div id="selectedBar" class="billing-selected-bar d-none mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
-        <div class="d-flex align-items-center gap-2">
-            <i class="bx bx-check-circle fs-5 erp-sort-icon"></i>
-            <span><strong id="selectedCount">0</strong> LR(s) selected across pages</span>
-            <button type="button" id="clearSelectionBtn" class="btn btn-clear-sel btn-sm ms-2">
-                <i class="bx bx-x me-1"></i> Clear Selection
+    <div id="selectedBar" class="billing-selected-bar d-none mb-3">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bx bx-check-circle fs-5 erp-sort-icon"></i>
+                <span><strong id="selectedCount">0</strong> LR(s) selected across pages</span>
+                <button type="button" id="clearSelectionBtn" class="btn btn-clear-sel btn-sm ms-2">
+                    <i class="bx bx-x me-1"></i> Clear Selection
+                </button>
+            </div>
+            <button id="generateBillBtn" class="btn btn-erp-orange btn-sm" disabled>
+                <i class="bx bx-receipt me-1"></i> Generate Bill
             </button>
         </div>
-        <button id="generateBillBtn" class="btn btn-erp-orange btn-sm" disabled>
-            <i class="bx bx-receipt me-1"></i> Generate Bill
-        </button>
     </div>
 
     <!-- Table -->
     <div class="fuel-tabs-card">
         <div class="card-body p-0">
             <div class="fuel-table-wrap">
-                <table class="table table-hover align-middle fuel-table">
+                <table class="table table-hover align-middle fuel-table billing-table">
                     <thead>
                         <tr>
                             <th class="text-center th-checkbox-col"><input type="checkbox" class="form-check-input" id="selectAll"></th>
@@ -125,8 +127,8 @@
                             </td>
                             <td class="fw-bold erp-pump-name">{{ $bulty->lr_no }}</td>
                             <td class="text-nowrap">{{ $bulty->lr_date->format('d M Y') }}</td>
-                            <td>{{ $bulty->consignor->name ?? '-' }}</td>
-                            <td>{{ $bulty->consignee->name ?? '-' }}</td>
+                            <td class="billing-party-cell" title="{{ $bulty->consignor->name ?? '-' }}">{{ $bulty->consignor->name ?? '-' }}</td>
+                            <td class="billing-party-cell" title="{{ $bulty->consignee->name ?? '-' }}">{{ $bulty->consignee->name ?? '-' }}</td>
                             <td class="text-nowrap">
                                 {{ $bulty->originCity->name ?? '-' }}
                                 <span class="billing-route-arrow"><i class="bx bx-chevron-right bx-xs"></i></span>
