@@ -329,15 +329,16 @@ class RolePermissionSeeder extends Seeder
 
         // Create default Admin user if none exists
         if (User::whereHas('roles', fn($q) => $q->where('name', 'Admin'))->count() === 0) {
+            $seedPassword = env('SEED_ADMIN_PASSWORD') ?: \Illuminate\Support\Str::random(24);
             $superAdminUser = User::firstOrCreate(
-                ['email' => 'superadmin@mailinator.com'],
+                ['email' => env('SEED_ADMIN_EMAIL', 'superadmin@mailinator.com')],
                 [
                     'first_name' => 'Super',
                     'last_name' => 'Admin',
                     'full_name' => 'Admin',
                     'slug' => 'super-admin',
                     'phone' => '9876543210',
-                    'password' => Hash::make('password'),
+                    'password' => Hash::make($seedPassword),
                     'role' => 'admin',
                     'country' => 'India',
                     'country_code' => 91,

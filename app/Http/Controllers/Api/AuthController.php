@@ -246,7 +246,7 @@ class AuthController extends Controller
         }
         if($currentTime > $phone_user->otp_expire_time){
             return response()->json([
-                'status' => true,
+                'status' => false,
                 'message' =>  'Otp time is expired.',
             ],200);
         }
@@ -417,6 +417,7 @@ class AuthController extends Controller
         $validator = Validator::make($data, [
             'phone' => 'required|exists:users,phone|digits_between:4,13',
             'country_code' => "required|exists:users,country_code|max:5",
+            'otp' => 'required|digits_between:4,6',
             'password' => 'required|string|confirmed|min:6',
         ]);
         
@@ -425,6 +426,25 @@ class AuthController extends Controller
                 'status' => false,
                 'message' =>  $validator->errors()->first(),
             ],200);
+        }
+
+        $phoneOtp = PhoneOtp::where('phone', $data['phone'])
+            ->where('country_code', $data['country_code'])
+            ->where('otp', $data['otp'])
+            ->first();
+
+        if (!$phoneOtp) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Invalid OTP. Please verify your phone number first.',
+            ], 200);
+        }
+
+        if (time() > (int) $phoneOtp->otp_expire_time) {
+            return response()->json([
+                'status' => false,
+                'message' => 'OTP has expired. Please request a new OTP.',
+            ], 200);
         }
         
         $user = User::where('phone',$data['phone'])->where('country_code',$data['country_code'])->first();
@@ -437,6 +457,7 @@ class AuthController extends Controller
             }else{
                 $user->password = Hash::make($request->password);
                 $user->save();
+                $phoneOtp->delete();
                 return response()->json([
                     'status' => true,
                     'message' =>  'New Password set successfully.Please Login'    

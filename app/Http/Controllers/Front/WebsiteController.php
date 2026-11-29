@@ -114,7 +114,8 @@ class WebsiteController extends Controller
         $request->validate([
             'material_documents' => 'nullable|array',
             'material_documents.*' => 'file|mimes:jpg,jpeg,png,pdf|max:10240',
-            'material_document' => 'nullable',
+            'material_document' => is_array($request->file('material_document')) ? 'nullable|array' : 'nullable|file|mimes:jpg,jpeg,png,pdf|max:10240',
+            'material_document.*' => 'file|mimes:jpg,jpeg,png,pdf|max:10240',
         ]);
 
         $files = [];
@@ -169,7 +170,8 @@ class WebsiteController extends Controller
         $request->validate([
             'pod_files' => 'nullable|array',
             'pod_files.*' => 'file|mimes:jpg,jpeg,png,pdf|max:10240',
-            'pod_file' => 'nullable',
+            'pod_file' => is_array($request->file('pod_file')) ? 'nullable|array' : 'nullable|file|mimes:jpg,jpeg,png,pdf|max:10240',
+            'pod_file.*' => 'file|mimes:jpg,jpeg,png,pdf|max:10240',
         ]);
 
         $files = [];
