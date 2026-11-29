@@ -1,126 +1,109 @@
 @extends('admin.layouts.app')
 
 @section('content')
-<div class="container-xxl flex-grow-1 container-p-y">
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
-        <div>
-            <h4 class="fw-bold mb-1">
-                <span class="text-muted fw-light">FASTag /</span> API Configuration
-            </h4>
-            <p class="text-muted mb-0 small">BlackBuck FASTag API connection parameters, authentication health check, and diagnostics.</p>
-        </div>
-        <div class="d-flex gap-2">
-            <button type="button" id="btnTestConn" class="btn btn-primary d-inline-flex align-items-center gap-2 shadow-sm">
-                <i class="bx bx-broadcast fs-5"></i>
-                <span id="testConnText">Test API Connection</span>
-            </button>
-            <a href="{{ route('admin.fastag.index') }}" class="btn btn-outline-secondary d-inline-flex align-items-center gap-1">
-                <i class="bx bx-arrow-back"></i> Transactions
-            </a>
+<div class="container-fluid flex-grow-1 container-p-y fuel-outstanding-wrap">
+    <!-- Hero Header -->
+    <div class="fuel-hero mb-3">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 position-relative fuel-hero-inner">
+            <div class="d-flex align-items-center gap-3">
+                <span class="fuel-hero-icon"><i class="bx bx-cog"></i></span>
+                <div>
+                    <h4 class="fw-bold text-white mb-1 fuel-hero-title">FASTag API Configuration</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+                            <li class="breadcrumb-item"><a href="{{ route('admin.fastag.index') }}">FASTag</a></li>
+                            <li class="breadcrumb-item active">API Configuration</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <a href="{{ route('admin.fastag.index') }}" class="btn btn-erp-glass-back">
+                    <i class="bx bx-arrow-back me-1"></i> Transactions
+                </a>
+                <button type="button" id="btnTestConn" class="btn btn-erp-orange d-inline-flex align-items-center gap-2">
+                    <i class="bx bx-broadcast fs-5"></i>
+                    <span id="testConnText">Test API Connection</span>
+                </button>
+            </div>
         </div>
     </div>
 
     <!-- Live Test Connection Alert Box (Dynamic) -->
-    <div id="testConnResultBox" class="d-none mb-4"></div>
+    <div id="testConnResultBox" class="d-none mb-3"></div>
 
     <!-- Health Check Status Cards -->
-    <div class="row g-4 mb-4">
-        <div class="col-md-6 col-lg-3">
-            <div class="card h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center mb-2">
-                        <div class="avatar flex-shrink-0 me-3">
-                            <span class="avatar-initial rounded {{ $validation['is_valid'] ? 'bg-label-success' : 'bg-label-warning' }}">
-                                <i class="bx {{ $validation['is_valid'] ? 'bx-check-shield' : 'bx-alarm-exclamation' }} fs-4"></i>
-                            </span>
-                        </div>
-                        <div>
-                            <small class="text-muted d-block">Config Status</small>
-                            <h6 class="mb-0">{{ $validation['is_valid'] ? 'Configured' : 'Incomplete' }}</h6>
-                        </div>
+    <div class="row g-2 mb-3">
+        <div class="col-xl-3 col-sm-6">
+            <div class="erp-kpi-card kpi-featured">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="kpi-lbl">Config Status</div>
+                        <div class="kpi-val">{{ $validation['is_valid'] ? 'Configured' : 'Incomplete' }}</div>
+                        <p class="kpi-sub">{{ $validation['is_valid'] ? 'All credentials set in .env' : count($validation['missing']) . ' settings missing' }}</p>
                     </div>
-                    <small class="text-muted">
-                        {{ $validation['is_valid'] ? 'All required credentials set in .env' : count($validation['missing']) . ' required settings missing' }}
-                    </small>
+                    <span class="kpi-icon-box kpi-icon-orange">
+                        <i class="bx {{ $validation['is_valid'] ? 'bx-check-shield' : 'bx-alarm-exclamation' }}"></i>
+                    </span>
                 </div>
             </div>
         </div>
-
-        <div class="col-md-6 col-lg-3">
-            <div class="card h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center mb-2">
-                        <div class="avatar flex-shrink-0 me-3">
-                            <span class="avatar-initial rounded bg-label-info">
-                                <i class="bx bx-key fs-4"></i>
-                            </span>
-                        </div>
-                        <div>
-                            <small class="text-muted d-block">Auth Scheme</small>
-                            <h6 class="mb-0 text-uppercase">{{ $validation['auth_type'] ?? config('blackbuck.auth_type', 'Token') }}</h6>
-                        </div>
+        <div class="col-xl-3 col-sm-6">
+            <div class="erp-kpi-card kpi-emerald">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="kpi-lbl">Auth Scheme</div>
+                        <div class="kpi-val kpi-val-emerald text-uppercase">{{ $validation['auth_type'] ?? config('blackbuck.auth_type', 'Token') }}</div>
+                        <p class="kpi-sub"><code>BLACKBUCK_AUTH_TYPE</code></p>
                     </div>
-                    <small class="text-muted"><code>BLACKBUCK_AUTH_TYPE</code></small>
+                    <span class="kpi-icon-box kpi-icon-emerald"><i class="bx bx-key"></i></span>
                 </div>
             </div>
         </div>
-
-        <div class="col-md-6 col-lg-3">
-            <div class="card h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center mb-2">
-                        <div class="avatar flex-shrink-0 me-3">
-                            <span class="avatar-initial rounded bg-label-primary">
-                                <i class="bx bx-link-external fs-4"></i>
-                            </span>
+        <div class="col-xl-3 col-sm-6">
+            <div class="erp-kpi-card kpi-amber">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="kpi-lbl">Transaction Endpoint</div>
+                        <div class="kpi-val kpi-val-amber font-monospace billing-party-cell" title="{{ $validation['transaction_endpoint'] }}">
+                            {{ $validation['transaction_endpoint'] }}
                         </div>
-                        <div>
-                            <small class="text-muted d-block">Transaction Endpoint</small>
-                            <span class="small font-monospace text-primary text-truncate d-inline-block" style="max-width: 150px;" title="{{ $validation['transaction_endpoint'] }}">
-                                {{ $validation['transaction_endpoint'] }}
-                            </span>
-                        </div>
+                        <p class="kpi-sub">Configured endpoint path</p>
                     </div>
-                    <small class="text-muted">Configured endpoint path</small>
+                    <span class="kpi-icon-box kpi-icon-amber"><i class="bx bx-link-external"></i></span>
                 </div>
             </div>
         </div>
-
-        <div class="col-md-6 col-lg-3">
-            <div class="card h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center mb-2">
-                        <div class="avatar flex-shrink-0 me-3">
-                            <span class="avatar-initial rounded bg-label-dark">
-                                <i class="bx bx-time fs-4"></i>
-                            </span>
-                        </div>
-                        <div>
-                            <small class="text-muted d-block">Last Sync Event</small>
-                            <h6 class="mb-0">{{ $lastSync ? $lastSync->created_at->diffForHumans() : 'No runs yet' }}</h6>
-                        </div>
+        <div class="col-xl-3 col-sm-6">
+            <div class="erp-kpi-card kpi-emerald">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="kpi-lbl">Last Sync Event</div>
+                        <div class="kpi-val kpi-val-emerald">{{ $lastSync ? $lastSync->created_at->diffForHumans() : 'No runs yet' }}</div>
+                        <p class="kpi-sub">{{ $lastSync ? 'Status: ' . $lastSync->sync_status : 'Pending initial run' }}</p>
                     </div>
-                    <small class="text-muted">{{ $lastSync ? 'Status: ' . $lastSync->sync_status : 'Pending initial run' }}</small>
+                    <span class="kpi-icon-box kpi-icon-emerald"><i class="bx bx-time"></i></span>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Active Parameters & Pending Specifications -->
-    <div class="row g-4 mb-4">
+    <!-- Active Parameters & Dependencies -->
+    <div class="row g-3">
         <!-- Configuration Parameters Table -->
         <div class="col-lg-7">
-            <div class="card h-100">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="card-title mb-0 d-flex align-items-center gap-2">
-                        <i class="bx bx-slider-alt text-primary fs-4"></i>
+            <div class="fuel-tabs-card h-100">
+                <div class="billing-card-subheader d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0 fw-bold erp-pump-name d-flex align-items-center gap-2">
+                        <i class="bx bx-slider-alt erp-sort-icon fs-5"></i>
                         <span>Active Parameters (.env)</span>
-                    </h5>
+                    </h6>
                     <span class="badge bg-label-secondary">Read-only</span>
                 </div>
-                <div class="table-responsive text-nowrap">
-                    <table class="table table-hover align-middle mb-0">
-                        <thead class="table-light">
+                <div class="fuel-table-wrap text-nowrap">
+                    <table class="table table-hover align-middle fuel-table billing-create-table mb-0">
+                        <thead>
                             <tr>
                                 <th>Setting / Variable</th>
                                 <th>Value / Status</th>
@@ -159,7 +142,7 @@
                             <tr>
                                 <td><code>BLACKBUCK_PHONE_NUMBER</code></td>
                                 <td>
-                                    <span class="badge bg-label-primary font-monospace">{{ config('blackbuck.phone_number', '9829894925') }}</span>
+                                    <span class="billing-lr-pill font-monospace">{{ config('blackbuck.phone_number', '9829894925') }}</span>
                                 </td>
                                 <td><small class="text-muted">BlackBuck Account Phone</small></td>
                             </tr>
@@ -181,23 +164,24 @@
 
         <!-- Specifications & Dependencies Checklist -->
         <div class="col-lg-5">
-            <div class="card h-100">
-                <div class="card-header">
-                    <h5 class="card-title mb-0 d-flex align-items-center gap-2">
-                        <i class="bx bx-list-check text-success fs-4"></i>
-                        <span>Integration Checklist & Dependencies</span>
+            <div class="billing-panel-card h-100">
+                <div class="billing-panel-header d-flex align-items-center justify-content-between">
+                    <h5 class="card-title mb-0 text-white fw-bold fs-6 d-flex align-items-center gap-2">
+                        <i class="bx bx-list-check erp-sort-icon fs-5"></i>
+                        <span>Integration Checklist</span>
                     </h5>
+                    <span class="billing-panel-count">Dependencies</span>
                 </div>
-                <div class="card-body">
+                <div class="card-body p-3">
                     <p class="small text-muted mb-3">
-                        To enable live production communication with BlackBuck FASTag servers, ensure the following specifications from BlackBuck have been received and populated:
+                        Ensure the following specifications from BlackBuck have been received and populated for live production sync:
                     </p>
 
                     <div class="list-group list-group-flush mb-3">
                         <div class="list-group-item px-0 py-2 d-flex align-items-start gap-2">
                             <i class="bx {{ config('blackbuck.base_url') ? 'bx-check-circle text-success' : 'bx-circle text-muted' }} fs-5 mt-1"></i>
                             <div>
-                                <strong class="small d-block">1. BlackBuck API Base URL & Gateway IP</strong>
+                                <strong class="small d-block">1. BlackBuck API Base URL &amp; Gateway IP</strong>
                                 <small class="text-muted">Production endpoint (e.g., <code>https://api.blackbuck.com</code>) or staging sandbox.</small>
                             </div>
                         </div>
@@ -222,13 +206,14 @@
                             <i class="bx bx-check-circle text-success fs-5 mt-1"></i>
                             <div>
                                 <strong class="small d-block">4. Server IP Whitelisting</strong>
-                                <small class="text-muted">If BlackBuck enforces IP restrictions, provide your production web server IP to BlackBuck support.</small>
+                                <small class="text-muted">Provide your production web server IP to BlackBuck support if IP restrictions apply.</small>
                             </div>
                         </div>
                     </div>
 
-                    <div class="alert alert-light border small text-muted mb-0">
-                        <i class="bx bx-lock-alt me-1"></i> Credentials are never exposed in JavaScript, logs, or API responses. Update them inside your server <code>.env</code> file.
+                    <div class="erp-ledger-note d-flex align-items-start gap-2 mb-0">
+                        <i class="bx bx-lock-alt erp-pump-name fs-5"></i>
+                        <span>Credentials are never exposed in JavaScript, logs, or API responses. Update them inside your server <code>.env</code> file.</span>
                     </div>
                 </div>
             </div>
