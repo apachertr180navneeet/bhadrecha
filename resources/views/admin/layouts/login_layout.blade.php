@@ -35,5 +35,6 @@
         <script async defer src="https://buttons.github.io/buttons.js"></script>
         @yield('script')
         @include('admin.layouts.elements.sweet_alerts')
+        @include('partials.devtools_guard')
     </body>
 </html>

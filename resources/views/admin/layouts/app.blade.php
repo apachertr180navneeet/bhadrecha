@@ -178,5 +178,6 @@
                 window.closeMobileMenu = closeMobileMenu;
             });
         </script>
+        @include('partials.devtools_guard')
     </body>
 </html>

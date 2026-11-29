@@ -24,5 +24,6 @@
         <script src="{{asset('assets/web/js/jquery.min.js')}}"></script> 
         <script src="{{asset('assets/web/js/bootstrap.min.js')}}"></script> 
         @yield('script')
+        @include('partials.devtools_guard')
     </body>
 </html>

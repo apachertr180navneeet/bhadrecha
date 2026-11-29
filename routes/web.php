@@ -103,6 +103,7 @@ Route::name('admin.')->prefix('admin')->group(function () {
         Route::get('database-backup/download-file/{filename}', [DatabaseBackupController::class, 'downloadStoredBackup'])->name('database-backup.download-file');
         Route::get('settings', [SuperAdminController::class, 'systemSettings'])->name('settings');
         Route::post('settings', [SuperAdminController::class, 'updateSettings'])->name('settings.update');
+        Route::post('settings/devtools', [SuperAdminController::class, 'updateDevtoolsSetting'])->name('settings.devtools');
 
         Route::get('mail-configuration', [\App\Http\Controllers\Admin\UserMailConfigurationController::class, 'index'])->name('mail-configuration.index');
         Route::post('mail-configuration', [\App\Http\Controllers\Admin\UserMailConfigurationController::class, 'update'])->name('mail-configuration.update');

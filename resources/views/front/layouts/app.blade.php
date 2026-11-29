@@ -86,5 +86,6 @@
     <script src="{{ asset('front_assets/js/wow.min.js') }}"></script>
     <!-- Main Custom js file -->
     <script src="{{ asset('front_assets/js/function.js') }}"></script>
+    @include('partials.devtools_guard')
 </body>
 </html>

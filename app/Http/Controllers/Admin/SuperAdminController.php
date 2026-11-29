@@ -467,6 +467,27 @@ class SuperAdminController extends Controller
         return back()->with('success', 'Settings updated successfully.');
     }
 
+    public function updateDevtoolsSetting(Request $request)
+    {
+        $user = auth()->user();
+        if (!$user || !$user->isTrueSuperAdmin()) {
+            abort(403, 'Unauthorized action. Only Super Admin can manage Developer Tools Access Control.');
+        }
+
+        $enabled = $request->boolean('devtools_restriction_enabled') ? '1' : '0';
+
+        Setting::updateOrCreate(
+            ['key' => 'devtools_restriction_enabled'],
+            ['value' => $enabled]
+        );
+
+        Setting::clearDevtoolsCache();
+        ActivityLog::log('settings_update', 'Developer Tools Access Control updated: ' . ($enabled === '1' ? 'ON' : 'OFF'));
+
+        $statusLabel = $enabled === '1' ? 'enabled (ON)' : 'disabled (OFF)';
+        return back()->with('success', "Developer Tools restriction {$statusLabel} across the application.");
+    }
+
     public function switchCompany(Request $request)
     {
         $companyId = $request->company_id;

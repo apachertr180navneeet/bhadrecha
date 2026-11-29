@@ -172,5 +172,51 @@
         </div>
     </form>
 
+    @if(auth()->check() && auth()->user()->isTrueSuperAdmin())
+    @php
+        $devtoolsEnabled = ($settings['devtools_restriction_enabled'] ?? '0') === '1';
+    @endphp
+    <div class="card billing-panel-card border-0 mt-3">
+        <div class="card-body p-3 p-md-4">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <i class="bx bx-shield-quarter text-primary fs-5"></i>
+                        <h6 class="mb-0 fw-bold text-dark">Developer Tools Access Control</h6>
+                        <span class="badge bg-label-{{ $devtoolsEnabled ? 'success' : 'secondary' }}">
+                            {{ $devtoolsEnabled ? 'ON (Restricted)' : 'OFF (Allowed)' }}
+                        </span>
+                    </div>
+                    <p class="text-muted small mb-0">
+                        When <strong>ON</strong>, right-click context menu and Developer Tools shortcuts
+                        (<code>F12</code>, <code>Ctrl+Shift+I/J/C/K</code>, <code>Ctrl+U</code>) are disabled across the project.
+                        Only Super Admin can change this setting.
+                    </p>
+                </div>
+                <form action="{{ route('admin.settings.devtools') }}" method="POST" class="d-flex align-items-center gap-3 flex-shrink-0">
+                    @csrf
+                    <div class="form-check form-switch mb-0">
+                        <input
+                            class="form-check-input"
+                            type="checkbox"
+                            role="switch"
+                            id="devtools_restriction_enabled"
+                            name="devtools_restriction_enabled"
+                            value="1"
+                            {{ $devtoolsEnabled ? 'checked' : '' }}
+                        >
+                        <label class="form-check-label fw-semibold small" for="devtools_restriction_enabled">
+                            Enable Restriction
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-erp-orange btn-sm">
+                        <i class="bx bx-save me-1"></i> Save Control
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    @endif
+
 </div>
 @endsection
