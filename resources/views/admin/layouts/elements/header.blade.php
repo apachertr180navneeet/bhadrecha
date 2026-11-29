@@ -645,10 +645,12 @@
 							<span class="erp-dd-icon"><i class="bx bx-user"></i></span>
 							<span>My Profile</span>
 						</a>
+						@can('manage mail configuration')
 						<a class="dropdown-item erp-dd-item" href="{{route('admin.mail-configuration.index')}}">
 							<span class="erp-dd-icon"><i class="bx bx-envelope"></i></span>
 							<span>Email Configuration</span>
 						</a>
+						@endcan
 						<a class="dropdown-item erp-dd-item" href="{{route('admin.change.password')}}">
 							<span class="erp-dd-icon"><i class="bx bx-key"></i></span>
 							<span>Change Password</span>

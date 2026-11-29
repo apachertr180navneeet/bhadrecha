@@ -102,178 +102,93 @@ body { background: var(--bs-body-bg) !important; }
 .btn-outline-info { color: #0ea5e9 !important; border: 1.5px solid #0ea5e9 !important; box-shadow: none !important; background: transparent !important; }
 .btn-outline-info:hover { background: var(--info-gradient) !important; color: #fff !important; border-color: #0ea5e9 !important; transform: translateY(-1px) !important; }
 
-.menu-vertical,
-.bg-menu-theme {
-    background:
-        radial-gradient(circle at 90% 6%, rgba(253, 85, 35, 0.16) 0%, transparent 32%),
-        radial-gradient(circle at 10% 92%, rgba(20, 184, 166, 0.12) 0%, transparent 36%),
-        linear-gradient(180deg, #041C23 0%, #062E39 50%, #073542 100%) !important;
-    border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
-    box-shadow: 4px 0 28px rgba(4, 30, 37, 0.18) !important;
-    color: #CBD5E1 !important;
+.menu-vertical {
+    background: #ffffff !important;
+    border-right: 1px solid #e8eaed !important;
+    box-shadow: 2px 0 24px rgba(0, 0, 0, 0.04) !important;
     transition: var(--transition);
 }
 
-.bg-menu-theme .menu-inner-shadow {
-    background: linear-gradient(#041C23 41%, rgba(4, 28, 35, 0.11) 95%, rgba(4, 28, 35, 0)) !important;
-}
-
-.menu-vertical .menu-inner::-webkit-scrollbar {
-    width: 4px;
-}
-.menu-vertical .menu-inner::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.16);
-    border-radius: 4px;
-}
-.menu-vertical .menu-inner::-webkit-scrollbar-thumb:hover {
-    background: rgba(253, 85, 35, 0.5);
-}
-
 .menu-vertical .app-brand {
-    padding: 16px 16px !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
-    margin-bottom: 6px !important;
-    height: auto !important;
-    min-height: 64px;
+    padding: 24px 20px !important;
+    border-bottom: 1px solid #f0f1f3 !important;
+    margin-bottom: 12px !important;
 }
 
 .app-brand-text {
     font-weight: 800 !important;
     letter-spacing: -0.03em !important;
-    font-size: 1.25rem !important;
+    font-size: 1.35rem !important;
     background: var(--accent-gradient);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
 }
 
-/* Remove Sneat's purple right-edge active indicator */
-.bg-menu-theme .menu-inner > .menu-item.active::before,
-.bg-menu-theme .menu-inner > .menu-item.active::after,
-.menu-vertical .menu-item.active::before,
-.menu-vertical .menu-item.active::after {
-    display: none !important;
-    content: none !important;
-}
-
-.menu-vertical .menu-item {
-    margin-top: 2px !important;
-    margin-bottom: 2px !important;
-    padding: 0 !important;
-}
+.menu-vertical .menu-item { margin-top: 2px !important; margin-bottom: 2px !important; padding: 0 !important; }
 
 .menu-vertical .menu-link {
-    border-radius: 8px !important;
-    margin: 0 10px !important;
-    padding: 7.5px 11px !important;
-    transition: all 0.16s ease !important;
-    color: #CBD5E1 !important;
+    border-radius: var(--radius-sm) !important;
+    margin: 0px 8px !important;
+    padding: 8px 12px !important;
+    transition: var(--transition) !important;
+    color: #4b5563 !important;
     position: relative;
     overflow: hidden;
-    font-size: 0.84rem !important;
     font-weight: 500 !important;
     line-height: 1.3 !important;
 }
 
 .menu-vertical .menu-link::before {
-    display: none !important;
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    height: 24px;
+    width: 3px;
+    background: var(--accent-gradient);
+    transform: translateY(-50%) scaleY(0);
+    transition: var(--transition);
+    border-radius: 0 4px 4px 0;
 }
 
 .menu-vertical .menu-link:hover {
-    background: rgba(255, 255, 255, 0.08) !important;
-    color: #FFFFFF !important;
-    transform: translateX(2px) !important;
+    background: rgba(6, 46, 57, 0.04) !important;
+    color: var(--bs-primary) !important;
+    transform: translateX(2px);
 }
+.menu-vertical .menu-link:hover::before { transform: translateY(-50%) scaleY(1); }
 
-.menu-vertical .menu-icon {
-    margin-right: 10px !important;
-    font-size: 1.1rem !important;
-    color: #94A3B8 !important;
-    transition: color 0.16s ease !important;
-    width: 1.25rem;
-    text-align: center;
-}
-.menu-vertical .menu-link:hover .menu-icon { color: #FF784E !important; }
+.menu-vertical .menu-icon { margin-right: 12px !important; font-size: 1.2rem !important; color: #6b7280 !important; transition: var(--transition) !important; }
+.menu-vertical .menu-link:hover .menu-icon { color: var(--bs-link-hover-color) !important; }
 
-/* Vibrant Orange Accent Pill for Active Item */
 .menu-vertical .menu-item.active > .menu-link:not(.menu-toggle) {
-    background: linear-gradient(135deg, #FD5523 0%, #ff7043 100%) !important;
-    color: #FFFFFF !important;
+    background: rgba(6, 46, 57, 0.06) !important;
+    color: var(--bs-primary) !important;
     font-weight: 600 !important;
-    box-shadow: 0 4px 14px rgba(253, 85, 35, 0.35) !important;
+    box-shadow: none !important;
 }
-.menu-vertical .menu-item.active > .menu-link:not(.menu-toggle) .menu-icon {
-    color: #FFFFFF !important;
-}
+.menu-vertical .menu-item.active > .menu-link::before { transform: translateY(-50%) scaleY(1); }
+.menu-vertical .menu-item.active .menu-icon { color: var(--bs-link-hover-color) !important; }
 
-.menu-vertical .menu-item.open > .menu-link.menu-toggle,
-.menu-vertical .menu-item.active > .menu-link.menu-toggle {
-    background: rgba(255, 255, 255, 0.11) !important;
-    color: #FFFFFF !important;
-    font-weight: 600 !important;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
-}
-.menu-vertical .menu-item.open > .menu-link.menu-toggle .menu-icon,
-.menu-vertical .menu-item.active > .menu-link.menu-toggle .menu-icon {
-    color: #FF784E !important;
-}
-
-.menu-vertical .menu-sub .menu-link {
-    color: #94A3B8 !important;
-    font-size: 0.81rem !important;
-    font-weight: 400 !important;
-    margin-left: 10px !important;
-    padding: 5.5px 10px 5.5px 24px !important;
-}
-.menu-vertical .menu-sub .menu-link:hover { color: #FFFFFF !important; background: rgba(255, 255, 255, 0.06) !important; }
-.menu-vertical .menu-sub .menu-item.active > .menu-link {
-    color: #FFFFFF !important;
-    font-weight: 600 !important;
-    background: rgba(253, 85, 35, 0.22) !important;
-    box-shadow: inset 2px 0 0 #FD5523 !important;
-}
-
-.menu-vertical .menu-divider {
-    margin: 8px 14px 2px !important;
-    border-top: 1px solid rgba(255, 255, 255, 0.07) !important;
-    list-style: none;
-}
+.menu-vertical .menu-sub .menu-link { color: #6b7280 !important; font-weight: 400 !important; margin-left: 8px !important; padding-left: 24px !important; }
+.menu-vertical .menu-sub .menu-link:hover { color: var(--bs-primary) !important; background: rgba(6, 46, 57, 0.03) !important; }
+.menu-vertical .menu-sub .menu-item.active > .menu-link { color: var(--bs-primary) !important; font-weight: 500 !important; background: transparent !important; }
 
 .menu-vertical .menu-header {
-    color: #CBD5E1 !important;
+    color: #9ca3af !important;
     font-size: 0.7rem !important;
-    font-weight: 800 !important;
+    font-weight: 700 !important;
     text-transform: uppercase !important;
-    letter-spacing: 0.09em !important;
-    padding: 10px 18px 4px !important;
-    margin: 0 !important;
+    letter-spacing: 0.08em !important;
+    padding: 8px 20px 4px !important;
     opacity: 1 !important;
     visibility: visible !important;
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    text-align: left !important;
-    gap: 8px !important;
-}
-
-.menu-vertical .menu-header::before {
-    content: "" !important;
-    display: inline-block !important;
-    width: 6px !important;
-    height: 6px !important;
-    border-radius: 50% !important;
-    background: #FD5523 !important;
-    position: static !important;
-    transform: none !important;
-    margin: 0 !important;
-    flex-shrink: 0 !important;
 }
 
 .menu-vertical .menu-header .menu-header-text {
-    color: #CBD5E1 !important;
-    font-weight: 800 !important;
-    opacity: 0.95 !important;
+    color: #9ca3af !important;
+    opacity: 1 !important;
 }
 
 .menu-vertical .menu-inner > .menu-item.open .menu-item.active > .menu-link::before { background-color: var(--bs-link-hover-color) !important; box-shadow: none !important; }

@@ -912,7 +912,7 @@
         @endcanany
 
 
-        @canany(['view activity logs', 'manage settings'])
+        @canany(['view activity logs', 'manage settings', 'manage database backup', 'manage mail configuration'])
             <li class="menu-divider"></li>
             <li class="menu-header small text-uppercase">
                 <span class="menu-header-text">System</span>
@@ -937,21 +937,23 @@
             </li>
         @endcan
 
-        @if(auth()->user()->isSuperAdmin())
+        @can('manage database backup')
             <li class="menu-item {{ request()->is('admin/database-backup*') ? 'active' : '' }}">
                 <a href="{{ route('admin.database-backup') }}" class="menu-link">
                     <i class="menu-icon tf-icons bx bx-data"></i>
                     <div data-i18n="Database Backup">Database Backup</div>
                 </a>
             </li>
-        @endif
+        @endcan
 
-        <li class="menu-item {{ request()->is('admin/mail-configuration*') ? 'active' : '' }}">
-            <a href="{{ route('admin.mail-configuration.index') }}" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-envelope"></i>
-                <div data-i18n="Mail Configuration">Mail Configuration</div>
-            </a>
-        </li>
+        @can('manage mail configuration')
+            <li class="menu-item {{ request()->is('admin/mail-configuration*') ? 'active' : '' }}">
+                <a href="{{ route('admin.mail-configuration.index') }}" class="menu-link">
+                    <i class="menu-icon tf-icons bx bx-envelope"></i>
+                    <div data-i18n="Mail Configuration">Mail Configuration</div>
+                </a>
+            </li>
+        @endcan
 
     </ul>
 </aside>

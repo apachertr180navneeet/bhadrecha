@@ -159,6 +159,12 @@ class RolePermissionSeeder extends Seeder
             'activity_logs' => [
                 'view activity logs'
             ],
+            'database_backup' => [
+                'manage database backup'
+            ],
+            'mail_configuration' => [
+                'manage mail configuration'
+            ],
         ];
 
         // Create all permissions
@@ -170,17 +176,27 @@ class RolePermissionSeeder extends Seeder
             }
         }
 
-        // 1. Super Admin & Admin (Full System Access) - Grant ALL permissions without exception
+        // System-only permissions restricted exclusively to Super Admin
+        $systemOnlyPermissions = [
+            'manage settings',
+            'view activity logs',
+            'manage database backup',
+            'manage mail configuration',
+        ];
+
+        // 1. Super Admin (Full System Access) - Grant ALL permissions without exception
         $allPermissions = Permission::all();
         $superAdmin = Role::firstOrCreate(['name' => 'Super Admin', 'guard_name' => 'web']);
         $superAdmin->syncPermissions($allPermissions);
 
+        // Admin gets all operational/master permissions except Super-Admin-only System permissions
+        $adminPermissions = Permission::whereNotIn('name', $systemOnlyPermissions)->get();
         $adminRole = Role::firstOrCreate(['name' => 'Admin', 'guard_name' => 'web']);
-        $adminRole->syncPermissions($allPermissions);
+        $adminRole->syncPermissions($adminPermissions);
 
-        // 2. Company Admin - Grant all operational & master permissions except system logs/settings
+        // 2. Company Admin - Grant all operational & master permissions except system logs/settings/backup/mail
         $companyAdmin = Role::firstOrCreate(['name' => 'Company Admin', 'guard_name' => 'web']);
-        $companyAdminPermissions = Permission::whereNotIn('name', ['manage settings', 'view activity logs'])->get();
+        $companyAdminPermissions = Permission::whereNotIn('name', $systemOnlyPermissions)->get();
         $companyAdmin->syncPermissions($companyAdminPermissions);
 
         // 3. Branch Manager
