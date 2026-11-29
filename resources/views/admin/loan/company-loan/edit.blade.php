@@ -1,115 +1,166 @@
 @extends('admin.layouts.app')
 
 @section('content')
-<div class="container-fluid flex-grow-1 container-p-y">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-3">
-        <div>
-            <h5 class="fw-bold mb-1">Edit Company Loan</h5>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb breadcrumb-style1 mb-0">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
-                    <li class="breadcrumb-item"><a href="{{ route('admin.loan.company-loan.index') }}">Company Loans</a></li>
-                    <li class="breadcrumb-item active">Edit</li>
-                </ol>
-            </nav>
+<div class="container-fluid flex-grow-1 container-p-y fuel-outstanding-wrap">
+
+    {{-- Compact Hero Header --}}
+    <div class="fuel-hero mb-3">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 position-relative fuel-hero-inner">
+            <div class="d-flex align-items-center gap-3">
+                <span class="fuel-hero-icon"><i class="bx bx-edit-alt"></i></span>
+                <div>
+                    <h4 class="fw-bold text-white mb-1 fuel-hero-title">Edit Company Loan</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+                            <li class="breadcrumb-item"><a href="{{ route('admin.loan.company-loan.index') }}">Company Loans</a></li>
+                            <li class="breadcrumb-item active">Edit (#{{ $companyLoan->loan_id }})</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <a href="{{ route('admin.loan.company-loan.index') }}" class="btn btn-erp-glass-back btn-sm">
+                    <i class="bx bx-arrow-back me-1"></i> Back to List
+                </a>
+            </div>
         </div>
     </div>
 
-    <div class="card">
-        <div class="card-body">
+    <div class="billing-panel-card">
+        <div class="billing-panel-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0"><i class="bx bx-edit-alt me-2"></i>Edit Loan Details</h5>
+            <span class="billing-panel-count">#{{ $companyLoan->loan_id }}</span>
+        </div>
+        <div class="card-body p-3">
             <form method="POST" action="{{ route('admin.loan.company-loan.update', $companyLoan->id) }}">
                 @csrf @method('PUT')
-                <div class="row g-3">
-                    @if(auth()->user()->isSuperAdmin())
-                    <div class="col-md-6">
-                        <label class="form-label">Company <span class="text-danger">*</span></label>
-                        <select name="company_id" class="form-select @error('company_id') is-invalid @enderror" required>
-                            <option value="">Select Company</option>
-                            @foreach($companies as $company)
-                            <option value="{{ $company->id }}" {{ old('company_id', $companyLoan->company_id) == $company->id ? 'selected' : '' }}>{{ $company->name }}</option>
-                            @endforeach
-                        </select>
-                        @error('company_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+
+                {{-- Bank & Identification --}}
+                <div class="billing-panel-box-white mb-3">
+                    <div class="billing-sec-title">
+                        <i class="bx bx-landmark"></i> Bank &amp; Loan Identification
                     </div>
-                    @else
-                    <input type="hidden" name="company_id" value="{{ auth()->user()->company_id }}">
-                    @endif
-                    <div class="col-md-6">
-                        <label class="form-label">Bank <span class="text-danger">*</span></label>
-                        <select name="bank_id" id="bank_id" class="form-select @error('bank_id') is-invalid @enderror" required>
-                            <option value="">Select Bank</option>
-                            @foreach($banks as $bank)
-                                <option value="{{ $bank->id }}" {{ old('bank_id', $companyLoan->bank_id) == $bank->id ? 'selected' : '' }}>{{ $bank->name }}</option>
-                            @endforeach
-                        </select>
-                        @error('bank_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Branch <span class="text-danger">*</span></label>
-                        <select name="branch_id" id="branch_id" class="form-select @error('branch_id') is-invalid @enderror" required>
-                            <option value="">Select Bank First</option>
-                        </select>
-                        @error('branch_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label">Loan ID <span class="text-danger">*</span></label>
-                        <input type="text" name="loan_id" class="form-control @error('loan_id') is-invalid @enderror" value="{{ old('loan_id', $companyLoan->loan_id) }}" placeholder="Enter loan ID" required>
-                        @error('loan_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label">Loan Amount <span class="text-danger">*</span></label>
-                        <input type="number" step="0.01" name="loan_amount" class="form-control @error('loan_amount') is-invalid @enderror" value="{{ old('loan_amount', $companyLoan->loan_amount) }}" placeholder="Enter loan amount" required>
-                        @error('loan_amount')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label">Given Amount <span class="text-danger">*</span></label>
-                        <input type="number" step="0.01" name="given_amount" class="form-control @error('given_amount') is-invalid @enderror" value="{{ old('given_amount', $companyLoan->given_amount) }}" placeholder="Enter given amount" required>
-                        @error('given_amount')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label">Interest Rate (%) <span class="text-danger">*</span></label>
-                        <input type="number" step="0.01" name="interest_rate" class="form-control @error('interest_rate') is-invalid @enderror" value="{{ old('interest_rate', $companyLoan->interest_rate) }}" placeholder="Enter interest rate" required>
-                        @error('interest_rate')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label">Tenure (Months) <span class="text-danger">*</span></label>
-                        <input type="number" name="tenure_months" class="form-control @error('tenure_months') is-invalid @enderror" value="{{ old('tenure_months', $companyLoan->tenure_months) }}" placeholder="Enter tenure in months" required>
-                        @error('tenure_months')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label">EMI Amount <span class="text-danger">*</span></label>
-                        <input type="number" step="0.01" name="emi_amount" id="emi_amount" class="form-control @error('emi_amount') is-invalid @enderror" value="{{ old('emi_amount', $companyLoan->emi_amount) }}" placeholder="Auto-calculated" required>
-                        @error('emi_amount')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label">Total Interest</label>
-                        <input type="text" id="total_interest_display" class="form-control" placeholder="Auto-calculated" readonly>
-                        <input type="hidden" name="total_interest" id="total_interest" value="{{ old('total_interest', $companyLoan->total_interest) }}">
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label">Remaining Amount</label>
-                        <input type="text" id="remaining_amount_display" class="form-control" placeholder="Auto-calculated" readonly>
-                        <input type="hidden" name="remaining_amount" id="remaining_amount" value="{{ old('remaining_amount', $companyLoan->remaining_amount) }}">
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label">Given EMI Count <span class="text-danger">*</span></label>
-                        <input type="number" name="given_emi_count" class="form-control @error('given_emi_count') is-invalid @enderror" value="{{ old('given_emi_count', $companyLoan->given_emi_count) }}" placeholder="Enter EMIs given" required>
-                        @error('given_emi_count')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label">Pending EMI Date</label>
-                        <input type="date" max="9999-12-31" name="pending_emi_date" class="form-control @error('pending_emi_date') is-invalid @enderror" value="{{ old('pending_emi_date', $companyLoan->pending_emi_date?->format('Y-m-d')) }}">
-                        @error('pending_emi_date')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    </div>
-                    <div class="col-md-12">
-                        <label class="form-label">Tenure Calculation / Notes</label>
-                        <textarea name="tenure_calculation" class="form-control @error('tenure_calculation') is-invalid @enderror" rows="3" placeholder="Enter tenure calculation details or notes">{{ old('tenure_calculation', $companyLoan->tenure_calculation) }}</textarea>
-                        @error('tenure_calculation')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    <div class="row g-2">
+                        @if(auth()->user()->isSuperAdmin())
+                        <div class="col-md-3">
+                            <label class="form-label small fw-bold text-dark mb-1">Company <span class="text-danger">*</span></label>
+                            <select name="company_id" class="form-select form-select-sm @error('company_id') is-invalid @enderror" required>
+                                <option value="">Select Company</option>
+                                @foreach($companies as $company)
+                                <option value="{{ $company->id }}" {{ old('company_id', $companyLoan->company_id) == $company->id ? 'selected' : '' }}>{{ $company->name }}</option>
+                                @endforeach
+                            </select>
+                            @error('company_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        @else
+                        <input type="hidden" name="company_id" value="{{ auth()->user()->company_id }}">
+                        @endif
+                        <div class="col-md-3">
+                            <label class="form-label small fw-bold text-dark mb-1">Bank <span class="text-danger">*</span></label>
+                            <select name="bank_id" id="bank_id" class="form-select form-select-sm @error('bank_id') is-invalid @enderror" required>
+                                <option value="">Select Bank</option>
+                                @foreach($banks as $bank)
+                                    <option value="{{ $bank->id }}" {{ old('bank_id', $companyLoan->bank_id) == $bank->id ? 'selected' : '' }}>{{ $bank->name }}</option>
+                                @endforeach
+                            </select>
+                            @error('bank_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-bold text-dark mb-1">Branch <span class="text-danger">*</span></label>
+                            <select name="branch_id" id="branch_id" class="form-select form-select-sm @error('branch_id') is-invalid @enderror" required>
+                                <option value="">Select Bank First</option>
+                            </select>
+                            @error('branch_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-bold text-dark mb-1">Loan ID <span class="text-danger">*</span></label>
+                            <input type="text" name="loan_id" class="form-control form-control-sm @error('loan_id') is-invalid @enderror" value="{{ old('loan_id', $companyLoan->loan_id) }}" placeholder="Enter loan ID" required>
+                            @error('loan_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
                     </div>
                 </div>
-                <div class="mt-4 d-grid gap-2 d-md-flex justify-content-md-end">
-                    <a href="{{ route('admin.loan.company-loan.index') }}" class="btn btn-outline-secondary">Cancel</a>
-                    <button type="submit" class="btn btn-primary"><i class="bx bx-save me-1"></i> Update</button>
+
+                {{-- Financials & EMI --}}
+                <div class="billing-panel-box mb-3">
+                    <div class="billing-sec-title">
+                        <i class="bx bx-calculator"></i> Financials &amp; EMI Calculation
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold text-dark mb-1">Loan Amount <span class="text-danger">*</span></label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text erp-rupee-prefix">₹</span>
+                                <input type="number" step="0.01" name="loan_amount" class="form-control @error('loan_amount') is-invalid @enderror" value="{{ old('loan_amount', $companyLoan->loan_amount) }}" placeholder="Enter loan amount" required>
+                            </div>
+                            @error('loan_amount')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold text-dark mb-1">Given Amount <span class="text-danger">*</span></label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text erp-rupee-prefix">₹</span>
+                                <input type="number" step="0.01" name="given_amount" class="form-control @error('given_amount') is-invalid @enderror" value="{{ old('given_amount', $companyLoan->given_amount) }}" placeholder="Enter given amount" required>
+                            </div>
+                            @error('given_amount')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small fw-bold text-dark mb-1">Interest Rate (%) <span class="text-danger">*</span></label>
+                            <input type="number" step="0.01" name="interest_rate" class="form-control form-control-sm @error('interest_rate') is-invalid @enderror" value="{{ old('interest_rate', $companyLoan->interest_rate) }}" placeholder="%" required>
+                            @error('interest_rate')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small fw-bold text-dark mb-1">Tenure (Months) <span class="text-danger">*</span></label>
+                            <input type="number" name="tenure_months" class="form-control form-control-sm @error('tenure_months') is-invalid @enderror" value="{{ old('tenure_months', $companyLoan->tenure_months) }}" placeholder="Months" required>
+                            @error('tenure_months')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold text-dark mb-1">EMI Amount <span class="text-danger">*</span></label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text erp-rupee-prefix">₹</span>
+                                <input type="number" step="0.01" name="emi_amount" id="emi_amount" class="form-control @error('emi_amount') is-invalid @enderror" value="{{ old('emi_amount', $companyLoan->emi_amount) }}" placeholder="Auto-calculated" required>
+                            </div>
+                            @error('emi_amount')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold text-dark mb-1">Total Interest</label>
+                            <input type="text" id="total_interest_display" class="form-control form-control-sm bg-light fw-semibold" placeholder="Auto-calculated" readonly>
+                            <input type="hidden" name="total_interest" id="total_interest" value="{{ old('total_interest', $companyLoan->total_interest) }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold text-dark mb-1">Remaining Amount</label>
+                            <input type="text" id="remaining_amount_display" class="form-control form-control-sm bg-light fw-semibold" placeholder="Auto-calculated" readonly>
+                            <input type="hidden" name="remaining_amount" id="remaining_amount" value="{{ old('remaining_amount', $companyLoan->remaining_amount) }}">
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Repayment Schedule & Notes --}}
+                <div class="billing-panel-box-white mb-3">
+                    <div class="billing-sec-title">
+                        <i class="bx bx-calendar"></i> Repayment Schedule &amp; Notes
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold text-dark mb-1">Given EMI Count <span class="text-danger">*</span></label>
+                            <input type="number" name="given_emi_count" class="form-control form-control-sm @error('given_emi_count') is-invalid @enderror" value="{{ old('given_emi_count', $companyLoan->given_emi_count) }}" placeholder="Enter EMIs given" required>
+                            @error('given_emi_count')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold text-dark mb-1">Pending EMI Date</label>
+                            <input type="date" max="9999-12-31" name="pending_emi_date" class="form-control form-control-sm @error('pending_emi_date') is-invalid @enderror" value="{{ old('pending_emi_date', $companyLoan->pending_emi_date?->format('Y-m-d')) }}">
+                            @error('pending_emi_date')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-bold text-dark mb-1">Tenure Calculation / Notes</label>
+                            <textarea name="tenure_calculation" class="form-control form-control-sm @error('tenure_calculation') is-invalid @enderror" rows="3" placeholder="Enter tenure calculation details or notes">{{ old('tenure_calculation', $companyLoan->tenure_calculation) }}</textarea>
+                            @error('tenure_calculation')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-end gap-2 pt-2 border-top">
+                    <a href="{{ route('admin.loan.company-loan.index') }}" class="btn btn-outline-secondary erp-btn-cancel btn-sm">Cancel</a>
+                    <button type="submit" class="btn btn-erp-orange btn-sm"><i class="bx bx-save me-1"></i> Update Loan</button>
                 </div>
             </form>
         </div>
