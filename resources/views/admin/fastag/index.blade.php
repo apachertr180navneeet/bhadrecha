@@ -1,163 +1,126 @@
 @extends('admin.layouts.app')
 
 @section('content')
-<div class="container-xxl flex-grow-1 container-p-y">
-    <!-- Header with Action -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
-        <div>
-            <h4 class="fw-bold mb-1">
-                <span class="text-muted fw-light">Transport /</span> FASTag Transactions
-            </h4>
-            <p class="text-muted mb-0 small">BlackBuck FASTag toll deductions, transaction history, and live synchronization.</p>
-        </div>
-        <div class="d-flex align-items-center gap-2">
-            <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#syncModal">
-                <i class="bx bx-sync fs-5"></i>
-                <span>Sync Transactions</span>
-            </button>
-            <a href="{{ route('admin.fastag.reports') }}" class="btn btn-outline-secondary d-inline-flex align-items-center gap-1">
-                <i class="bx bx-bar-chart"></i> Reports
-            </a>
+<div class="container-fluid flex-grow-1 container-p-y fuel-outstanding-wrap">
+    <!-- Hero Header -->
+    <div class="fuel-hero mb-3">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 position-relative fuel-hero-inner">
+            <div class="d-flex align-items-center gap-3">
+                <span class="fuel-hero-icon"><i class="bx bx-credit-card"></i></span>
+                <div>
+                    <h4 class="fw-bold text-white mb-1 fuel-hero-title">FASTag Transactions</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+                            <li class="breadcrumb-item"><a href="{{ route('admin.transport.trips.index') }}">Transport</a></li>
+                            <li class="breadcrumb-item active">FASTag</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <a href="{{ route('admin.fastag.reports') }}" class="btn btn-erp-glass-back">
+                    <i class="bx bx-bar-chart me-1"></i> Reports
+                </a>
+                <button type="button" class="btn btn-erp-orange" data-bs-toggle="modal" data-bs-target="#syncModal">
+                    <i class="bx bx-sync me-1"></i> Sync Transactions
+                </button>
+            </div>
         </div>
     </div>
 
     <!-- Alerts -->
     @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3" role="alert">
             <i class="bx bx-check-circle me-1"></i> {{ session('success') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     @endif
     @if(session('warning'))
-        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        <div class="alert alert-warning alert-dismissible fade show shadow-sm mb-3" role="alert">
             <i class="bx bx-alarm-exclamation me-1"></i> {{ session('warning') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     @endif
     @if(session('error'))
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-3" role="alert">
             <i class="bx bx-error-circle me-1"></i> {{ session('error') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     @endif
 
     <!-- Dashboard Summary Cards -->
-    <div class="row g-4 mb-4">
-        <!-- Total Transactions -->
-        <div class="col-sm-6 col-lg-3">
-            <div class="card h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center mb-2">
-                        <div class="avatar flex-shrink-0 me-3">
-                            <span class="avatar-initial rounded bg-label-primary">
-                                <i class="bx bx-receipt fs-4"></i>
-                            </span>
-                        </div>
-                        <div>
-                            <small class="text-muted d-block">Total Transactions</small>
-                            <h5 class="card-title mb-0">{{ number_format($totalTransactions) }}</h5>
-                        </div>
+    <div class="row g-2 mb-3">
+        <div class="col-xl-3 col-sm-6">
+            <div class="erp-kpi-card kpi-featured">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="kpi-lbl">Total Transactions</div>
+                        <div class="kpi-val">{{ number_format($totalTransactions) }}</div>
+                        <p class="kpi-sub">Recorded toll events</p>
                     </div>
-                    <small class="text-muted">Recorded toll events</small>
+                    <span class="kpi-icon-box kpi-icon-orange"><i class="bx bx-receipt"></i></span>
                 </div>
             </div>
         </div>
-
-        <!-- Total Toll Expenses -->
-        <div class="col-sm-6 col-lg-3">
-            <div class="card h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center mb-2">
-                        <div class="avatar flex-shrink-0 me-3">
-                            <span class="avatar-initial rounded bg-label-danger">
-                                <i class="bx bx-rupee fs-4"></i>
-                            </span>
-                        </div>
-                        <div>
-                            <small class="text-muted d-block">Total Toll Expenses</small>
-                            <h5 class="card-title mb-0">₹{{ number_format($totalTollExpenses, 2) }}</h5>
-                        </div>
+        <div class="col-xl-3 col-sm-6">
+            <div class="erp-kpi-card kpi-danger">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="kpi-lbl">Total Toll Expenses</div>
+                        <div class="kpi-val kpi-val-danger">₹{{ number_format($totalTollExpenses, 2) }}</div>
+                        <p class="kpi-sub">Total debit amount</p>
                     </div>
-                    <small class="text-muted">Total debit amount</small>
+                    <span class="kpi-icon-box kpi-icon-danger"><i class="bx bx-rupee"></i></span>
                 </div>
             </div>
         </div>
-
-        <!-- Today's Toll Expenses -->
-        <div class="col-sm-6 col-lg-3">
-            <div class="card h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center mb-2">
-                        <div class="avatar flex-shrink-0 me-3">
-                            <span class="avatar-initial rounded bg-label-warning">
-                                <i class="bx bx-time fs-4"></i>
-                            </span>
-                        </div>
-                        <div>
-                            <small class="text-muted d-block">Today's Toll</small>
-                            <h5 class="card-title mb-0">₹{{ number_format($todayTollExpenses, 2) }}</h5>
-                        </div>
+        <div class="col-xl-3 col-sm-6">
+            <div class="erp-kpi-card kpi-amber">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="kpi-lbl">Today's Toll</div>
+                        <div class="kpi-val kpi-val-amber">₹{{ number_format($todayTollExpenses, 2) }}</div>
+                        <p class="kpi-sub">Debited today</p>
                     </div>
-                    <small class="text-muted">Debited today</small>
+                    <span class="kpi-icon-box kpi-icon-amber"><i class="bx bx-time"></i></span>
                 </div>
             </div>
         </div>
-
-        <!-- Registered Vehicles / Last Sync -->
-        <div class="col-sm-6 col-lg-3">
-            <div class="card h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center mb-2">
-                        <div class="avatar flex-shrink-0 me-3">
-                            <span class="avatar-initial rounded bg-label-success">
-                                <i class="bx bx-check-shield fs-4"></i>
-                            </span>
-                        </div>
-                        <div>
-                            <small class="text-muted d-block">FASTag Active Trucks</small>
-                            <h5 class="card-title mb-0">{{ $fastagVehiclesCount }} <small class="text-muted fs-6">/ {{ $registeredVehiclesCount }}</small></h5>
-                        </div>
+        <div class="col-xl-3 col-sm-6">
+            <div class="erp-kpi-card kpi-emerald">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="kpi-lbl">FASTag Active Trucks</div>
+                        <div class="kpi-val kpi-val-emerald">{{ $fastagVehiclesCount }} / {{ $registeredVehiclesCount }}</div>
+                        <p class="kpi-sub text-truncate" title="{{ $lastSync ? $lastSync->completed_at?->format('M d, Y h:i A') : 'No sync recorded' }}">
+                            Last Sync: {{ $lastSync ? $lastSync->completed_at?->diffForHumans() : 'Never' }}
+                        </p>
                     </div>
-                    <small class="text-muted text-truncate d-block" title="{{ $lastSync ? $lastSync->completed_at?->format('M d, Y h:i A') : 'No sync recorded' }}">
-                        Last Sync: {{ $lastSync ? $lastSync->completed_at?->diffForHumans() : 'Never' }}
-                    </small>
+                    <span class="kpi-icon-box kpi-icon-emerald"><i class="bx bx-check-shield"></i></span>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Filters Card -->
-    <div class="card mb-4">
-        <div class="card-header pb-2 d-flex justify-content-between align-items-center">
-            <h6 class="card-title mb-0 d-flex align-items-center gap-2">
-                <i class="bx bx-filter text-primary fs-5"></i>
-                <span>Filter Transactions</span>
-            </h6>
-            @if(request()->anyFilled(['vehicle_number', 'from_date', 'to_date', 'status', 'plaza', 'type']))
-                <a href="{{ route('admin.fastag.index') }}" class="btn btn-sm btn-outline-secondary">
-                    <i class="bx bx-reset"></i> Clear Filters
-                </a>
-            @endif
-        </div>
-        <div class="card-body pt-2">
-            <form method="GET" action="{{ route('admin.fastag.index') }}" class="row g-3">
-                <div class="col-md-3 col-sm-6">
-                    <label class="form-label small">Vehicle Number</label>
+    <div class="fuel-filter-card mb-3">
+        <div class="card-body py-2 px-3">
+            <form method="GET" action="{{ route('admin.fastag.index') }}" class="row g-2 align-items-end">
+                <div class="col-lg-2 col-md-4 col-sm-6">
+                    <label class="form-label">Vehicle Number</label>
                     <input type="text" name="vehicle_number" value="{{ request('vehicle_number') }}" class="form-control form-control-sm text-uppercase" placeholder="e.g. RJ09GA1234">
                 </div>
-
-                <div class="col-md-2 col-sm-6">
-                    <label class="form-label small">From Date</label>
+                <div class="col-lg-2 col-md-4 col-sm-6">
+                    <label class="form-label">From Date</label>
                     <input type="date" name="from_date" value="{{ request('from_date') }}" class="form-control form-control-sm">
                 </div>
-
-                <div class="col-md-2 col-sm-6">
-                    <label class="form-label small">To Date</label>
+                <div class="col-lg-2 col-md-4 col-sm-6">
+                    <label class="form-label">To Date</label>
                     <input type="date" name="to_date" value="{{ request('to_date') }}" class="form-control form-control-sm">
                 </div>
-
-                <div class="col-md-2 col-sm-6">
-                    <label class="form-label small">Status</label>
+                <div class="col-lg-2 col-md-4 col-sm-6">
+                    <label class="form-label">Status</label>
                     <select name="status" class="form-select form-select-sm">
                         <option value="">All Statuses</option>
                         <option value="SUCCESS" {{ request('status') === 'SUCCESS' ? 'selected' : '' }}>SUCCESS</option>
@@ -166,9 +129,8 @@
                         <option value="DISPUTED" {{ request('status') === 'DISPUTED' ? 'selected' : '' }}>DISPUTED</option>
                     </select>
                 </div>
-
-                <div class="col-md-2 col-sm-6">
-                    <label class="form-label small">Type</label>
+                <div class="col-lg-2 col-md-4 col-sm-6">
+                    <label class="form-label">Type</label>
                     <select name="type" class="form-select form-select-sm">
                         <option value="">All Types</option>
                         <option value="DEBIT" {{ request('type') === 'DEBIT' ? 'selected' : '' }}>DEBIT</option>
@@ -176,15 +138,18 @@
                         <option value="REFUND" {{ request('type') === 'REFUND' ? 'selected' : '' }}>REFUND</option>
                     </select>
                 </div>
-
-                <div class="col-md-3 col-sm-6">
-                    <label class="form-label small">Toll Plaza</label>
+                <div class="col-lg-2 col-md-4 col-sm-6">
+                    <label class="form-label">Toll Plaza</label>
                     <input type="text" name="plaza" value="{{ request('plaza') }}" class="form-control form-control-sm" placeholder="Search toll plaza...">
                 </div>
-
-                <div class="col-md-3 col-sm-6 d-flex align-items-end">
-                    <button type="submit" class="btn btn-sm btn-primary w-100 d-flex align-items-center justify-content-center gap-1">
-                        <i class="bx bx-search"></i> Apply Filters
+                <div class="col-12 d-flex justify-content-end gap-2 pt-1">
+                    @if(request()->anyFilled(['vehicle_number', 'from_date', 'to_date', 'status', 'plaza', 'type']))
+                        <a href="{{ route('admin.fastag.index') }}" class="btn btn-outline-secondary btn-filter-reset px-3">
+                            <i class="bx bx-reset me-1"></i> Clear Filters
+                        </a>
+                    @endif
+                    <button type="submit" class="btn btn-filter-apply px-4">
+                        <i class="bx bx-search me-1"></i> Apply Filters
                     </button>
                 </div>
             </form>
@@ -192,100 +157,102 @@
     </div>
 
     <!-- Transactions Table -->
-    <div class="card">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <h5 class="card-title mb-0">FASTag Toll Transactions</h5>
-            <small class="text-muted">Showing {{ $transactions->firstItem() ?? 0 }} to {{ $transactions->lastItem() ?? 0 }} of {{ $transactions->total() }}</small>
+    <div class="fuel-tabs-card">
+        <div class="billing-card-subheader d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h6 class="mb-0 fw-bold erp-pump-name"><i class="bx bx-list-ul me-1"></i> FASTag Toll Transactions</h6>
+            <small class="text-muted fw-semibold">Showing {{ $transactions->firstItem() ?? 0 }} to {{ $transactions->lastItem() ?? 0 }} of {{ $transactions->total() }}</small>
         </div>
-        <div class="table-responsive text-nowrap">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>Transaction ID</th>
-                        <th>Vehicle Number</th>
-                        <th>Toll Plaza</th>
-                        <th class="text-end">Amount</th>
-                        <th>Date & Time</th>
-                        <th>Type</th>
-                        <th>Status</th>
-                        <th class="text-center">Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($transactions as $txn)
+        <div class="card-body p-0">
+            <div class="fuel-table-wrap text-nowrap">
+                <table class="table table-hover align-middle fuel-table billing-create-table mb-0">
+                    <thead>
                         <tr>
-                            <td>
-                                <span class="font-monospace fw-semibold small text-primary" title="{{ $txn->transaction_id }}">
-                                    {{ Str::limit($txn->transaction_id, 16) }}
-                                </span>
-                                @if($txn->tag_id)
-                                    <br><small class="text-muted font-monospace" style="font-size: 0.72rem;">Tag: {{ $txn->tag_id }}</small>
-                                @endif
-                            </td>
-                            <td>
-                                <span class="badge bg-label-dark font-monospace fw-bold">{{ $txn->vehicle_number }}</span>
-                                @if($txn->vehicle)
-                                    <br><small class="text-muted" style="font-size: 0.72rem;">{{ $txn->vehicle->make_model ?: $txn->vehicle->vehicle_type }}</small>
-                                @endif
-                            </td>
-                            <td>
-                                <span class="fw-semibold">{{ $txn->toll_plaza_name ?: 'N/A' }}</span>
-                                @if($txn->lane_code)
-                                    <br><small class="text-muted" style="font-size: 0.72rem;">Lane: {{ $txn->lane_code }}</small>
-                                @endif
-                            </td>
-                            <td class="text-end">
-                                <span class="fw-bold font-monospace {{ $txn->transaction_type === 'REFUND' ? 'text-success' : 'text-danger' }}">
-                                    {{ $txn->transaction_type === 'REFUND' ? '+' : '-' }}₹{{ number_format($txn->amount, 2) }}
-                                </span>
-                            </td>
-                            <td>
-                                <span class="text-nowrap">{{ $txn->transaction_date->format('M d, Y') }}</span>
-                                <br><small class="text-muted font-monospace">{{ $txn->transaction_date->format('h:i:s A') }}</small>
-                            </td>
-                            <td>
-                                @if($txn->transaction_type === 'DEBIT')
-                                    <span class="badge bg-label-danger">DEBIT</span>
-                                @elseif($txn->transaction_type === 'REFUND')
-                                    <span class="badge bg-label-success">REFUND</span>
-                                @else
-                                    <span class="badge bg-label-info">{{ $txn->transaction_type }}</span>
-                                @endif
-                            </td>
-                            <td>
-                                @if($txn->transaction_status === 'SUCCESS')
-                                    <span class="badge bg-label-success"><i class="bx bx-check-circle me-1"></i>SUCCESS</span>
-                                @elseif($txn->transaction_status === 'FAILED')
-                                    <span class="badge bg-label-danger"><i class="bx bx-x-circle me-1"></i>FAILED</span>
-                                @elseif($txn->transaction_status === 'PENDING')
-                                    <span class="badge bg-label-warning"><i class="bx bx-time me-1"></i>PENDING</span>
-                                @else
-                                    <span class="badge bg-label-secondary">{{ $txn->transaction_status }}</span>
-                                @endif
-                            </td>
-                            <td class="text-center">
-                                <button type="button" class="btn btn-sm btn-icon btn-outline-primary btn-view-txn" data-id="{{ $txn->id }}" title="View Full Payload & Details">
-                                    <i class="bx bx-show"></i>
-                                </button>
-                            </td>
+                            <th>Transaction ID</th>
+                            <th>Vehicle Number</th>
+                            <th>Toll Plaza</th>
+                            <th class="text-end">Amount</th>
+                            <th>Date &amp; Time</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th class="text-center th-actions-xs">Action</th>
                         </tr>
-                    @empty
-                        <tr>
-                            <td colspan="8" class="text-center py-5 text-muted">
-                                <i class="bx bx-receipt fs-1 d-block mb-2 opacity-50"></i>
-                                <h6>No FASTag transactions found</h6>
-                                <p class="small text-muted mb-3">Sync transactions from BlackBuck API or adjust your search filters.</p>
-                                <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#syncModal">
-                                    <i class="bx bx-sync me-1"></i> Sync Transactions Now
-                                </button>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        @forelse($transactions as $txn)
+                            <tr>
+                                <td>
+                                    <span class="font-monospace fw-semibold erp-pump-name" title="{{ $txn->transaction_id }}">
+                                        {{ Str::limit($txn->transaction_id, 16) }}
+                                    </span>
+                                    @if($txn->tag_id)
+                                        <br><small class="font-monospace inv-sub-no">Tag: {{ $txn->tag_id }}</small>
+                                    @endif
+                                </td>
+                                <td>
+                                    <span class="billing-lr-pill font-monospace">{{ $txn->vehicle_number }}</span>
+                                    @if($txn->vehicle)
+                                        <br><small class="inv-sub-no">{{ $txn->vehicle->make_model ?: $txn->vehicle->vehicle_type }}</small>
+                                    @endif
+                                </td>
+                                <td>
+                                    <span class="fw-semibold">{{ $txn->toll_plaza_name ?: 'N/A' }}</span>
+                                    @if($txn->lane_code)
+                                        <br><small class="inv-sub-no">Lane: {{ $txn->lane_code }}</small>
+                                    @endif
+                                </td>
+                                <td class="text-end">
+                                    <span class="fw-bold font-monospace {{ $txn->transaction_type === 'REFUND' ? 'text-success' : 'text-danger' }}">
+                                        {{ $txn->transaction_type === 'REFUND' ? '+' : '-' }}₹{{ number_format($txn->amount, 2) }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="text-nowrap">{{ $txn->transaction_date->format('M d, Y') }}</span>
+                                    <br><small class="font-monospace inv-sub-no">{{ $txn->transaction_date->format('h:i:s A') }}</small>
+                                </td>
+                                <td>
+                                    @if($txn->transaction_type === 'DEBIT')
+                                        <span class="badge bg-label-danger">DEBIT</span>
+                                    @elseif($txn->transaction_type === 'REFUND')
+                                        <span class="badge bg-label-success">REFUND</span>
+                                    @else
+                                        <span class="badge bg-label-info">{{ $txn->transaction_type }}</span>
+                                    @endif
+                                </td>
+                                <td>
+                                    @if($txn->transaction_status === 'SUCCESS')
+                                        <span class="badge bg-label-success"><i class="bx bx-check-circle me-1"></i>SUCCESS</span>
+                                    @elseif($txn->transaction_status === 'FAILED')
+                                        <span class="badge bg-label-danger"><i class="bx bx-x-circle me-1"></i>FAILED</span>
+                                    @elseif($txn->transaction_status === 'PENDING')
+                                        <span class="badge bg-label-warning"><i class="bx bx-time me-1"></i>PENDING</span>
+                                    @else
+                                        <span class="badge bg-label-secondary">{{ $txn->transaction_status }}</span>
+                                    @endif
+                                </td>
+                                <td class="text-center">
+                                    <button type="button" class="btn btn-tbl-action btn-tbl-view btn-view-txn" data-id="{{ $txn->id }}" title="View Full Payload &amp; Details">
+                                        <i class="bx bx-show"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="8" class="text-center py-5 text-muted">
+                                    <i class="bx bx-receipt inv-empty-icon"></i>
+                                    <h6>No FASTag transactions found</h6>
+                                    <p class="small text-muted mb-3">Sync transactions from BlackBuck API or adjust your search filters.</p>
+                                    <button type="button" class="btn btn-erp-orange btn-sm" data-bs-toggle="modal" data-bs-target="#syncModal">
+                                        <i class="bx bx-sync me-1"></i> Sync Transactions Now
+                                    </button>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
         </div>
         @if($transactions->hasPages())
-            <div class="card-footer d-flex justify-content-end py-2">
+            <div class="px-3 py-2 border-top bg-light d-flex justify-content-end">
                 {{ $transactions->links() }}
             </div>
         @endif
@@ -295,17 +262,17 @@
 <!-- Sync Transactions Modal -->
 <div class="modal fade" id="syncModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
+        <div class="modal-content border-0 shadow-lg erp-modal-content">
             <form id="syncForm" method="POST" action="{{ route('admin.fastag.sync') }}">
                 @csrf
-                <div class="modal-header">
-                    <h5 class="modal-title d-flex align-items-center gap-2">
-                        <i class="bx bx-sync text-primary fs-4"></i>
+                <div class="modal-header erp-modal-header">
+                    <h5 class="modal-title text-white fw-bold erp-modal-title d-flex align-items-center gap-2">
+                        <i class="bx bx-sync erp-sort-icon fs-4"></i>
                         <span>Sync FASTag Transactions</span>
                     </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body">
+                <div class="modal-body erp-modal-body p-4">
                     <p class="text-muted small">
                         Fetch real-time FASTag toll deductions from BlackBuck API and update the local database.
                     </p>
@@ -359,9 +326,9 @@
                         <i class="bx bx-info-circle me-1"></i> Transactions are deduplicated automatically based on the BlackBuck Transaction ID.
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" id="btnSubmitSync" class="btn btn-primary d-inline-flex align-items-center gap-2">
+                <div class="modal-footer border-top bg-light px-4 py-3 d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-outline-secondary erp-btn-cancel" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" id="btnSubmitSync" class="btn btn-erp-orange d-inline-flex align-items-center gap-2">
                         <i class="bx bx-sync"></i>
                         <span id="syncBtnText">Start Synchronization</span>
                     </button>
@@ -374,13 +341,13 @@
 <!-- Transaction Details Modal -->
 <div class="modal fade" id="txnDetailModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title d-flex align-items-center gap-2">
-                    <i class="bx bx-detail text-primary fs-4"></i>
+        <div class="modal-content border-0 shadow-lg erp-modal-content">
+            <div class="modal-header erp-modal-header">
+                <h5 class="modal-title text-white fw-bold erp-modal-title d-flex align-items-center gap-2">
+                    <i class="bx bx-detail erp-sort-icon fs-4"></i>
                     <span>FASTag Transaction Details</span>
                 </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body" id="txnModalBody">
                 <div class="text-center py-4">
