@@ -10298,3 +10298,113 @@ a.erp-tb-dd-opt.active i {
     line-height: 1.2;
     cursor: pointer;
 }
+
+/* --- Role Permissions Matrix (ERP Minimalist) --- */
+.erp-matrix-scroll {
+    max-height: 540px;
+    overflow-y: auto;
+    border-radius: 10px;
+}
+
+.erp-role-matrix thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #041E25;
+    vertical-align: middle;
+}
+
+.erp-role-matrix thead .form-check {
+    margin: 0;
+    padding-left: 0;
+    min-height: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.erp-role-matrix thead .form-check-input {
+    margin-left: 0;
+    margin-top: 0;
+    float: none;
+    width: 1rem;
+    height: 1rem;
+    border: 1.5px solid rgba(255, 255, 255, 0.55);
+    background-color: rgba(255, 255, 255, 0.12);
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.erp-role-matrix thead .form-check-input:checked {
+    background-color: #FD5523;
+    border-color: #FD5523;
+}
+
+.erp-role-matrix thead .form-check-label {
+    cursor: pointer;
+    font-size: 0.72rem;
+    letter-spacing: 0.03em;
+    color: #FFFFFF;
+}
+
+.erp-role-matrix tbody .form-check {
+    margin: 0;
+    padding-left: 0;
+    min-height: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.erp-role-matrix tbody .form-check-input {
+    margin-left: 0;
+    margin-top: 0;
+    float: none;
+    width: 1.12rem;
+    height: 1.12rem;
+    border: 1.5px solid #94A3B8;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.erp-role-matrix tbody .form-check-input:hover {
+    border-color: #062E39;
+    box-shadow: 0 0 0 3px rgba(6, 46, 57, 0.12);
+}
+
+.erp-role-matrix tbody .form-check-input:checked {
+    background-color: #FD5523;
+    border-color: #FD5523;
+    box-shadow: 0 0 0 3px rgba(253, 85, 35, 0.16);
+}
+
+.erp-role-matrix tbody tr.has-selected td {
+    background-color: rgba(253, 85, 35, 0.045);
+}
+
+.erp-role-matrix tbody tr.has-selected td:first-child {
+    box-shadow: inset 3px 0 0 #FD5523;
+}
+
+.erp-role-matrix tbody tr:hover td {
+    background-color: #F8FAFC;
+}
+
+.erp-role-matrix tbody tr.has-selected:hover td {
+    background-color: rgba(253, 85, 35, 0.08);
+}
+
+.erp-row-count-badge {
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 0.18rem 0.45rem;
+    border-radius: 999px;
+    background: #F1F5F9;
+    color: #64748B;
+}
+
+.erp-role-matrix tbody tr.has-selected .erp-row-count-badge {
+    background: rgba(253, 85, 35, 0.12);
+    color: #FD5523;
+}

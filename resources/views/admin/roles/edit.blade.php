@@ -196,12 +196,17 @@
                     <div class="card-body p-3">
 
                         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
-                            <div class="d-flex align-items-center gap-2">
+                            <div class="d-flex align-items-center flex-wrap gap-2">
                                 <i class="bx bx-lock-alt text-primary"></i>
                                 <h6 class="mb-0 fw-semibold">Permissions Matrix</h6>
                                 <span class="badge bg-label-primary">{{ count($permissionRows) }} Modules</span>
+                                <div class="btn-group btn-group-sm ms-md-2" role="group" aria-label="Matrix filter">
+                                    <button type="button" class="btn btn-outline-primary active matrix-filter-btn" data-filter="all">All</button>
+                                    <button type="button" class="btn btn-outline-primary matrix-filter-btn" data-filter="selected">Selected</button>
+                                    <button type="button" class="btn btn-outline-primary matrix-filter-btn" data-filter="unselected">Unselected</button>
+                                </div>
                             </div>
-                            <div class="col-12 col-md-5">
+                            <div class="col-12 col-md-4">
                                 <div class="input-group input-group-sm">
                                     <input type="text"
                                            id="permission_search"
@@ -218,20 +223,20 @@
                         </div>
 
                         <div class="card fuel-table-card border mb-0">
-                            <div class="table-responsive">
+                            <div class="table-responsive erp-matrix-scroll">
                                 <table class="table table-sm fuel-table erp-role-matrix mb-0">
                                     <thead>
                                         <tr>
                                             <th>Module</th>
                                             <th class="text-center" width="80">
-                                                <div class="form-check d-inline-flex align-items-center gap-1 mb-0">
+                                                <div class="form-check">
                                                     <input class="form-check-input all-select-all" type="checkbox" id="select_all_permissions">
                                                     <label class="form-check-label" for="select_all_permissions">All</label>
                                                 </div>
                                             </th>
                                             @foreach($actionLabels as $actionKey => $label)
                                                 <th class="text-center" width="90">
-                                                    <div class="form-check d-inline-flex align-items-center gap-1 mb-0">
+                                                    <div class="form-check">
                                                         <input class="form-check-input col-select-all" type="checkbox" data-col="{{ $actionKey }}" id="col_all_{{ $actionKey }}">
                                                         <label class="form-check-label" for="col_all_{{ $actionKey }}">{{ $label }}</label>
                                                     </div>
@@ -241,12 +246,18 @@
                                     </thead>
                                     <tbody>
                                         @foreach($permissionRows as $entity => $rowPermissions)
-                                            @php $rowSlug = Illuminate\Support\Str::slug($entity, '_'); @endphp
-                                            <tr data-entity="{{ $rowSlug }}">
+                                            @php
+                                                $rowSlug = Illuminate\Support\Str::slug($entity, '_');
+                                                $rowTotal = count($rowPermissions);
+                                            @endphp
+                                            <tr data-entity="{{ $rowSlug }}" data-total="{{ $rowTotal }}">
                                                 <td>
-                                                    <div class="d-flex align-items-center gap-2">
-                                                        <i class="bx bx-cube text-primary"></i>
-                                                        <span class="fw-semibold text-dark">{{ ucwords($entity) }}</span>
+                                                    <div class="d-flex align-items-center justify-content-between gap-2">
+                                                        <div class="d-flex align-items-center gap-2">
+                                                            <i class="bx bx-cube text-primary"></i>
+                                                            <span class="fw-semibold text-dark">{{ ucwords($entity) }}</span>
+                                                        </div>
+                                                        <span class="erp-row-count-badge row-count-badge">0/{{ $rowTotal }}</span>
                                                     </div>
                                                 </td>
                                                 <td class="text-center">
@@ -372,7 +383,17 @@ function updatePermissionState() {
         if (rowSelect) {
             rowSelect.checked = rowCheckboxes.length > 0 && rowChecked.length === rowCheckboxes.length;
         }
+        row.classList.toggle('has-selected', rowChecked.length > 0);
+        var rowBadge = row.querySelector('.row-count-badge');
+        if (rowBadge) {
+            var total = row.getAttribute('data-total') || rowCheckboxes.length;
+            rowBadge.textContent = rowChecked.length + '/' + total;
+        }
     });
+
+    if (typeof window.applyMatrixFilters === 'function') {
+        window.applyMatrixFilters();
+    }
 }
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -441,81 +462,108 @@ document.addEventListener('DOMContentLoaded', function() {
 
     updatePermissionState();
 
-    // Permission Search Filter (Module Matrix + Other Permissions)
+    // Permission Search + Status Filter (Module Matrix + Other Permissions)
     var searchInput = document.getElementById('permission_search');
     var clearBtn = document.getElementById('clear_permission_search');
-    if (searchInput) {
-        searchInput.addEventListener('input', function() {
-            var query = this.value.toLowerCase().trim();
-            if (clearBtn) {
-                clearBtn.classList.toggle('d-none', query === '');
-            }
+    var activeMatrixFilter = 'all';
 
-            // 1. Filter Module Matrix Table Rows
-            var rows = document.querySelectorAll('.erp-role-matrix tbody tr:not(#no_permission_match_row)');
-            var hasMatrixMatch = false;
+    window.applyMatrixFilters = function() {
+        var query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+        if (clearBtn) {
+            clearBtn.classList.toggle('d-none', query === '');
+        }
 
-            rows.forEach(function(row) {
-                var text = row.textContent.toLowerCase();
-                var match = text.indexOf(query) !== -1;
-                row.classList.toggle('d-none', !match);
-                if (match) hasMatrixMatch = true;
-            });
+        // 1. Filter Module Matrix Table Rows
+        var rows = document.querySelectorAll('.erp-role-matrix tbody tr:not(#no_permission_match_row)');
+        var hasMatrixMatch = false;
 
-            var noMatchRow = document.getElementById('no_permission_match_row');
-            if (!hasMatrixMatch) {
-                if (!noMatchRow) {
-                    var tbody = document.querySelector('.erp-role-matrix tbody');
-                    noMatchRow = document.createElement('tr');
-                    noMatchRow.id = 'no_permission_match_row';
-                    noMatchRow.innerHTML = '<td colspan="6" class="text-center py-4 text-muted"><i class="bx bx-search-alt-2 fs-3 d-block mb-1"></i>No modules matching "' + query + '"</td>';
-                    tbody.appendChild(noMatchRow);
-                } else {
-                    noMatchRow.querySelector('td').innerHTML = '<i class="bx bx-search-alt-2 fs-3 d-block mb-1"></i>No modules matching "' + query + '"';
-                    noMatchRow.classList.remove('d-none');
-                }
-            } else if (noMatchRow) {
-                noMatchRow.classList.add('d-none');
-            }
-
-            // 2. Filter Other Permissions
-            var otherGroups = document.querySelectorAll('.other-permission-group');
-            var hasAnyOtherMatch = false;
-
-            otherGroups.forEach(function(group) {
-                var groupText = group.getAttribute('data-entity') || '';
-                var items = group.querySelectorAll('.other-permission-item');
-                var groupHasMatch = false;
-
-                items.forEach(function(item) {
-                    var itemText = item.textContent.toLowerCase();
-                    var itemMatch = groupText.indexOf(query) !== -1 || itemText.indexOf(query) !== -1;
-                    item.classList.toggle('d-none', !itemMatch);
-                    if (itemMatch) {
-                        groupHasMatch = true;
-                        hasAnyOtherMatch = true;
-                    }
-                });
-
-                group.classList.toggle('d-none', !groupHasMatch);
-            });
-
-            var otherContainer = document.getElementById('other_permissions_container');
-            if (otherContainer) {
-                otherContainer.classList.toggle('d-none', query !== '' && !hasAnyOtherMatch);
-            }
+        rows.forEach(function(row) {
+            var text = row.textContent.toLowerCase();
+            var textMatch = text.indexOf(query) !== -1;
+            var isSelectedRow = row.classList.contains('has-selected');
+            var statusMatch = activeMatrixFilter === 'all'
+                || (activeMatrixFilter === 'selected' && isSelectedRow)
+                || (activeMatrixFilter === 'unselected' && !isSelectedRow);
+            var match = textMatch && statusMatch;
+            row.classList.toggle('d-none', !match);
+            if (match) hasMatrixMatch = true;
         });
+
+        var noMatchRow = document.getElementById('no_permission_match_row');
+        if (!hasMatrixMatch) {
+            var msg = query ? 'No modules matching "' + query + '"' : 'No modules in this filter';
+            if (!noMatchRow) {
+                var tbody = document.querySelector('.erp-role-matrix tbody');
+                noMatchRow = document.createElement('tr');
+                noMatchRow.id = 'no_permission_match_row';
+                noMatchRow.innerHTML = '<td colspan="6" class="text-center py-4 text-muted"><i class="bx bx-search-alt-2 fs-3 d-block mb-1"></i>' + msg + '</td>';
+                tbody.appendChild(noMatchRow);
+            } else {
+                noMatchRow.querySelector('td').innerHTML = '<i class="bx bx-search-alt-2 fs-3 d-block mb-1"></i>' + msg;
+                noMatchRow.classList.remove('d-none');
+            }
+        } else if (noMatchRow) {
+            noMatchRow.classList.add('d-none');
+        }
+
+        // 2. Filter Other Permissions
+        var otherGroups = document.querySelectorAll('.other-permission-group');
+        var hasAnyOtherMatch = false;
+
+        otherGroups.forEach(function(group) {
+            var groupText = group.getAttribute('data-entity') || '';
+            var items = group.querySelectorAll('.other-permission-item');
+            var groupHasMatch = false;
+
+            items.forEach(function(item) {
+                var itemText = item.textContent.toLowerCase();
+                var textMatch = groupText.indexOf(query) !== -1 || itemText.indexOf(query) !== -1;
+                var cb = item.querySelector('.permissions-checkbox');
+                var isChecked = cb ? cb.checked : false;
+                var statusMatch = activeMatrixFilter === 'all'
+                    || (activeMatrixFilter === 'selected' && isChecked)
+                    || (activeMatrixFilter === 'unselected' && !isChecked);
+                var itemMatch = textMatch && statusMatch;
+                item.classList.toggle('d-none', !itemMatch);
+                if (itemMatch) {
+                    groupHasMatch = true;
+                    hasAnyOtherMatch = true;
+                }
+            });
+
+            group.classList.toggle('d-none', !groupHasMatch);
+        });
+
+        var otherContainer = document.getElementById('other_permissions_container');
+        if (otherContainer) {
+            otherContainer.classList.toggle('d-none', (query !== '' || activeMatrixFilter !== 'all') && !hasAnyOtherMatch);
+        }
+    };
+
+    document.querySelectorAll('.matrix-filter-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.matrix-filter-btn').forEach(function(b) { b.classList.remove('active'); });
+            this.classList.add('active');
+            activeMatrixFilter = this.getAttribute('data-filter') || 'all';
+            window.applyMatrixFilters();
+        });
+    });
+
+    if (searchInput) {
+        searchInput.addEventListener('input', window.applyMatrixFilters);
     }
 
     if (clearBtn) {
         clearBtn.addEventListener('click', function() {
             if (searchInput) {
                 searchInput.value = '';
-                searchInput.dispatchEvent(new Event('input'));
+                window.applyMatrixFilters();
                 searchInput.focus();
             }
         });
     }
+
+    window.applyMatrixFilters();
 });
 </script>
 @endsection
