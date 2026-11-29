@@ -10241,3 +10241,6 @@ a.erp-tb-dd-opt.active i {
 .tyre-card-edit-icon { font-size: 0.85rem; }
 .tyre-card-serial { font-size: 0.7rem; }
 .tyre-card-meta { font-size: 0.68rem; }
+
+.erp-logo-preview { max-height: 80px; }
+.erp-sign-preview { max-height: 60px; }
