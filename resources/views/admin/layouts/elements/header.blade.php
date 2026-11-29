@@ -1,16 +1,221 @@
 <nav class="layout-navbar container-fluid navbar navbar-expand-xl navbar-detached align-items-center bg-navbar-theme admin-header"
 	id="layout-navbar">
-	<div class="layout-menu-toggle navbar-nav align-items-xl-center me-3 me-xl-0">
-		<a class="nav-item nav-link d-flex align-items-center justify-content-center" href="javascript:void(0)">
-			<i class="bx bx-menu bx-sm"></i>
+	<style>
+		.admin-header {
+			min-height: 58px !important;
+			height: 58px !important;
+			padding: 0 1rem !important;
+			background: linear-gradient(90deg, rgba(6, 46, 57, 0.04) 0%, #ffffff 30%, #ffffff 72%, rgba(253, 85, 35, 0.06) 100%) !important;
+			backdrop-filter: blur(12px);
+			border: 1px solid #E2E8F0 !important;
+			border-radius: 11px !important;
+			box-shadow: 0 2px 6px rgba(6, 46, 57, 0.05), 0 8px 20px rgba(6, 46, 57, 0.05) !important;
+			position: relative;
+			overflow: visible;
+		}
+		.admin-header::before {
+			content: "";
+			position: absolute;
+			top: 0;
+			left: 16px;
+			right: 16px;
+			height: 2.5px;
+			border-radius: 0 0 4px 4px;
+			background: linear-gradient(90deg, #062E39 0%, #0E5A6D 55%, #FD5523 100%);
+			pointer-events: none;
+		}
+		.erp-hdr-toggle {
+			width: 36px;
+			height: 36px;
+			border-radius: 9px;
+			background: linear-gradient(135deg, #062E39 0%, #0A4150 100%);
+			border: none;
+			color: #ffffff !important;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			transition: all 0.16s ease;
+			padding: 0 !important;
+			box-shadow: 0 3px 8px rgba(6, 46, 57, 0.22);
+		}
+		.erp-hdr-toggle .bx-menu {
+			color: #ffffff !important;
+			font-size: 1.25rem !important;
+		}
+		.erp-hdr-toggle:hover {
+			background: linear-gradient(135deg, #FD5523 0%, #FF7043 100%);
+			box-shadow: 0 4px 12px rgba(253, 85, 35, 0.32);
+			transform: translateY(-1px);
+		}
+		.erp-hdr-toggle:hover .bx-menu {
+			color: #ffffff !important;
+		}
+		.erp-hdr-date {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.45rem;
+			height: 35px;
+			padding: 0 0.8rem;
+			background: rgba(253, 85, 35, 0.09);
+			border: 1px solid rgba(253, 85, 35, 0.24);
+			border-radius: 8px;
+			font-size: 0.8rem;
+			font-weight: 700;
+			color: #062E39;
+		}
+		.erp-hdr-date i {
+			color: #FD5523;
+			font-size: 1rem;
+		}
+		.erp-branch-pill {
+			display: inline-flex;
+			align-items: center;
+			height: 35px;
+			background: rgba(6, 46, 57, 0.06);
+			border: 1px solid rgba(6, 46, 57, 0.18);
+			border-radius: 8px;
+			padding: 0 0.5rem 0 0.7rem;
+			gap: 0.35rem;
+			transition: all 0.15s ease;
+		}
+		.erp-branch-pill:focus-within {
+			background: #ffffff;
+			border-color: #062E39;
+			box-shadow: 0 0 0 3px rgba(6, 46, 57, 0.1);
+		}
+		.erp-branch-pill i {
+			color: #062E39;
+			font-size: 1rem;
+			flex-shrink: 0;
+		}
+		.erp-branch-pill select {
+			border: none !important;
+			background-color: transparent !important;
+			box-shadow: none !important;
+			font-size: 0.8rem;
+			font-weight: 700;
+			color: #062E39;
+			padding: 0 1.65rem 0 0.2rem !important;
+			height: 33px;
+			cursor: pointer;
+			width: auto !important;
+			min-width: 115px;
+			max-width: 200px;
+		}
+		.erp-quick-btn {
+			height: 34px;
+			padding: 0 0.8rem;
+			border-radius: 8px;
+			font-size: 0.78rem;
+			font-weight: 600;
+			display: inline-flex;
+			align-items: center;
+			gap: 0.35rem;
+			text-decoration: none !important;
+			transition: all 0.16s ease;
+			white-space: nowrap;
+		}
+		.erp-quick-btn-orange {
+			background: linear-gradient(135deg, #FD5523 0%, #FF7043 100%);
+			color: #ffffff !important;
+			box-shadow: 0 3px 10px rgba(253, 85, 35, 0.25);
+		}
+		.erp-quick-btn-orange:hover {
+			box-shadow: 0 5px 14px rgba(253, 85, 35, 0.36);
+			transform: translateY(-1px);
+			color: #ffffff !important;
+		}
+		.erp-quick-btn-teal {
+			background: rgba(6, 46, 57, 0.07);
+			border: 1px solid rgba(6, 46, 57, 0.16);
+			color: #062E39 !important;
+		}
+		.erp-quick-btn-teal:hover {
+			background: #062E39;
+			color: #ffffff !important;
+			border-color: #062E39;
+		}
+		.erp-hdr-icon-btn {
+			width: 36px;
+			height: 36px;
+			border-radius: 9px;
+			background: rgba(6, 46, 57, 0.07);
+			border: 1px solid rgba(6, 46, 57, 0.15);
+			color: #062E39 !important;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			transition: all 0.15s ease;
+			padding: 0 !important;
+		}
+		.erp-hdr-icon-btn:hover {
+			background: rgba(253, 85, 35, 0.12);
+			border-color: rgba(253, 85, 35, 0.35);
+			color: #FD5523 !important;
+		}
+		.erp-user-pill {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.55rem;
+			height: 38px;
+			padding: 3px 12px 3px 4px !important;
+			background: linear-gradient(135deg, #062E39 0%, #0A4150 100%);
+			border: 1px solid #062E39;
+			border-radius: 999px;
+			box-shadow: 0 3px 10px rgba(6, 46, 57, 0.18);
+			transition: all 0.16s ease;
+		}
+		.erp-user-pill:hover {
+			background: linear-gradient(135deg, #083846 0%, #0d5062 100%);
+			box-shadow: 0 4px 14px rgba(6, 46, 57, 0.25);
+		}
+		.erp-user-pill .avatar {
+			width: 30px;
+			height: 30px;
+		}
+		.erp-user-pill .avatar img {
+			width: 30px !important;
+			height: 30px !important;
+			object-fit: cover;
+			border: 1.5px solid #FD5523;
+		}
+		.erp-user-meta {
+			display: flex;
+			flex-direction: column;
+			line-height: 1.15;
+			text-align: left;
+		}
+		.erp-user-name {
+			font-size: 0.78rem;
+			font-weight: 700;
+			color: #FFFFFF;
+			max-width: 120px;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+		.erp-user-role {
+			font-size: 0.66rem;
+			font-weight: 600;
+			color: #FF8A65;
+			text-transform: capitalize;
+		}
+		.erp-user-pill .bx-chevron-down {
+			color: #CBD5E1 !important;
+		}
+	</style>
+
+	<div class="layout-menu-toggle navbar-nav align-items-xl-center me-2 me-xl-2" style="background: transparent !important; border: none !important; padding: 0 !important;">
+		<a class="nav-item nav-link erp-hdr-toggle" href="javascript:void(0)" title="Toggle Sidebar">
+			<i class="bx bx-menu fs-5"></i>
 		</a>
 	</div>
 
 	<div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
-		<div class="navbar-nav align-items-center">
-			<div class="nav-item admin-header-date">
+		<div class="navbar-nav align-items-center gap-2">
+			<div class="nav-item erp-hdr-date d-none d-sm-inline-flex">
 				<i class="bx bx-calendar"></i>
-				<span>{{ date('D') }} {{ date('d M Y') }}</span>
+				<span>{{ date('D, d M Y') }}</span>
 			</div>
 			@php
 				$headerUser = auth()->user();
@@ -27,14 +232,12 @@
 				$headerCurrentBranchId = session('current_branch_id');
 			@endphp
 			@if($headerBranches->count() > 1 || ($headerUser && ($headerUser->isSuperAdmin() || $headerUser->isCompanyAdmin())))
-			<div class="nav-item ms-3 d-none d-md-block">
+			<div class="nav-item d-none d-md-block">
 				<form method="POST" action="{{ route('admin.switch-branch') }}" class="d-flex align-items-center mb-0">
 					@csrf
-					<div class="input-group input-group-sm">
-						<span class="input-group-text bg-white border-end-0 py-1 text-primary" style="font-size: 0.82rem;">
-							<i class="bx bx-git-branch"></i>
-						</span>
-						<select name="branch_id" class="form-select form-select-sm border-start-0 py-1" style="font-size: 0.82rem; min-width: 140px; font-weight: 600;" onchange="this.form.submit()" title="Switch Branch">
+					<div class="erp-branch-pill">
+						<i class="bx bx-git-branch"></i>
+						<select name="branch_id" class="form-select form-select-sm" onchange="this.form.submit()" title="Switch Branch">
 							<option value="all" {{ ($headerCurrentBranchId === 'all' || empty($headerCurrentBranchId)) ? 'selected' : '' }}>All Branches</option>
 							@foreach($headerBranches as $hb)
 								<option value="{{ $hb->id }}" {{ $headerCurrentBranchId == $hb->id ? 'selected' : '' }}>{{ $hb->name }}</option>
@@ -44,21 +247,37 @@
 				</form>
 			</div>
 			@elseif($headerUser && $headerUser->branch)
-			<div class="nav-item ms-3 d-none d-md-block">
-				<span class="badge bg-light text-dark border px-2 py-1" style="font-size: 0.8rem;">
-					<i class="bx bx-git-branch text-primary me-1"></i>{{ $headerUser->branch->name }}
+			<div class="nav-item d-none d-md-block">
+				<span class="erp-branch-pill" style="padding-right: 0.75rem; font-size: 0.8rem; font-weight: 600; color: #062E39;">
+					<i class="bx bx-git-branch"></i>{{ $headerUser->branch->name }}
 				</span>
 			</div>
 			@endif
 		</div>
 
-		<ul class="navbar-nav flex-row align-items-center ms-auto">
+		<ul class="navbar-nav flex-row align-items-center ms-auto gap-2">
+			@can('create bulties')
+			<li class="nav-item d-none d-lg-block">
+				<a href="{{ route('admin.transport.bulties.create') }}" class="erp-quick-btn erp-quick-btn-orange">
+					<i class="bx bx-plus-circle fs-6"></i>
+					<span>New Bilty</span>
+				</a>
+			</li>
+			@endcan
+			@can('view billing')
+			<li class="nav-item d-none d-xl-block">
+				<a href="{{ route('admin.transport.billing') }}" class="erp-quick-btn erp-quick-btn-teal">
+					<i class="bx bx-receipt fs-6"></i>
+					<span>Billing</span>
+				</a>
+			</li>
+			@endcan
 			<!-- Notification Bell Dropdown -->
-			<li class="nav-item navbar-dropdown dropdown-notifications dropdown me-3">
-				<a class="nav-link dropdown-toggle hide-arrow position-relative d-flex align-items-center justify-content-center" href="javascript:void(0);"
-					data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" style="min-width: 44px; min-height: 44px;" id="header-notification-toggle" title="Expiring Alerts">
-					<i class="bx bx-bell bx-sm text-secondary"></i>
-					<span class="badge bg-danger rounded-pill badge-notifications position-absolute d-none" id="header-unread-count" style="top: 4px; right: 4px; font-size: 10px; padding: 2px 6px;">0</span>
+			<li class="nav-item navbar-dropdown dropdown-notifications dropdown">
+				<a class="nav-link dropdown-toggle hide-arrow position-relative erp-hdr-icon-btn" href="javascript:void(0);"
+					data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" id="header-notification-toggle" title="Expiring Alerts">
+					<i class="bx bx-bell fs-5"></i>
+					<span class="badge bg-danger rounded-pill badge-notifications position-absolute d-none" id="header-unread-count" style="top: -4px; right: -4px; font-size: 10px; padding: 2px 5px;">0</span>
 				</a>
 				<ul class="dropdown-menu dropdown-menu-end py-0 shadow-lg border-0" style="width: 380px; max-width: 92vw; z-index: 1080;">
 					<li class="dropdown-menu-header border-bottom bg-light">
@@ -88,11 +307,16 @@
 			</li>
 
 			<li class="nav-item navbar-dropdown dropdown-user dropdown">
-				<a class="nav-link dropdown-toggle hide-arrow d-flex align-items-center justify-content-center" href="javascript:void(0);"
-					data-bs-toggle="dropdown" style="min-width: 44px; min-height: 44px;">
+				<a class="nav-link dropdown-toggle hide-arrow erp-user-pill" href="javascript:void(0);"
+					data-bs-toggle="dropdown">
 					<div class="avatar avatar-online">
-						<img src="{{asset('assets/admin/img/avatars/1.png')}}" alt="admin" class="w-px-40 h-auto rounded-circle" />
+						<img src="{{asset('assets/admin/img/avatars/1.png')}}" alt="admin" class="rounded-circle" />
 					</div>
+					<div class="erp-user-meta d-none d-sm-flex">
+						<span class="erp-user-name">{{ Auth::user()->full_name ?? 'Admin' }}</span>
+						<span class="erp-user-role">{{ ucfirst(Auth::user()->role ?? 'User') }}</span>
+					</div>
+					<i class="bx bx-chevron-down text-muted d-none d-sm-inline" style="font-size: 1rem;"></i>
 				</a>
 				<ul class="dropdown-menu dropdown-menu-end">
 					<li>

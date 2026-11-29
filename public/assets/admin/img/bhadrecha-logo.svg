@@ -1,14 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 48" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 48" fill="none">
   <!-- Emblem -->
-  <rect x="2" y="4" width="40" height="40" rx="10" fill="#062E39"/>
-  <path d="M12 16H25C28.3137 16 31 18.6863 31 22V22C31 25.3137 28.3137 28 25 28H12V16Z" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round"/>
-  <path d="M12 28H26.5C29.5376 28 32 30.2386 32 33V33" stroke="#FD5523" stroke-width="2.4" stroke-linecap="round"/>
-  <path d="M23 11L34 22L23 33" stroke="#FD5523" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
-  <circle cx="15" cy="33" r="2.2" fill="#FFFFFF"/>
-  <circle cx="28" cy="33" r="2.2" fill="#FD5523"/>
+  <rect x="1" y="3" width="42" height="42" rx="10" fill="#062E39"/>
+  <path d="M11 16H24.5C27.8137 16 30.5 18.6863 30.5 22V22C30.5 25.3137 27.8137 28 24.5 28H11V16Z" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M11 28H26C29.0376 28 31.5 30.2386 31.5 33V33" stroke="#FD5523" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M22.5 11L33.5 22L22.5 33" stroke="#FD5523" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>
+  <circle cx="14.5" cy="33.5" r="2.3" fill="#FFFFFF"/>
+  <circle cx="27.5" cy="33.5" r="2.3" fill="#FD5523"/>
 
   <!-- Wordmark -->
-  <text x="52" y="25" font-family="'Plus Jakarta Sans', 'Inter', 'Segoe UI', sans-serif" font-size="19" font-weight="800" letter-spacing="-0.4" fill="#062E39">Bhadrecha</text>
-  <rect x="52" y="31" width="14" height="2.4" rx="1.2" fill="#FD5523"/>
-  <text x="70" y="36" font-family="'Plus Jakarta Sans', 'Inter', 'Segoe UI', sans-serif" font-size="9.5" font-weight="700" letter-spacing="2.2" fill="#64748B">LOGISTICS</text>
+  <text x="52" y="25" font-family="'Plus Jakarta Sans', 'Inter', 'Segoe UI', sans-serif" font-size="20.5" font-weight="800" letter-spacing="-0.5" fill="#062E39">Bhadrecha</text>
+  <rect x="52" y="31.5" width="16" height="2.6" rx="1.3" fill="#FD5523"/>
+  <text x="72" y="36.5" font-family="'Plus Jakarta Sans', 'Inter', 'Segoe UI', sans-serif" font-size="10" font-weight="700" letter-spacing="2.4" fill="#64748B">LOGISTICS</text>
 </svg>
