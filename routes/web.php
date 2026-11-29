@@ -332,11 +332,6 @@ Route::name('admin.')->prefix('admin')->group(function () {
             Route::get('trips/create/{builty}', [TripController::class, 'create'])->name('trips.create');
             Route::get('trips/builty-fastag/{builty}', [TripController::class, 'getBuiltyFastag'])->name('trips.builty-fastag');
             Route::post('trips', [TripController::class, 'store'])->name('trips.store');
-            Route::get('trips/{trip}', [TripController::class, 'show'])->name('trips.show');
-            Route::get('trips/{trip}/edit', [TripController::class, 'edit'])->name('trips.edit');
-            Route::put('trips/{trip}', [TripController::class, 'update'])->name('trips.update');
-            Route::delete('trips/{trip}', [TripController::class, 'destroy'])->name('trips.destroy');
-            Route::post('trips/{trip}/toggle-status', [TripController::class, 'toggleStatus'])->name('trips.toggle-status');
             Route::get('trips/fast-tag/download-template', [TripController::class, 'downloadFastTagTemplate'])->name('trips.fast-tag.download-template');
             Route::post('trips/fast-tag/import', [TripController::class, 'importFastTag'])->name('trips.fast-tag.import');
             Route::get('trips/fuel-detail/download-template', [TripController::class, 'downloadFuelDetailTemplate'])->name('trips.fuel-detail.download-template');
@@ -360,6 +355,12 @@ Route::name('admin.')->prefix('admin')->group(function () {
             Route::get('trips/adblue-payments/{id}/edit', [TripController::class, 'editAdBluePayment'])->name('trips.adblue-payments.edit');
             Route::put('trips/adblue-payments/{id}', [TripController::class, 'updateAdBluePayment'])->name('trips.adblue-payments.update');
             Route::delete('trips/adblue-payments/{id}', [TripController::class, 'destroyAdBluePayment'])->name('trips.adblue-payments.destroy');
+
+            Route::get('trips/{trip}', [TripController::class, 'show'])->name('trips.show');
+            Route::get('trips/{trip}/edit', [TripController::class, 'edit'])->name('trips.edit');
+            Route::put('trips/{trip}', [TripController::class, 'update'])->name('trips.update');
+            Route::delete('trips/{trip}', [TripController::class, 'destroy'])->name('trips.destroy');
+            Route::post('trips/{trip}/toggle-status', [TripController::class, 'toggleStatus'])->name('trips.toggle-status');
 
             Route::get('billing', [\App\Http\Controllers\Admin\Transport\BillingController::class, 'index'])->name('billing');
             Route::post('billing/match-lrs', [\App\Http\Controllers\Admin\Transport\BillingController::class, 'matchLrs'])->name('billing.match-lrs');
