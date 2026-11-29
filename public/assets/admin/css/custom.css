@@ -518,7 +518,7 @@ body { background: var(--bs-body-bg) !important; }
 
 .input-group-text { border-radius: var(--radius-sm) !important; border: 1.5px solid #e8eaed !important; background: #f8fafb !important; }
 
-.content-footer { background: transparent !important; border-top: 1px solid #f0f1f3 !important; color: #9ca3af !important; }
+.content-footer { background: transparent !important; border-top: none !important; color: #9ca3af !important; }
 .footer-link { color: var(--bs-primary) !important; font-weight: 500 !important; transition: var(--transition) !important; }
 .footer-link:hover { color: var(--bs-link-hover-color) !important; }
 

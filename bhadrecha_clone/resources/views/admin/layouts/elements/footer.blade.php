@@ -2,6 +2,7 @@
     <style>
         .erp-admin-footer {
             background: linear-gradient(180deg, rgba(248, 250, 251, 0) 0%, rgba(248, 250, 251, 0.92) 35%, #F8FAFB 100%) !important;
+            border-top: none !important;
             padding: 0.45rem 1.5rem 0.6rem !important;
             position: sticky;
             bottom: 0;
