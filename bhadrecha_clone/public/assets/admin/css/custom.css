@@ -9804,3 +9804,10 @@ a.erp-tb-dd-opt.active i {
     font-size: 0.78rem;
     line-height: 1.45;
 }
+
+/* --- FASTag Reports Scrollable Table Box --- */
+.fastag-scroll-box {
+    max-height: 360px;
+    overflow-y: auto;
+    overflow-x: auto;
+}
