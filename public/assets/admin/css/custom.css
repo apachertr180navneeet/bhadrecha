@@ -28,12 +28,12 @@
     --glass-border: rgba(255, 255, 255, 0.3);
 }
 
-a {
+a:not(.btn):not(.billing-lr-pill) {
     color: var(--bs-link-color) !important;
     transition: var(--transition);
 }
 
-a:hover {
+a:not(.btn):not(.billing-lr-pill):hover {
     color: var(--bs-link-hover-color) !important;
 }
 
@@ -237,7 +237,7 @@ body {
 }
 
 .bg-menu-theme .menu-inner-shadow {
-    background: linear-gradient(#041C23 41%, rgba(4, 28, 35, 0.11) 95%, rgba(4, 28, 35, 0)) !important;
+    display: none !important;
 }
 
 .menu-vertical .menu-inner::-webkit-scrollbar {
@@ -255,8 +255,8 @@ body {
 
 .menu-vertical .app-brand {
     padding: 16px 16px !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
-    margin-bottom: 6px !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    margin-bottom: 0 !important;
     height: auto !important;
     min-height: 64px;
 }
@@ -439,12 +439,12 @@ body {
 }
 
 .menu-inner-shadow {
-    background: linear-gradient(var(--bs-body-bg) 5%, rgba(var(--bs-body-bg-rgb), 0.75) 30%, rgba(var(--bs-body-bg-rgb), 0)) !important;
+    display: none !important;
 }
 
 .menu-inner {
-    padding-top: 0 !important;
-    padding-bottom: 0 !important;
+    padding-top: 0.35rem !important;
+    padding-bottom: 0.5rem !important;
 }
 
 .menu-divider {
@@ -4202,11 +4202,12 @@ a.erp-branch-option.active i {
 
 /* --- resources/views/admin/layouts/elements/left_sidebar.blade.php --- */
 .sidebar-search-wrapper {
-    padding: 0.45rem 0.75rem 0.55rem;
-    position: sticky;
-    top: 0;
+    padding: 0.65rem 0.85rem;
+    position: relative;
     z-index: 10;
-    background: transparent;
+    background: rgba(4, 28, 35, 0.96);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 6px 14px rgba(4, 20, 26, 0.42);
 }
 
 .sidebar-search-box {
@@ -8552,41 +8553,45 @@ a.erp-tb-dd-opt.active i {
 }
 
 .btn-tbl-view:hover {
-    background: #062E39;
-    color: #FFFFFF;
+    background: #062E39 !important;
+    border-color: #062E39 !important;
+    color: #FFFFFF !important;
 }
 
 .btn-tbl-pay {
     background: rgba(5, 150, 105, 0.1);
-    color: #059669;
+    color: #059669 !important;
     border-color: rgba(5, 150, 105, 0.22);
 }
 
 .btn-tbl-pay:hover {
-    background: #059669;
-    color: #FFFFFF;
+    background: #059669 !important;
+    border-color: #059669 !important;
+    color: #FFFFFF !important;
 }
 
 .btn-tbl-edit {
     background: rgba(217, 119, 6, 0.1);
-    color: #D97706;
+    color: #D97706 !important;
     border-color: rgba(217, 119, 6, 0.22);
 }
 
 .btn-tbl-edit:hover {
-    background: #D97706;
-    color: #FFFFFF;
+    background: #D97706 !important;
+    border-color: #D97706 !important;
+    color: #FFFFFF !important;
 }
 
 .btn-tbl-del {
     background: rgba(220, 38, 38, 0.1);
-    color: #DC2626;
+    color: #DC2626 !important;
     border-color: rgba(220, 38, 38, 0.22);
 }
 
 .btn-tbl-del:hover {
-    background: #DC2626;
-    color: #FFFFFF;
+    background: #DC2626 !important;
+    border-color: #DC2626 !important;
+    color: #FFFFFF !important;
 }
 
 .erp-ledger-note {
@@ -9779,13 +9784,14 @@ a.erp-tb-dd-opt.active i {
 
 .btn-tbl-print {
     background: rgba(253, 85, 35, 0.1);
-    color: #FD5523;
+    color: #FD5523 !important;
     border-color: rgba(253, 85, 35, 0.25);
 }
 
 .btn-tbl-print:hover {
-    background: #FD5523;
-    color: #FFFFFF;
+    background: #FD5523 !important;
+    border-color: #FD5523 !important;
+    color: #FFFFFF !important;
 }
 
 /* --- FASTag Fetch Utility Classes --- */
