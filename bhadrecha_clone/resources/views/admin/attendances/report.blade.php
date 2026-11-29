@@ -1,51 +1,5 @@
 @extends('admin.layouts.app')
 
-@section('style')
-<style>
-    .attendance-report-table th, 
-    .attendance-report-table td {
-        vertical-align: middle;
-        padding: 0.45rem 0.35rem;
-    }
-    .status-badge {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 26px;
-        height: 26px;
-        border-radius: 6px;
-        font-size: 0.72rem;
-        font-weight: 700;
-        cursor: default;
-        transition: transform 0.15s ease;
-    }
-    .status-badge:hover {
-        transform: scale(1.15);
-    }
-    .badge-present { background-color: #d1e7dd; color: #0f5132; }
-    .badge-absent { background-color: #f8d7da; color: #842029; }
-    .badge-late { background-color: #fff3cd; color: #664d03; }
-    .badge-half-day { background-color: #e0cffc; color: #3d0a91; }
-    .badge-leave { background-color: #cff4fc; color: #055160; }
-    .badge-holiday { background-color: #e2e3e5; color: #41464b; }
-    .badge-empty { color: #adb5bd; font-weight: normal; font-size: 0.85rem; }
-    .weekend-header { background-color: #fff2f2 !important; color: #dc3545 !important; }
-    .weekend-cell { background-color: #fcf8f8; }
-    
-    @media print {
-        body { background: #fff !important; font-size: 11px !important; }
-        .layout-menu, .layout-navbar, .content-footer, .no-print, .btn, .card-header form { display: none !important; }
-        .layout-page { padding: 0 !important; margin: 0 !important; }
-        .content-wrapper { padding: 0 !important; }
-        .container-fluid { padding: 0 !important; max-width: 100% !important; }
-        .card { border: none !important; box-shadow: none !important; }
-        .table-responsive { overflow: visible !important; }
-        .status-badge { width: 20px; height: 20px; font-size: 0.65rem; }
-        .card-header { border-bottom: 2px solid #333 !important; }
-    }
-</style>
-@endsection
-
 @section('content')
 <div class="container-fluid flex-grow-1 container-p-y">
     <!-- Header with breadcrumb and actions -->

@@ -1,40 +1,6 @@
 @extends('admin.layouts.app')
 
 @section('content')
-<style>
-    .mis-card {
-        transition: all 0.25s ease-in-out;
-        border: 1px solid rgba(0, 0, 0, 0.07);
-        border-radius: 0.625rem;
-    }
-    .mis-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 0.25rem 1rem rgba(0, 0, 0, 0.08) !important;
-    }
-    .kpi-icon-avatar {
-        width: 48px;
-        height: 48px;
-        border-radius: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.5rem;
-    }
-    .kpi-sm-avatar {
-        width: 38px;
-        height: 38px;
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.25rem;
-    }
-    .border-left-primary { border-left: 4px solid #696cff !important; }
-    .border-left-success { border-left: 4px solid #71dd37 !important; }
-    .border-left-warning { border-left: 4px solid #ffab00 !important; }
-    .border-left-danger { border-left: 4px solid #ff3e1d !important; }
-</style>
-
 <div class="container-fluid flex-grow-1 container-p-y">
     {{-- Header Banner --}}
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">

@@ -12,66 +12,7 @@
     </div>
 
     <div class="menu-inner-shadow"></div>
-
-    <style>
-        .sidebar-search-wrapper {
-            padding: 0.45rem 0.75rem 0.55rem;
-            position: sticky;
-            top: 0;
-            z-index: 10;
-            background: transparent;
-        }
-        .sidebar-search-box {
-            background-color: rgba(255, 255, 255, 0.07);
-            border: 1px solid rgba(255, 255, 255, 0.13);
-            border-radius: 7px;
-            transition: all 0.15s ease;
-            display: flex;
-            align-items: center;
-            padding: 0 0.65rem;
-            height: 34px;
-            gap: 0.45rem;
-        }
-        .sidebar-search-box:focus-within {
-            border-color: #FD5523;
-            box-shadow: 0 0 0 3px rgba(253, 85, 35, 0.18);
-            background-color: rgba(255, 255, 255, 0.11);
-        }
-        .sidebar-search-box i {
-            color: #94A3B8;
-            font-size: 1rem;
-            flex-shrink: 0;
-        }
-        .sidebar-search-box:focus-within i.bx-search {
-            color: #FF784E;
-        }
-        .sidebar-search-box input {
-            border: none !important;
-            outline: none !important;
-            box-shadow: none !important;
-            background: transparent !important;
-            width: 100%;
-            font-size: 0.8rem;
-            color: #F8FAFC;
-            padding: 0;
-            height: 100%;
-        }
-        .sidebar-search-box input::placeholder {
-            color: #94A3B8;
-            font-size: 0.79rem;
-        }
-        #menu-search-clear {
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            color: #CBD5E1;
-        }
-        #menu-search-no-results {
-            display: none;
-        }
-    </style>
-
-    <div class="sidebar-search-wrapper">
+<div class="sidebar-search-wrapper">
         <div class="sidebar-search-box">
             <i class="bx bx-search" id="menu-search-addon"></i>
             <input type="text" id="menu-search-input" placeholder="Quick search menu..." aria-label="Search menu items...">

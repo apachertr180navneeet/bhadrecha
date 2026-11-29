@@ -1,33 +1,5 @@
 @extends('admin.layouts.app')
 
-@section('style')
-<style>
-    .metric-card {
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .metric-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-    }
-    .table-responsive {
-        border-radius: 8px;
-        overflow: hidden;
-    }
-    .nav-tabs-custom .nav-link {
-        border: none;
-        border-bottom: 3px solid transparent;
-        color: #697a8d;
-        font-weight: 500;
-        padding: 0.8rem 1.2rem;
-    }
-    .nav-tabs-custom .nav-link.active {
-        border-bottom-color: #696cff;
-        color: #696cff;
-        background: transparent;
-    }
-</style>
-@endsection
-
 @section('content')
 <div class="container-fluid flex-grow-1 container-p-y">
 @php
