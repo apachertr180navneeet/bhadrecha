@@ -238,6 +238,72 @@ class AdminAuthController extends Controller
             return $reason;
         }
 
+        // Enforce Geo-Fence (Allowed Latitude, Longitude & Radius) when configured by Super Admin
+        if ($user->hasGeofenceConfigured()) {
+            if (is_null($geo['latitude']) || is_null($geo['longitude'])) {
+                $reason = 'Location access is required for your account. Please allow GPS location in your browser and try again.';
+
+                UserLoginHistory::create([
+                    'user_id' => $user->id,
+                    'session_id' => $sessionId,
+                    'device_id' => $deviceId,
+                    'device_name' => $ua['device_name'],
+                    'device_type' => $ua['device_type'],
+                    'os' => $ua['os'],
+                    'browser' => $ua['browser'],
+                    'browser_version' => $ua['browser_version'],
+                    'ip_address' => $ipAddress,
+                    'latitude' => $geo['latitude'],
+                    'longitude' => $geo['longitude'],
+                    'city' => $geo['city'],
+                    'state' => $geo['state'],
+                    'country' => $geo['country'],
+                    'location_source' => $geo['location_source'],
+                    'login_status' => 'blocked_geofence',
+                    'blocked_reason' => $reason,
+                    'logged_in_at' => now(),
+                ]);
+
+                return $reason;
+            }
+
+            $distance = GeoLocationService::distanceInMeters(
+                (float) $user->allowed_latitude,
+                (float) $user->allowed_longitude,
+                (float) $geo['latitude'],
+                (float) $geo['longitude']
+            );
+
+            if ($distance > (int) $user->allowed_radius_meters) {
+                $distLabel = GeoLocationService::formatDistance($distance);
+                $radiusLabel = GeoLocationService::formatDistance((float) $user->allowed_radius_meters);
+                $reason = "Login restricted outside your allowed location radius ({$distLabel} away, max allowed {$radiusLabel}).";
+
+                UserLoginHistory::create([
+                    'user_id' => $user->id,
+                    'session_id' => $sessionId,
+                    'device_id' => $deviceId,
+                    'device_name' => $ua['device_name'],
+                    'device_type' => $ua['device_type'],
+                    'os' => $ua['os'],
+                    'browser' => $ua['browser'],
+                    'browser_version' => $ua['browser_version'],
+                    'ip_address' => $ipAddress,
+                    'latitude' => $geo['latitude'],
+                    'longitude' => $geo['longitude'],
+                    'city' => $geo['city'],
+                    'state' => $geo['state'],
+                    'country' => $geo['country'],
+                    'location_source' => $geo['location_source'],
+                    'login_status' => 'blocked_geofence',
+                    'blocked_reason' => $reason,
+                    'logged_in_at' => now(),
+                ]);
+
+                return $reason;
+            }
+        }
+
         $existing = UserDevice::where('user_id', $user->id)
             ->where(function ($q) use ($deviceToken, $sessionId, $deviceId) {
                 $q->where('device_token', $deviceToken)

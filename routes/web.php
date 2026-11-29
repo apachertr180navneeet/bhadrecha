@@ -173,6 +173,7 @@ Route::name('admin.')->prefix('admin')->group(function () {
         Route::prefix('device-limits')->name('device-limits.')->group(function () {
             Route::get('/', [DeviceLimitController::class, 'index'])->name('index');
             Route::post('/{user}/update', [DeviceLimitController::class, 'updateLimit'])->name('update');
+            Route::post('/{user}/geofence', [DeviceLimitController::class, 'updateGeofence'])->name('geofence');
             Route::get('/{user}/devices', [DeviceLimitController::class, 'devices'])->name('devices');
             Route::post('/device/{device}/revoke', [DeviceLimitController::class, 'revokeDevice'])->name('revoke-device');
             Route::post('/{user}/revoke-all', [DeviceLimitController::class, 'revokeAllDevices'])->name('revoke-all');

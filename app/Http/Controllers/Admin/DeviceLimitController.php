@@ -107,6 +107,39 @@ class DeviceLimitController extends Controller
         return redirect()->back()->with('success', "Device settings for " . ($user->full_name ?: $user->email) . " updated (Limit: {$label}).");
     }
 
+    public function updateGeofence(Request $request, User $user)
+    {
+        $this->ensureTrueSuperAdmin();
+
+        if ($request->boolean('clear_geofence')) {
+            $user->update([
+                'allowed_latitude' => null,
+                'allowed_longitude' => null,
+                'allowed_radius_meters' => null,
+                'device_limit_updated_by' => auth()->id(),
+                'device_limit_updated_at' => now(),
+            ]);
+
+            return redirect()->back()->with('success', 'Geo-fence restriction cleared for ' . ($user->full_name ?: $user->email) . '.');
+        }
+
+        $validated = $request->validate([
+            'allowed_latitude' => 'required|numeric|between:-90,90',
+            'allowed_longitude' => 'required|numeric|between:-180,180',
+            'allowed_radius_meters' => 'required|integer|min:10|max:500000',
+        ]);
+
+        $user->update([
+            'allowed_latitude' => round((float) $validated['allowed_latitude'], 7),
+            'allowed_longitude' => round((float) $validated['allowed_longitude'], 7),
+            'allowed_radius_meters' => (int) $validated['allowed_radius_meters'],
+            'device_limit_updated_by' => auth()->id(),
+            'device_limit_updated_at' => now(),
+        ]);
+
+        return redirect()->back()->with('success', 'Geo-fence location & radius updated for ' . ($user->full_name ?: $user->email) . '.');
+    }
+
     public function devices(User $user)
     {
         $this->ensureTrueSuperAdmin();

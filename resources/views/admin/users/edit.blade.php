@@ -233,6 +233,18 @@
                                 <option value="0" {{ old('allow_tablet_login', (int) ($user->allow_tablet_login ?? true)) == 0 ? 'selected' : '' }}>No</option>
                             </select>
                         </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold mb-1">Allowed Latitude (Optional)</label>
+                            <input type="number" step="any" name="allowed_latitude" class="form-control form-control-sm" value="{{ old('allowed_latitude', $user->allowed_latitude) }}" placeholder="e.g. 24.5854">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold mb-1">Allowed Longitude (Optional)</label>
+                            <input type="number" step="any" name="allowed_longitude" class="form-control form-control-sm" value="{{ old('allowed_longitude', $user->allowed_longitude) }}" placeholder="e.g. 73.7125">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold mb-1">Allowed Radius in Meters (Optional)</label>
+                            <input type="number" min="0" name="allowed_radius_meters" class="form-control form-control-sm" value="{{ old('allowed_radius_meters', $user->allowed_radius_meters) }}" placeholder="e.g. 500 (for 500m)">
+                        </div>
                     </div>
                 </div>
                 @endif

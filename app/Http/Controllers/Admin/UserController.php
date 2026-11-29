@@ -195,6 +195,11 @@ class UserController extends Controller
             $user->allow_desktop_login = (bool) $request->input('allow_desktop_login', 1);
             $user->allow_mobile_login = (bool) $request->input('allow_mobile_login', 1);
             $user->allow_tablet_login = (bool) $request->input('allow_tablet_login', 1);
+            $user->allowed_latitude = $request->filled('allowed_latitude') ? (float) $request->allowed_latitude : null;
+            $user->allowed_longitude = $request->filled('allowed_longitude') ? (float) $request->allowed_longitude : null;
+            $user->allowed_radius_meters = $request->filled('allowed_radius_meters') && (int) $request->allowed_radius_meters > 0
+                ? (int) $request->allowed_radius_meters
+                : null;
             $user->device_limit_updated_by = auth()->id();
             $user->device_limit_updated_at = now();
         }
@@ -296,6 +301,11 @@ class UserController extends Controller
             $user->allow_desktop_login = (bool) $request->input('allow_desktop_login', 1);
             $user->allow_mobile_login = (bool) $request->input('allow_mobile_login', 1);
             $user->allow_tablet_login = (bool) $request->input('allow_tablet_login', 1);
+            $user->allowed_latitude = $request->filled('allowed_latitude') ? (float) $request->allowed_latitude : null;
+            $user->allowed_longitude = $request->filled('allowed_longitude') ? (float) $request->allowed_longitude : null;
+            $user->allowed_radius_meters = $request->filled('allowed_radius_meters') && (int) $request->allowed_radius_meters > 0
+                ? (int) $request->allowed_radius_meters
+                : null;
             $user->device_limit_updated_by = auth()->id();
             $user->device_limit_updated_at = now();
         }

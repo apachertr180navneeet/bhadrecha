@@ -141,6 +141,14 @@
                                     <button type="button" class="btn btn-tbl-action btn-tbl-view" onclick="openDevicesModal({{ $user->id }})" title="View Devices, History & Map">
                                         <i class="bx bx-map-pin"></i>
                                     </button>
+                                    <button
+                                        type="button"
+                                        class="btn btn-tbl-action btn-tbl-edit"
+                                        onclick="openGeofenceModal({{ $user->id }}, '{{ addslashes($user->full_name ?: $user->email) }}', {{ $user->allowed_latitude !== null ? $user->allowed_latitude : 'null' }}, {{ $user->allowed_longitude !== null ? $user->allowed_longitude : 'null' }}, {{ $user->allowed_radius_meters !== null ? $user->allowed_radius_meters : 'null' }})"
+                                        title="Set Allowed Location & Radius (Geo-Fence)"
+                                    >
+                                        <i class="bx bx-target-lock"></i>
+                                    </button>
                                     @if($user->devices_count > 0)
                                         <form id="revoke-all-form-{{ $user->id }}" action="{{ route('admin.device-limits.revoke-all', $user->id) }}" method="POST" class="d-inline">
                                             @csrf
@@ -174,6 +182,13 @@
                                     </span>
                                 @else
                                     <span class="badge bg-label-secondary">{{ $user->devices_count }} / Unlimited</span>
+                                @endif
+                                @if($user->hasGeofenceConfigured())
+                                    <div class="mt-1">
+                                        <span class="badge bg-label-warning">
+                                            <i class="bx bx-target-lock me-1"></i>{{ $user->allowed_radius_meters >= 1000 ? round($user->allowed_radius_meters / 1000, 2) . ' km' : $user->allowed_radius_meters . ' m' }}
+                                        </span>
+                                    </div>
                                 @endif
                             </td>
                             <td>
@@ -282,6 +297,62 @@
             <div class="modal-footer border-top">
                 <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
             </div>
+        </div>
+    </div>
+</div>
+
+{{-- Geo-Fence Modal --}}
+<div class="modal fade" id="geofenceModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header border-bottom">
+                <h5 class="modal-title fw-bold">
+                    <i class="bx bx-target-lock me-1 text-primary"></i> Set Allowed Login Location &amp; Radius
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="geofenceForm" method="POST">
+                @csrf
+                <div class="modal-body p-4">
+                    <div class="erp-modal-user-bar d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <div class="fw-bold text-dark" id="gf-user-name"></div>
+                            <div class="small text-muted">Click on the map or enter Latitude, Longitude &amp; Radius (in meters).</div>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="useCurrentGpsForGeofence()">
+                            <i class="bx bx-current-location me-1"></i> Use My Location
+                        </button>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Allowed Latitude</label>
+                            <input type="number" step="any" name="allowed_latitude" id="gf-lat" class="form-control form-control-sm" required placeholder="e.g. 24.5854">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Allowed Longitude</label>
+                            <input type="number" step="any" name="allowed_longitude" id="gf-lng" class="form-control form-control-sm" required placeholder="e.g. 73.7125">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Radius (Meters)</label>
+                            <input type="number" min="10" max="500000" name="allowed_radius_meters" id="gf-radius" class="form-control form-control-sm" required placeholder="e.g. 500">
+                        </div>
+                    </div>
+
+                    <div id="geofence-picker-map" class="device-map-container"></div>
+                </div>
+                <div class="modal-footer border-top d-flex justify-content-between">
+                    <button type="submit" name="clear_geofence" value="1" class="btn btn-outline-danger btn-sm" onclick="document.getElementById('gf-lat').required=false;document.getElementById('gf-lng').required=false;document.getElementById('gf-radius').required=false;">
+                        <i class="bx bx-trash me-1"></i> Clear Geo-Fence
+                    </button>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-erp-orange btn-sm">
+                            <i class="bx bx-check me-1"></i> Save Geo-Fence
+                        </button>
+                    </div>
+                </div>
+            </form>
         </div>
     </div>
 </div>
@@ -479,6 +550,101 @@
         if (geoMap) {
             setTimeout(() => geoMap.invalidateSize(), 150);
         }
+    });
+
+    let gfMap = null;
+    let gfMarker = null;
+    let gfCircle = null;
+
+    function openGeofenceModal(userId, userName, lat, lng, radius) {
+        document.getElementById('gf-user-name').textContent = userName;
+        document.getElementById('geofenceForm').action = "{{ url('admin/device-limits') }}/" + userId + "/geofence";
+
+        const latInput = document.getElementById('gf-lat');
+        const lngInput = document.getElementById('gf-lng');
+        const radInput = document.getElementById('gf-radius');
+        latInput.required = true;
+        lngInput.required = true;
+        radInput.required = true;
+
+        latInput.value = lat !== null ? lat : '';
+        lngInput.value = lng !== null ? lng : '';
+        radInput.value = radius !== null ? radius : 500;
+
+        const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('geofenceModal'));
+        modal.show();
+
+        setTimeout(() => {
+            initGeofenceMap(lat !== null ? lat : 24.5854, lng !== null ? lng : 73.7125, lat !== null && lng !== null, radInput.value);
+        }, 220);
+    }
+
+    function initGeofenceMap(lat, lng, hasPoint, radius) {
+        const el = document.getElementById('geofence-picker-map');
+        if (!el || typeof L === 'undefined') return;
+        if (gfMap) {
+            gfMap.remove();
+            gfMap = null;
+        }
+        gfMap = L.map('geofence-picker-map').setView([lat, lng], hasPoint ? 15 : 5);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(gfMap);
+
+        if (hasPoint) {
+            updateGeofenceMarker(lat, lng, radius);
+        }
+
+        gfMap.on('click', function (e) {
+            const cLat = e.latlng.lat.toFixed(7);
+            const cLng = e.latlng.lng.toFixed(7);
+            document.getElementById('gf-lat').value = cLat;
+            document.getElementById('gf-lng').value = cLng;
+            updateGeofenceMarker(parseFloat(cLat), parseFloat(cLng), parseInt(document.getElementById('gf-radius').value || 500, 10));
+        });
+    }
+
+    function updateGeofenceMarker(lat, lng, radius) {
+        if (!gfMap) return;
+        if (gfMarker) gfMap.removeLayer(gfMarker);
+        if (gfCircle) gfMap.removeLayer(gfCircle);
+
+        gfMarker = L.marker([lat, lng]).addTo(gfMap);
+        gfCircle = L.circle([lat, lng], {
+            color: '#FD5523',
+            fillColor: '#FD5523',
+            fillOpacity: 0.15,
+            radius: radius > 0 ? radius : 500
+        }).addTo(gfMap);
+        gfMap.setView([lat, lng], 15);
+    }
+
+    function useCurrentGpsForGeofence() {
+        if (!navigator.geolocation) {
+            setFlesh('error', 'Geolocation is not supported by your browser.');
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(
+            function (pos) {
+                const cLat = pos.coords.latitude.toFixed(7);
+                const cLng = pos.coords.longitude.toFixed(7);
+                document.getElementById('gf-lat').value = cLat;
+                document.getElementById('gf-lng').value = cLng;
+                updateGeofenceMarker(parseFloat(cLat), parseFloat(cLng), parseInt(document.getElementById('gf-radius').value || 500, 10));
+            },
+            function () {
+                setFlesh('error', 'Unable to get your current GPS location.');
+            }
+        );
+    }
+
+    ['gf-lat', 'gf-lng', 'gf-radius'].forEach(id => {
+        document.getElementById(id)?.addEventListener('change', function () {
+            const lat = parseFloat(document.getElementById('gf-lat').value);
+            const lng = parseFloat(document.getElementById('gf-lng').value);
+            const rad = parseInt(document.getElementById('gf-radius').value || 500, 10);
+            if (!isNaN(lat) && !isNaN(lng)) {
+                updateGeofenceMarker(lat, lng, rad);
+            }
+        });
     });
 </script>
 @endsection

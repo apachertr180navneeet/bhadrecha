@@ -33,6 +33,9 @@ class User extends Authenticatable implements JWTSubject
         'allow_desktop_login',
         'allow_mobile_login',
         'allow_tablet_login',
+        'allowed_latitude',
+        'allowed_longitude',
+        'allowed_radius_meters',
         'role',
         'status',
         'address',
@@ -78,6 +81,9 @@ class User extends Authenticatable implements JWTSubject
         'allow_desktop_login' => 'boolean',
         'allow_mobile_login' => 'boolean',
         'allow_tablet_login' => 'boolean',
+        'allowed_latitude' => 'float',
+        'allowed_longitude' => 'float',
+        'allowed_radius_meters' => 'integer',
     ];
 
     public function getJWTIdentifier()
@@ -216,6 +222,14 @@ class User extends Authenticatable implements JWTSubject
             'tablet' => $this->allow_tablet_login ?? true,
             default => $this->allow_desktop_login ?? true,
         };
+    }
+
+    public function hasGeofenceConfigured(): bool
+    {
+        return !is_null($this->allowed_latitude)
+            && !is_null($this->allowed_longitude)
+            && !empty($this->allowed_radius_meters)
+            && (int) $this->allowed_radius_meters > 0;
     }
 
     public function deviceLimitUpdatedByUser()
