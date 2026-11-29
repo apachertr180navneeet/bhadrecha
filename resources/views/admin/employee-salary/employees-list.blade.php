@@ -1,110 +1,159 @@
 @extends('admin.layouts.app')
 
 @section('content')
-<div class="container-fluid flex-grow-1 container-p-y">
+@php
+    $empCollection = collect($employees);
+    $totalEmployees = $empCollection->count();
+    $totalCompanies = $empCollection->pluck('company_name')->filter()->unique()->count();
+    $totalBasePayroll = $empCollection->sum('base_salary');
+@endphp
+
+<div class="container-fluid flex-grow-1 container-p-y fuel-outstanding-wrap">
+
     @if(session('success'))
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        <div class="d-flex align-items-center">
-            <i class="bx bx-check-circle me-2" style="font-size: 20px;"></i>
-            <span>{{ session('success') }}</span>
-        </div>
+    <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3" role="alert">
+        <i class="bx bx-check-circle me-1"></i> {{ session('success') }}
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
     @endif
 
-    <!-- Breadcrumbs and Header -->
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
-        <div>
-            <h4 class="fw-bold mb-1">Employee Salary Dashboard</h4>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb breadcrumb-style1 mb-0">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
-                    <li class="breadcrumb-item"><a href="javascript:void(0);">Employee Salary</a></li>
-                    <li class="breadcrumb-item active">Employee List</li>
-                </ol>
-            </nav>
-        </div>
-        <div class="d-flex gap-2">
+    {{-- Compact Hero Header --}}
+    <div class="fuel-hero mb-3">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 position-relative fuel-hero-inner">
+            <div class="d-flex align-items-center gap-3">
+                <span class="fuel-hero-icon"><i class="bx bx-group"></i></span>
+                <div>
+                    <h4 class="fw-bold text-white mb-1 fuel-hero-title">Employee Salary Dashboard</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+                            <li class="breadcrumb-item"><a href="javascript:void(0);">Employee Salary</a></li>
+                            <li class="breadcrumb-item active">Employee List</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="billing-panel-count">{{ $totalEmployees }} Employee{{ $totalEmployees === 1 ? '' : 's' }}</span>
+            </div>
         </div>
     </div>
 
-
-
-    <!-- Filters Panel -->
-    <div class="card mb-4">
-        <div class="card-body">
-            <form method="GET" action="{{ route('admin.employee-salary.employees-list') }}" id="filterForm">
-                <div class="row g-3">
-                    <!-- Search Input -->
-                    <div class="col-md-3">
-                        <label class="form-label" for="search">Search Employee</label>
-                        <div class="input-group input-group-merge">
-                            <span class="input-group-text"><i class="bx bx-search"></i></span>
-                            <input type="text" id="search" name="search" class="form-control" placeholder="Search by name, ID, title..." value="{{ $search }}">
-                        </div>
+    {{-- 3-Card KPI Strip --}}
+    <div class="row g-3 mb-3">
+        <div class="col-md-4">
+            <div class="erp-kpi-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="kpi-label">Total Employees</div>
+                        <div class="kpi-value">{{ $totalEmployees }}</div>
+                        <div class="kpi-sub">Active payroll directory</div>
                     </div>
-                    <!-- Company Filter -->
-                    <div class="col-md-2">
-                        <label class="form-label fw-bold" for="company_id">Company</label>
-                        <select id="company_id" name="company_id" class="form-select">
-                            <option value="">All Companies</option>
-                            @foreach($companies as $company)
-                                <option value="{{ $company->id }}" {{ $selected_company_id == $company->id ? 'selected' : '' }}>{{ $company->name }}</option>
-                            @endforeach
-                        </select>
+                    <div class="kpi-icon"><i class="bx bx-user-check"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="erp-kpi-card kpi-featured">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="kpi-label">Companies</div>
+                        <div class="kpi-value">{{ $totalCompanies }}</div>
+                        <div class="kpi-sub">Organizations in view</div>
                     </div>
+                    <div class="kpi-icon"><i class="bx bx-buildings"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="erp-kpi-card kpi-emerald">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="kpi-label">Monthly Base Payroll</div>
+                        <div class="kpi-value">₹{{ number_format($totalBasePayroll, 2) }}</div>
+                        <div class="kpi-sub">Combined base salary</div>
+                    </div>
+                    <div class="kpi-icon"><i class="bx bx-rupee"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-                    <!-- Filter Action Buttons -->
-                    <div class="col-md-2 d-flex align-items-end gap-2">
-                        <button type="submit" class="btn btn-primary w-100"><i class="bx bx-filter-alt me-1"></i> Filter</button>
-                        <a href="{{ route('admin.employee-salary.employees-list') }}" class="btn btn-outline-secondary w-100">Reset</a>
+    {{-- Filters Panel --}}
+    <div class="fuel-filter-card mb-3">
+        <form method="GET" action="{{ route('admin.employee-salary.employees-list') }}" id="filterForm">
+            <div class="row g-2 align-items-end">
+                <div class="col-lg-5 col-md-5">
+                    <label class="form-label" for="search">Search Employee</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text"><i class="bx bx-search"></i></span>
+                        <input type="text" id="search" name="search" class="form-control" placeholder="Search by name, ID, title..." value="{{ $search }}">
                     </div>
                 </div>
-            </form>
-        </div>
+                <div class="col-lg-4 col-md-4">
+                    <label class="form-label" for="company_id">Company</label>
+                    <select id="company_id" name="company_id" class="form-select form-select-sm">
+                        <option value="">All Companies</option>
+                        @foreach($companies as $company)
+                            <option value="{{ $company->id }}" {{ $selected_company_id == $company->id ? 'selected' : '' }}>{{ $company->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-lg-3 col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-erp-orange btn-sm flex-fill">
+                        <i class="bx bx-filter-alt me-1"></i> Filter
+                    </button>
+                    <a href="{{ route('admin.employee-salary.employees-list') }}" class="btn btn-outline-secondary erp-btn-cancel btn-sm flex-fill">
+                        Reset
+                    </a>
+                </div>
+            </div>
+        </form>
     </div>
 
-    <!-- Data Table Container -->
-    <div class="card shadow-sm">
-        <div class="card-header d-flex justify-content-between align-items-center bg-transparent border-bottom-0 py-3">
-            <h5 class="mb-0 fw-bold"><i class="bx bx-list-ol text-primary me-2"></i>Employee Payroll Directory</h5>
-            <span class="badge bg-label-primary">{{ count($employees) }} Records Found</span>
+    {{-- Data Table Container --}}
+    <div class="fuel-table-card">
+        <div class="px-3 py-2 border-bottom bg-light d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h6 class="mb-0 fw-bold text-dark"><i class="bx bx-list-ol me-1 text-primary"></i>Employee Payroll Directory</h6>
+            <span class="badge bg-label-primary fw-semibold">{{ $totalEmployees }} Records Found</span>
         </div>
-        <div class="table-responsive text-nowrap">
-            <table class="table table-hover mb-0">
-                <thead class="table-light">
+        <div class="table-responsive">
+            <table class="table fuel-table align-middle mb-0">
+                <thead>
                     <tr>
                         @if(auth()->user()->can('view employee salary') || auth()->user()->can('edit employee salary') || auth()->user()->isSuperAdmin() || auth()->user()->isCompanyAdmin())
-                        <th class="py-3 text-center text-nowrap" style="width: 100px;">Actions</th>
+                        <th class="text-center text-nowrap">Actions</th>
                         @endif
-                        <th class="py-3">Employee ID</th>
-                        <th class="py-3">Employee Details</th>
-                        <th class="py-3">Role</th>
-                        <th class="py-3">Company</th>
-                        <th class="py-3">Branch</th>
-                        <th class="py-3 text-end">Base Salary</th>
+                        <th>Employee ID</th>
+                        <th>Employee Details</th>
+                        <th>Role</th>
+                        <th>Company</th>
+                        <th>Branch</th>
+                        <th class="text-end">Base Salary</th>
                     </tr>
                 </thead>
-                <tbody class="table-border-bottom-0">
+                <tbody>
                     @forelse($employees as $emp)
-                    <tr class="hover-row">
+                    <tr>
                         @if(auth()->user()->can('view employee salary') || auth()->user()->can('edit employee salary') || auth()->user()->isSuperAdmin() || auth()->user()->isCompanyAdmin() || auth()->id() == $emp['id'])
                         <td class="text-center text-nowrap">
-                            <div class="d-flex justify-content-center gap-1">
-                                <a href="{{ route('admin.employee-salary.details', $emp['id']) }}" class="btn btn-sm btn-label-primary px-3 shadow-none border-0" title="View Details">
+                            <div class="d-inline-flex align-items-center gap-1">
+                                <a href="{{ route('admin.employee-salary.details', $emp['id']) }}" class="btn btn-tbl-action btn-tbl-view" title="View Details">
                                     <i class="bx bx-show"></i>
                                 </a>
                                 @can('edit employee salary')
-                                <button onclick="openSalaryModal({{ json_encode($emp) }})" class="btn btn-sm btn-label-success px-3 shadow-none border-0" type="button" title="Process Salary">
+                                <button onclick="openSalaryModal({{ json_encode($emp) }})" class="btn btn-tbl-action btn-tbl-pay" type="button" title="Process Salary">
                                     <i class="bx bx-receipt"></i>
                                 </button>
                                 @endcan
                             </div>
                         </td>
                         @endif
-                        <td class="fw-semibold text-primary">{{ $emp['employee_id'] }}</td>
+                        <td class="text-nowrap">
+                            <span class="billing-lr-pill">{{ $emp['employee_id'] }}</span>
+                        </td>
                         <td>
-                            <div class="d-flex align-items-center gap-3">
+                            <div class="d-flex align-items-center gap-2">
                                 <div class="avatar-initial-custom {{ $emp['avatar_color'] }}">
                                     {{ substr($emp['name'], 0, 1) }}{{ substr(strstr($emp['name'], ' '), 1, 1) }}
                                 </div>
@@ -114,21 +163,17 @@
                                 </div>
                             </div>
                         </td>
-                        <td>
-                            <span class="fw-medium text-dark">{{ $emp['designation'] }}</span>
-                        </td>
-                        <td><span class="badge bg-label-info">{{ $emp['company_name'] }}</span></td>
-                        <td><span class="badge bg-label-secondary">{{ $emp['branch_name'] }}</span></td>
-                        <td class="text-end fw-medium">₹{{ number_format($emp['base_salary'], 2) }}</td>
+                        <td class="fw-medium text-dark text-nowrap">{{ $emp['designation'] }}</td>
+                        <td class="text-nowrap"><span class="badge bg-label-info">{{ $emp['company_name'] }}</span></td>
+                        <td class="text-nowrap"><span class="badge bg-label-secondary">{{ $emp['branch_name'] }}</span></td>
+                        <td class="text-end fw-bold text-dark text-nowrap">₹{{ number_format($emp['base_salary'], 2) }}</td>
                     </tr>
                     @empty
                     <tr>
                         <td colspan="{{ auth()->user()->isSuperAdmin() || auth()->user()->isCompanyAdmin() ? 7 : 6 }}" class="text-center py-5">
-                            <div class="py-4">
-                                <i class="bx bx-user-x text-muted mb-2" style="font-size: 64px;"></i>
-                                <h6 class="text-muted">No employees match the filter criteria.</h6>
-                                <p class="text-muted mb-0 small">Try removing search keywords or altering statuses.</p>
-                            </div>
+                            <i class="bx bx-user-x inv-empty-icon"></i>
+                            <h6 class="text-muted mb-1">No employees match the filter criteria.</h6>
+                            <p class="text-muted mb-0 small">Try removing search keywords or altering filters.</p>
                         </td>
                     </tr>
                     @endforelse
@@ -138,65 +183,63 @@
     </div>
 </div>
 
-<!-- Sliding interactive Modal "Process Salary" -->
+{{-- Sliding interactive Modal "Process Salary" --}}
 <div class="modal fade" id="salaryProcessModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content shadow-lg border-0">
-            <div class="modal-header border-bottom-0 pb-0">
+        <div class="modal-content shadow-lg border-0 erp-modal-content">
+            <div class="modal-header erp-modal-header">
                 <div>
-                    <h5 class="modal-title fw-bold text-dark" id="modalTitle">Process Salary</h5>
-                    <p class="text-muted small mb-0" id="modalSubTitle">Compute payouts and adjustments</p>
+                    <h5 class="modal-title fw-bold text-white erp-modal-title mb-0" id="modalTitle">Process Salary</h5>
+                    <p class="text-white-50 small mb-0" id="modalSubTitle">Compute payouts and adjustments</p>
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <hr class="my-3">
-            <div class="modal-body pt-0">
+            <div class="modal-body erp-modal-body p-3">
                 <form id="salaryProcessForm" onsubmit="submitProcessSalary(event)">
-                    <!-- Hidden IDs -->
                     <input type="hidden" id="emp_id">
-                    
-                    <div class="row mb-3">
-                        <div class="col-6">
-                            <label class="form-label fw-semibold text-muted">Employee ID</label>
-                            <p class="form-control-plaintext text-dark fw-bold py-0" id="emp_code">-</p>
-                        </div>
-                        <div class="col-6">
-                            <label class="form-label fw-semibold text-muted">Designation</label>
-                            <p class="form-control-plaintext text-dark fw-bold py-0" id="emp_designation">-</p>
-                        </div>
-                    </div>
 
-                    <div class="mb-3">
-                        <label class="form-label text-dark fw-semibold" for="modal_base_salary">Base Salary (₹)</label>
-                        <input type="number" id="modal_base_salary" class="form-control fw-bold text-dark" readonly>
-                    </div>
-
-                    <div class="row g-3 mb-3">
+                    <div class="row g-2 mb-3 pb-2 border-bottom">
                         <div class="col-6">
-                            <label class="form-label text-success fw-semibold" for="modal_allowances">Allowances (₹)</label>
-                            <input type="number" id="modal_allowances" class="form-control border-success text-success" oninput="calculateNet()" value="0" min="0">
+                            <label class="form-label small fw-semibold text-muted mb-0">Employee ID</label>
+                            <p class="form-control-plaintext text-dark fw-bold py-0 mb-0" id="emp_code">-</p>
                         </div>
                         <div class="col-6">
-                            <label class="form-label text-danger fw-semibold" for="modal_deductions">Deductions (₹)</label>
-                            <input type="number" id="modal_deductions" class="form-control border-danger text-danger" oninput="calculateNet()" value="0" min="0">
+                            <label class="form-label small fw-semibold text-muted mb-0">Designation</label>
+                            <p class="form-control-plaintext text-dark fw-bold py-0 mb-0" id="emp_designation">-</p>
                         </div>
                     </div>
 
-                    <div class="mb-3">
-                        <label class="form-label text-warning fw-semibold" for="modal_incentives">Pending Incentives (₹)</label>
-                        <input type="number" id="modal_incentives" class="form-control border-warning text-warning fw-bold" readonly>
+                    <div class="mb-2">
+                        <label class="form-label small text-dark fw-bold mb-1" for="modal_base_salary">Base Salary (₹)</label>
+                        <input type="number" id="modal_base_salary" class="form-control form-control-sm fw-bold text-dark" readonly>
                     </div>
 
-                    <div class="mb-3">
-                        <label class="form-label text-info fw-semibold" for="modal_advance_deduction">Advance Deduction (₹)</label>
-                        <input type="number" id="modal_advance_deduction" class="form-control border-info text-info fw-bold" readonly>
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label class="form-label small text-success fw-bold mb-1" for="modal_allowances">Allowances (₹)</label>
+                            <input type="number" id="modal_allowances" class="form-control form-control-sm border-success text-success" oninput="calculateNet()" value="0" min="0">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small text-danger fw-bold mb-1" for="modal_deductions">Deductions (₹)</label>
+                            <input type="number" id="modal_deductions" class="form-control form-control-sm border-danger text-danger" oninput="calculateNet()" value="0" min="0">
+                        </div>
                     </div>
 
-                    <hr class="my-3">
-                    <h6 class="fw-bold text-dark mb-3"><i class="bx bx-calendar-check text-primary me-1"></i> Attendance Summary</h6>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small text-warning fw-bold mb-1" for="modal_incentives">Pending Incentives (₹)</label>
+                            <input type="number" id="modal_incentives" class="form-control form-control-sm border-warning text-warning fw-bold" readonly>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small text-info fw-bold mb-1" for="modal_advance_deduction">Advance Deduction (₹)</label>
+                            <input type="number" id="modal_advance_deduction" class="form-control form-control-sm border-info text-info fw-bold" readonly>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold text-dark small text-uppercase mb-2"><i class="bx bx-calendar-check text-primary me-1"></i> Attendance Summary</h6>
                     <input type="hidden" id="modal_working_days">
                     <input type="hidden" id="modal_attended_days">
-                    <div class="row g-3 mb-3">
+                    <div class="row g-2 mb-3">
                         <div class="col-4">
                             <div class="border rounded p-2 text-center bg-light">
                                 <small class="text-muted d-block">Working Days</small>
@@ -217,25 +260,25 @@
                         </div>
                     </div>
 
-                    <div class="row g-3 mb-3">
+                    <div class="row g-2 mb-3">
                         <div class="col-6">
-                            <label class="form-label fw-semibold" for="modal_month">Month</label>
-                            <select id="modal_month" class="form-select">
+                            <label class="form-label small fw-bold mb-1" for="modal_month">Month</label>
+                            <select id="modal_month" class="form-select form-select-sm">
                                 @foreach(range(1, 12) as $m)
                                     <option value="{{ $m }}" {{ $m == date('m') ? 'selected' : '' }}>{{ Carbon\Carbon::create()->month($m)->format('F') }}</option>
                                 @endforeach
                             </select>
                         </div>
                         <div class="col-6">
-                            <label class="form-label fw-semibold" for="modal_year">Year</label>
-                            <select id="modal_year" class="form-select">
+                            <label class="form-label small fw-bold mb-1" for="modal_year">Year</label>
+                            <select id="modal_year" class="form-select form-select-sm">
                                 <option value="{{ date('Y') }}">{{ date('Y') }}</option>
                                 <option value="{{ date('Y')+1 }}">{{ date('Y')+1 }}</option>
                             </select>
                         </div>
                     </div>
 
-                    <div class="mb-4">
+                    <div class="mb-3">
                         <div class="live-calc-box">
                             <div class="d-flex justify-content-between align-items-center mb-1">
                                 <span class="text-muted small">Per Day Rate (Base ÷ Working Days):</span>
@@ -262,15 +305,15 @@
                                 <span class="fw-semibold text-info" id="modal_advance_label">₹0.00</span>
                             </div>
                             <div class="d-flex justify-content-between align-items-center border-top pt-2">
-                                <span class="text-dark fw-bold" style="font-size: 16px;">Net Payout Amount:</span>
-                                <span class="text-primary fw-extrabold" style="font-size: 20px;" id="modal_net_payable">₹ 0.00</span>
+                                <span class="text-dark fw-bold fs-6">Net Payout Amount:</span>
+                                <span class="text-primary fw-bold fs-5" id="modal_net_payable">₹ 0.00</span>
                             </div>
                         </div>
                     </div>
 
-                    <div class="d-flex justify-content-end gap-2">
-                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-primary"><i class="bx bx-check-double me-1"></i> Disburse Salary</button>
+                    <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+                        <button type="button" class="btn btn-outline-secondary erp-btn-cancel btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-erp-orange btn-sm"><i class="bx bx-check-double me-1"></i> Disburse Salary</button>
                     </div>
                 </form>
             </div>
@@ -278,12 +321,12 @@
     </div>
 </div>
 
-<!-- Toast Container for Notifications -->
+{{-- Toast Container for Notifications --}}
 <div class="toast-container">
     <div id="actionToast" class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
         <div class="d-flex">
             <div class="toast-body d-flex align-items-center gap-2">
-                <i class="bx bxs-check-circle" style="font-size: 20px;"></i>
+                <i class="bx bxs-check-circle fs-5"></i>
                 <span id="toastMessage">Action performed successfully!</span>
             </div>
             <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
