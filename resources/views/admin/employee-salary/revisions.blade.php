@@ -1,45 +1,5 @@
 @extends('admin.layouts.app')
 
-@section('style')
-<style>
-    .timeline {
-        position: relative;
-        padding-left: 30px;
-    }
-    .timeline::before {
-        content: '';
-        position: absolute;
-        left: 10px;
-        top: 0;
-        bottom: 0;
-        width: 2px;
-        background: #e9ecef;
-    }
-    .timeline-item {
-        position: relative;
-        padding-bottom: 24px;
-    }
-    .timeline-item:last-child {
-        padding-bottom: 0;
-    }
-    .timeline-dot {
-        position: absolute;
-        left: -24px;
-        width: 14px;
-        height: 14px;
-        border-radius: 50%;
-        border: 2px solid #fff;
-        top: 4px;
-    }
-    .timeline-dot.increment { background: #71dd37; }
-    .timeline-dot.decrement { background: #ff3e1d; }
-    .amount-change {
-        font-size: 14px;
-        font-weight: 700;
-    }
-</style>
-@endsection
-
 @section('content')
 <div class="container-fluid flex-grow-1 container-p-y">
     @if(session('success'))

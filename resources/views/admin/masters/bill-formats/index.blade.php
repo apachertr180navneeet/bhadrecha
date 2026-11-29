@@ -92,13 +92,6 @@
 
 <form id="deleteFormatForm" method="POST" style="display:none;">@csrf @method('DELETE')</form>
 
-@section('style')
-<style>
-    .field-checkbox-grid { max-height: 400px; overflow-y: auto; border: 1px solid #e5e7eb; border-radius: 6px; padding: 12px; }
-    .field-checkbox-grid .form-check { margin-bottom: 6px; }
-</style>
-@endsection
-
 @section('script')
 <script>
 function deleteFormat(id, name) {

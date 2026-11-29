@@ -1,396 +1,5 @@
 @extends('admin.layouts.app')
 
-@section('style')
-<style>
-    .fuel-outstanding-wrap {
-        overflow-x: clip;
-    }
-    .fuel-hero {
-        background: linear-gradient(135deg, #041E25 0%, #062E39 62%, #0B3F4D 100%);
-        border-radius: 12px;
-        border-bottom: 3px solid #FD5523;
-        padding: 0.85rem 1.25rem;
-        color: #FFFFFF;
-        position: relative;
-        overflow: hidden;
-        box-shadow: 0 8px 20px rgba(4, 30, 37, 0.12);
-    }
-    .fuel-hero::after {
-        content: "";
-        position: absolute;
-        top: -45px;
-        right: -45px;
-        width: 190px;
-        height: 190px;
-        border-radius: 50%;
-        background: radial-gradient(circle, rgba(253, 85, 35, 0.24) 0%, transparent 70%);
-        pointer-events: none;
-    }
-    .fuel-hero-icon {
-        width: 44px;
-        height: 44px;
-        border-radius: 11px;
-        background: rgba(253, 85, 35, 0.18);
-        border: 1px solid rgba(253, 85, 35, 0.42);
-        color: #FD5523;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.35rem;
-        flex-shrink: 0;
-    }
-    .fuel-hero .breadcrumb {
-        margin: 0;
-        font-size: 0.78rem;
-        background: transparent !important;
-        padding: 0 !important;
-    }
-    .fuel-hero .breadcrumb-item a {
-        color: #CBD5E1 !important;
-        text-decoration: none !important;
-        font-weight: 500;
-    }
-    .fuel-hero .breadcrumb-item a:hover {
-        color: #FD5523 !important;
-    }
-    .fuel-hero .breadcrumb-item.active {
-        color: #FFFFFF !important;
-        font-weight: 600;
-    }
-    .fuel-hero .breadcrumb-item + .breadcrumb-item::before {
-        color: #64748B !important;
-    }
-    .btn-erp-export {
-        background: rgba(16, 185, 129, 0.15) !important;
-        border: 1px solid rgba(52, 211, 153, 0.42) !important;
-        color: #6EE7B7 !important;
-        font-weight: 600;
-        font-size: 0.84rem;
-        padding: 0.52rem 0.95rem;
-        border-radius: 10px;
-        transition: all 0.18s ease;
-    }
-    .btn-erp-export:hover {
-        background: rgba(16, 185, 129, 0.26) !important;
-        color: #FFFFFF !important;
-        border-color: #34D399 !important;
-    }
-    .btn-erp-orange {
-        background: #FD5523 !important;
-        border: 1px solid #FD5523 !important;
-        color: #FFFFFF !important;
-        font-weight: 600;
-        font-size: 0.84rem;
-        padding: 0.52rem 1.05rem;
-        border-radius: 10px;
-        box-shadow: 0 6px 16px rgba(253, 85, 35, 0.28);
-        transition: all 0.18s ease;
-    }
-    .btn-erp-orange:hover {
-        background: #E24415 !important;
-        border-color: #E24415 !important;
-        color: #FFFFFF !important;
-        transform: translateY(-1px);
-    }
-
-    /* KPI Stat Cards */
-    .erp-kpi-card {
-        border-radius: 10px;
-        border: 1px solid #E2E8F0;
-        background: #FFFFFF;
-        padding: 0.72rem 0.95rem;
-        height: 100%;
-        transition: transform 0.18s ease, box-shadow 0.18s ease;
-        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-    }
-    .erp-kpi-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 16px rgba(6, 46, 57, 0.08);
-    }
-    .erp-kpi-card.kpi-featured {
-        background: linear-gradient(135deg, #041E25 0%, #073542 100%);
-        border-color: #062E39;
-        border-bottom: 3px solid #FD5523;
-        color: #FFFFFF;
-    }
-    .erp-kpi-card.kpi-amber { border-bottom: 3px solid #D97706; }
-    .erp-kpi-card.kpi-emerald { border-bottom: 3px solid #059669; }
-    .erp-kpi-card.kpi-danger { border-bottom: 3px solid #DC2626; }
-    .kpi-lbl {
-        font-size: 0.68rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: #64748B;
-    }
-    .kpi-featured .kpi-lbl { color: #94A3B8; }
-    .kpi-val {
-        font-size: 1.2rem;
-        font-weight: 800;
-        letter-spacing: -0.02em;
-        font-variant-numeric: tabular-nums;
-        margin: 0.15rem 0 0.1rem;
-        color: #0F172A;
-    }
-    .kpi-featured .kpi-val { color: #FFFFFF !important; }
-    .kpi-val-amber { color: #B45309 !important; }
-    .kpi-val-emerald { color: #047857 !important; }
-    .kpi-val-danger { color: #DC2626 !important; }
-    .kpi-sub {
-        font-size: 0.7rem;
-        color: #64748B;
-        margin: 0;
-    }
-    .kpi-featured .kpi-sub { color: #CBD5E1; }
-    .kpi-icon-box {
-        width: 32px;
-        height: 32px;
-        border-radius: 8px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.05rem;
-        flex-shrink: 0;
-    }
-
-    /* Filter Card */
-    .fuel-filter-card {
-        background: #FFFFFF;
-        border: 1px solid #E2E8F0;
-        border-radius: 10px;
-        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
-    }
-    .fuel-filter-card .form-label {
-        font-size: 0.66rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: #475569;
-        margin-bottom: 0.2rem;
-    }
-    .fuel-filter-card .form-control {
-        border-radius: 7px;
-        border-color: #CBD5E1;
-        font-size: 0.8rem;
-        padding: 0.34rem 0.6rem !important;
-        line-height: 1.35 !important;
-        height: auto !important;
-        min-height: 33px;
-    }
-    .fuel-filter-card .form-select {
-        border-radius: 7px;
-        border-color: #CBD5E1;
-        font-size: 0.8rem;
-        padding: 0.34rem 2rem 0.34rem 0.6rem !important;
-        line-height: 1.35 !important;
-        height: auto !important;
-        min-height: 33px;
-    }
-    .fuel-filter-card .form-control:focus,
-    .fuel-filter-card .form-select:focus {
-        border-color: #062E39;
-        box-shadow: 0 0 0 0.15rem rgba(6, 46, 57, 0.12);
-    }
-    .btn-filter-apply {
-        background: #062E39 !important;
-        border: 1px solid #062E39 !important;
-        color: #FFFFFF !important;
-        border-radius: 7px;
-        min-height: 33px;
-        padding: 0.34rem 0.75rem;
-        font-size: 0.8rem;
-        font-weight: 600;
-    }
-    .btn-filter-apply:hover {
-        background: #041E25 !important;
-    }
-    .btn-filter-reset {
-        min-height: 33px;
-        padding: 0.34rem 0.75rem;
-        border-radius: 7px;
-        font-size: 0.8rem;
-        font-weight: 600;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    /* Tabs & Tables */
-    .fuel-tabs-card {
-        background: #FFFFFF;
-        border: 1px solid #E2E8F0;
-        border-radius: 14px;
-        overflow: hidden;
-        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-    }
-    .fuel-tabs-header {
-        background: #F8FAFC;
-        border-bottom: 1px solid #E2E8F0;
-        padding: 0.7rem 1rem;
-    }
-    .nav-tabs-custom {
-        display: inline-flex;
-        flex-wrap: wrap;
-        background: #E2E8F0;
-        padding: 4px;
-        border-radius: 10px;
-        border-bottom: none !important;
-        gap: 4px;
-    }
-    .nav-tabs-custom .nav-link {
-        border: none !important;
-        color: #475569 !important;
-        font-weight: 600;
-        font-size: 0.83rem;
-        padding: 0.45rem 0.95rem;
-        white-space: nowrap;
-        border-radius: 7px !important;
-        transition: all 0.15s ease;
-    }
-    .nav-tabs-custom .nav-link:hover {
-        color: #041E25 !important;
-        background: rgba(255, 255, 255, 0.55) !important;
-    }
-    .nav-tabs-custom .nav-link.active {
-        background: #041E25 !important;
-        color: #FFFFFF !important;
-        box-shadow: 0 2px 6px rgba(4, 30, 37, 0.22);
-    }
-    .nav-tabs-custom .nav-link.active i {
-        color: #FD5523 !important;
-    }
-    .fuel-table-wrap {
-        border: none;
-        border-radius: 0;
-        overflow-x: auto;
-    }
-    .fuel-table {
-        margin-bottom: 0;
-        font-size: 0.83rem;
-        font-variant-numeric: tabular-nums;
-        width: 100%;
-    }
-    .fuel-table thead th {
-        background: #041E25 !important;
-        background-color: #041E25 !important;
-        color: #FFFFFF !important;
-        font-size: 0.71rem !important;
-        font-weight: 700 !important;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        padding: 0.78rem 0.9rem !important;
-        border-top: none !important;
-        border-bottom: 2px solid #FD5523 !important;
-        white-space: nowrap;
-    }
-    .fuel-table thead th a {
-        color: #FFFFFF !important;
-    }
-    .fuel-table tbody td {
-        padding: 0.68rem 0.9rem !important;
-        border-bottom: 1px solid #E2E8F0 !important;
-        vertical-align: middle;
-        color: #1E293B;
-    }
-    .fuel-table tbody tr:nth-child(even) td {
-        background-color: #F8FAFC;
-    }
-    .fuel-table tbody tr:hover td {
-        background-color: rgba(6, 46, 57, 0.045) !important;
-    }
-    .btn-tbl-action {
-        width: 30px;
-        height: 30px;
-        padding: 0;
-        border-radius: 8px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 0.95rem;
-        border: 1px solid transparent;
-        transition: all 0.15s ease;
-    }
-    .btn-tbl-view { background: rgba(6, 46, 57, 0.08); color: #062E39; border-color: rgba(6, 46, 57, 0.18); }
-    .btn-tbl-view:hover { background: #062E39; color: #FFFFFF; }
-    .btn-tbl-pay { background: rgba(5, 150, 105, 0.1); color: #059669; border-color: rgba(5, 150, 105, 0.22); }
-    .btn-tbl-pay:hover { background: #059669; color: #FFFFFF; }
-    .btn-tbl-edit { background: rgba(217, 119, 6, 0.1); color: #D97706; border-color: rgba(217, 119, 6, 0.22); }
-    .btn-tbl-edit:hover { background: #D97706; color: #FFFFFF; }
-    .btn-tbl-del { background: rgba(220, 38, 38, 0.1); color: #DC2626; border-color: rgba(220, 38, 38, 0.22); }
-    .btn-tbl-del:hover { background: #DC2626; color: #FFFFFF; }
-    .erp-ledger-note {
-        background: rgba(6, 46, 57, 0.05);
-        border: 1px solid rgba(6, 46, 57, 0.14);
-        border-left: 4px solid #062E39;
-        color: #0F172A;
-        border-radius: 10px;
-        padding: 0.7rem 1rem;
-        font-size: 0.83rem;
-    }
-    .erp-modal-dialog {
-        max-width: 640px;
-    }
-    .erp-modal-header {
-        background: linear-gradient(135deg, #041E25 0%, #062E39 100%);
-        border-bottom: 2px solid #FD5523;
-        color: #FFFFFF;
-        padding: 1rem 1.25rem !important;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-    }
-    .erp-modal-header .btn-close {
-        margin: 0 !important;
-        transform: none !important;
-        background-color: rgba(255, 255, 255, 0.14) !important;
-        border-radius: 8px !important;
-        padding: 0.45rem !important;
-        opacity: 0.9 !important;
-        box-shadow: none !important;
-    }
-    .erp-modal-header .btn-close:hover {
-        background-color: rgba(253, 85, 35, 0.85) !important;
-        opacity: 1 !important;
-    }
-    .erp-modal-body .form-label {
-        font-size: 0.69rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: #475569;
-        margin-bottom: 0.28rem;
-    }
-    .erp-modal-body .form-control {
-        border-radius: 8px;
-        border-color: #CBD5E1;
-        font-size: 0.85rem;
-        padding: 0.42rem 0.7rem !important;
-        line-height: 1.4 !important;
-        height: auto !important;
-    }
-    .erp-modal-body .form-select {
-        border-radius: 8px;
-        border-color: #CBD5E1;
-        font-size: 0.85rem;
-        padding: 0.42rem 2rem 0.42rem 0.7rem !important;
-        line-height: 1.4 !important;
-        height: auto !important;
-    }
-    .erp-modal-body .form-control:focus,
-    .erp-modal-body .form-select:focus {
-        border-color: #062E39;
-        box-shadow: 0 0 0 0.16rem rgba(6, 46, 57, 0.12);
-    }
-    @media (max-width: 767.98px) {
-        .fuel-hero { padding: 1rem; }
-        .kpi-val { font-size: 1.22rem; }
-        .nav-tabs-custom { display: flex; width: 100%; }
-        .nav-tabs-custom .nav-item { flex: 1 1 auto; text-align: center; }
-        .nav-tabs-custom .nav-link { width: 100%; }
-    }
-</style>
-@endsection
-
 @section('content')
 <div class="container-fluid flex-grow-1 container-p-y fuel-outstanding-wrap">
 @php
@@ -400,11 +9,11 @@
 
     <!-- Hero Header -->
     <div class="fuel-hero mb-3">
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 position-relative" style="z-index: 1;">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 position-relative fuel-hero-inner">
             <div class="d-flex align-items-center gap-3">
                 <span class="fuel-hero-icon"><i class="bx bx-droplet"></i></span>
                 <div>
-                    <h4 class="fw-bold text-white mb-1" style="font-size: 1.22rem;">
+                    <h4 class="fw-bold text-white mb-1 fuel-hero-title">
                         @if(request()->routeIs('admin.reports.*')) Outstanding Report @else Fuel Outstanding Ledger @endif
                     </h4>
                     <nav aria-label="breadcrumb">
@@ -446,7 +55,7 @@
                         <div class="kpi-val">₹{{ number_format($totalFuelAmountAll, 2) }}</div>
                         <p class="kpi-sub">Fuel transactions from trips</p>
                     </div>
-                    <span class="kpi-icon-box" style="background: rgba(253, 85, 35, 0.18); color: #FD5523;">
+                    <span class="kpi-icon-box kpi-icon-orange">
                         <i class="bx bx-droplet"></i>
                     </span>
                 </div>
@@ -460,7 +69,7 @@
                         <div class="kpi-val kpi-val-amber">₹{{ number_format($totalAdvanceAmountAll, 2) }}</div>
                         <p class="kpi-sub">Cash advances from pumps</p>
                     </div>
-                    <span class="kpi-icon-box" style="background: rgba(217, 119, 6, 0.12); color: #D97706;">
+                    <span class="kpi-icon-box kpi-icon-amber">
                         <i class="bx bx-wallet"></i>
                     </span>
                 </div>
@@ -474,7 +83,7 @@
                         <div class="kpi-val kpi-val-emerald">₹{{ number_format($totalPaymentAmountAll, 2) }}</div>
                         <p class="kpi-sub">Credit payments / deposits</p>
                     </div>
-                    <span class="kpi-icon-box" style="background: rgba(5, 150, 105, 0.12); color: #059669;">
+                    <span class="kpi-icon-box kpi-icon-emerald">
                         <i class="bx bx-credit-card"></i>
                     </span>
                 </div>
@@ -488,7 +97,7 @@
                         <div class="kpi-val {{ $netOutstanding > 0 ? 'kpi-val-danger' : 'kpi-val-emerald' }}">₹{{ number_format($netOutstanding, 2) }}</div>
                         <p class="kpi-sub">Amount owed to fuel pumps</p>
                     </div>
-                    <span class="kpi-icon-box" style="background: {{ $netOutstanding > 0 ? 'rgba(220, 38, 38, 0.11)' : 'rgba(5, 150, 105, 0.12)' }}; color: {{ $netOutstanding > 0 ? '#DC2626' : '#059669' }};">
+                    <span class="kpi-icon-box {{ $netOutstanding > 0 ? 'kpi-icon-danger' : 'kpi-icon-emerald' }}">
                         <i class="bx bx-money"></i>
                     </span>
                 </div>
@@ -600,7 +209,7 @@
                         <table class="table table-hover align-middle fuel-table">
                             <thead>
                                 <tr>
-                                    <th class="text-center" style="width: 82px;">Actions</th>
+                                    <th class="text-center th-actions-sm">Actions</th>
                                     <th>Fuel Company</th>
                                     <th>Fuel Pump</th>
                                     @if(request()->filled('date_from'))
@@ -629,7 +238,7 @@
                                         </div>
                                     </td>
                                     <td class="fw-semibold text-dark">{{ $item['company_name'] }}</td>
-                                    <td class="fw-semibold" style="color: #062E39;">{{ $item['pump_name'] }}</td>
+                                    <td class="fw-semibold erp-pump-name">{{ $item['pump_name'] }}</td>
                                     @if(request()->filled('date_from'))
                                     <td class="text-end fw-semibold">₹{{ number_format($item['opening_balance'] ?? 0, 2) }}</td>
                                     @endif
@@ -656,7 +265,7 @@
                 <!-- Tab 2: Transaction Ledger -->
                 <div class="tab-pane fade" id="ledger" role="tabpanel">
                     <div class="erp-ledger-note d-flex align-items-center m-3 mb-2">
-                        <i class="bx bx-info-circle me-2 fs-5" style="color: #062E39;"></i>
+                        <i class="bx bx-info-circle me-2 fs-5 erp-pump-name"></i>
                         <span>This ledger shows chronological debits (fuel purchases, cash advances) and credits (payments) to reconcile with pump statement.</span>
                     </div>
 
@@ -667,7 +276,7 @@
                                     <th>
                                         <a href="{{ request()->fullUrlWithQuery(['date_sort' => request('date_sort') === 'oldest' ? 'latest' : 'oldest']) }}#ledger" class="text-white text-decoration-none d-inline-flex align-items-center gap-1">
                                             Date
-                                            <i class="bx {{ request('date_sort') === 'oldest' ? 'bx-sort-up' : 'bx-sort-down' }}" style="color: #FD5523;"></i>
+                                            <i class="bx {{ request('date_sort') === 'oldest' ? 'bx-sort-up' : 'bx-sort-down' }} erp-sort-icon"></i>
                                         </a>
                                     </th>
                                     <th>Type</th>
@@ -731,7 +340,7 @@
                             <thead>
                                 <tr>
                                     @if(!request()->routeIs('admin.reports.*'))
-                                    <th class="text-center" style="width: 90px;">Actions</th>
+                                    <th class="text-center th-actions-md">Actions</th>
                                     @endif
                                     <th>Date</th>
                                     <th>Operating Company</th>
@@ -764,7 +373,7 @@
                                     <td class="text-nowrap">{{ $p->date ? $p->date->format('d-m-Y') : '-' }}</td>
                                     <td><span class="badge bg-label-info">{{ $p->company->name ?? '-' }}</span></td>
                                     <td>{{ $p->fuelCompany->name ?? '-' }}</td>
-                                    <td class="fw-semibold" style="color: #062E39;">{{ $p->fuelPump->name ?? '-' }}</td>
+                                    <td class="fw-semibold erp-pump-name">{{ $p->fuelPump->name ?? '-' }}</td>
                                     <td><span class="badge bg-label-secondary">{{ $p->payment_method ?? 'Bank Transfer' }}</span></td>
                                     <td class="text-end fw-bold text-success">₹{{ number_format($p->amount, 2) }}</td>
                                     <td>{{ $p->remark ?? '-' }}</td>
@@ -796,13 +405,13 @@
             <input type="hidden" name="_method" id="payment_method_field" value="POST">
             <input type="hidden" name="id" id="payment_id">
 
-            <div class="modal-content border-0 shadow-lg" style="border-radius: 14px; overflow: hidden;">
+            <div class="modal-content border-0 shadow-lg erp-modal-content">
                 <div class="modal-header erp-modal-header">
                     <div class="d-flex align-items-center gap-2">
-                        <span class="d-inline-flex align-items-center justify-content-center rounded-2" style="width: 32px; height: 32px; background: rgba(253, 85, 35, 0.2); color: #FD5523;">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-2 erp-modal-icon">
                             <i class="bx bx-credit-card fs-5"></i>
                         </span>
-                        <h5 class="modal-title text-white fw-bold mb-0" style="font-size: 1.02rem;" id="paymentModalTitle">Record Credit Payment</h5>
+                        <h5 class="modal-title text-white fw-bold mb-0 erp-modal-title" id="paymentModalTitle">Record Credit Payment</h5>
                     </div>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
@@ -844,7 +453,7 @@
                         <div class="col-md-6">
                             <label class="form-label">Amount Paid (₹) *</label>
                             <div class="input-group">
-                                <span class="input-group-text fw-bold" style="background: #F8FAFC; border-color: #CBD5E1; color: #062E39;">₹</span>
+                                <span class="input-group-text fw-bold erp-rupee-prefix">₹</span>
                                 <input type="number" step="0.01" name="amount" id="pay_amount" class="form-control" required placeholder="0.00" min="0.01">
                             </div>
                         </div>
@@ -865,7 +474,7 @@
                     </div>
                 </div>
                 <div class="modal-footer border-top bg-light px-4 py-3 d-flex justify-content-end gap-2">
-                    <button type="button" class="btn btn-outline-secondary" style="border-radius: 8px;" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-outline-secondary erp-btn-cancel" data-bs-dismiss="modal">Cancel</button>
                     <button type="submit" class="btn btn-erp-orange" id="savePaymentBtn"><i class="bx bx-save me-1"></i> Save Record</button>
                 </div>
             </div>

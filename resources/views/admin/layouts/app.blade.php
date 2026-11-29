@@ -17,7 +17,7 @@
         <link rel="stylesheet" href="{{asset('assets/admin/vendor/css/core.css')}}" class="template-customizer-core-css" />
         <link rel="stylesheet" href="{{asset('assets/admin/vendor/css/theme-default.css')}}" class="template-customizer-theme-css" />
         <link rel="stylesheet" href="{{asset('assets/admin/css/demo.css')}}" />
-        <link rel="stylesheet" href="{{asset('assets/admin/css/custom.css')}}" />
+        <link rel="stylesheet" href="{{ asset('assets/admin/css/custom.css') }}?v={{ filemtime(public_path('assets/admin/css/custom.css')) }}" />
         <link rel="stylesheet" href="{{asset('assets/admin/css/bootstrapDataTable.css')}}" />
         <link rel="stylesheet" href="{{asset('assets/admin/vendor/libs/perfect-scrollbar/perfect-scrollbar.css')}}" />
         <link rel="stylesheet" href="{{asset('assets/admin/vendor/libs/apex-charts/apex-charts.css')}}" />
@@ -25,61 +25,7 @@
         <script src="{{asset('assets/admin/js/config.js')}}"></script>
         <link rel="stylesheet" href="{{asset('assets/admin/css/sweet-alert.css')}}" />
         <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet" />
-        <style>
-            /* Sneat Admin Select2 Custom Styling */
-            .select2-container--default .select2-selection--single {
-                height: 38px;
-                border: 1px solid #d9dee3;
-                border-radius: 0.375rem;
-                background-color: #fff;
-            }
-            .select2-container--default .select2-selection--single .select2-selection__rendered {
-                line-height: 36px;
-                color: #697a8d;
-                padding-left: 0.875rem;
-                padding-right: 2rem;
-            }
-            .select2-container--default .select2-selection--single .select2-selection__arrow {
-                height: 36px;
-                right: 6px;
-            }
-            .select2-dropdown {
-                border: 1px solid #d9dee3;
-                border-radius: 0.375rem;
-                box-shadow: 0 0.25rem 1rem rgba(161, 172, 184, 0.45);
-                z-index: 9999;
-            }
-            .select2-search__field {
-                border: 1px solid #d9dee3 !important;
-                border-radius: 0.375rem !important;
-                padding: 0.375rem 0.75rem !important;
-                margin: 8px !important;
-                width: calc(100% - 16px) !important;
-                outline: none !important;
-            }
-            .select2-results__option {
-                padding: 8px 14px;
-                font-size: 0.9rem;
-            }
-            .select2-container--default.select2-container--focus .select2-selection--single,
-            .select2-container--default.select2-container--open .select2-selection--single {
-                border-color: #062E39 !important;
-                box-shadow: 0 0 0 3px rgba(6, 46, 57, 0.09) !important;
-            }
-            .select2-results__option--highlighted[aria-selected] {
-                background-color: #062E39 !important;
-                color: #ffffff !important;
-            }
-            .select2-container--default .select2-selection--multiple {
-                border: 1px solid #d9dee3;
-                border-radius: 0.375rem;
-                min-height: 38px;
-            }
-            .is-invalid + .select2-container .select2-selection--single {
-                border-color: #ff3e1d !important;
-            }
-        </style>
-        @yield('style')
+@yield('style')
         
     </head>
     <body>

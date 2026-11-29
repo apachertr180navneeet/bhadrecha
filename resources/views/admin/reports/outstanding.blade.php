@@ -1,44 +1,5 @@
 @extends('admin.layouts.app')
 
-@section('style')
-<style>
-    .due-card {
-        border-radius: 12px;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .due-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08) !important;
-    }
-    .nav-tabs .nav-link {
-        font-weight: 600;
-        font-size: 0.85rem;
-        color: #697a8d;
-        border-radius: 8px 8px 0 0;
-        padding: 0.65rem 1.25rem;
-    }
-    .nav-tabs .nav-link.active {
-        color: #566a7f;
-        background-color: #fff;
-        border-color: #d9dee3 #d9dee3 #fff;
-    }
-    .table th, .table td {
-        vertical-align: middle;
-    }
-    
-    @media print {
-        body { background: #fff !important; font-size: 11px !important; }
-        .layout-menu, .layout-navbar, .content-footer, .no-print, .btn, .nav-tabs, .filter-card { display: none !important; }
-        .tab-content > .tab-pane { display: block !important; opacity: 1 !important; visibility: visible !important; margin-bottom: 2rem; }
-        .layout-page { padding: 0 !important; margin: 0 !important; }
-        .content-wrapper { padding: 0 !important; }
-        .container-fluid { padding: 0 !important; max-width: 100% !important; }
-        .card { border: none !important; box-shadow: none !important; }
-        .table-responsive { overflow: visible !important; }
-    }
-</style>
-@endsection
-
 @section('content')
 <div class="container-fluid flex-grow-1 container-p-y">
     <!-- Header with breadcrumb and actions -->

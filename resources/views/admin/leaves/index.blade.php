@@ -1,14 +1,5 @@
 @extends('admin.layouts.app')
 
-@section('style')
-<style>
-    .leave-status { padding: 4px 12px; border-radius: 30px; font-size: 11px; font-weight: 600; text-transform: uppercase; }
-    .status-pending { background: #fff3cd; color: #856404; }
-    .status-approved { background: #d4edda; color: #155724; }
-    .status-rejected { background: #f8d7da; color: #721c24; }
-</style>
-@endsection
-
 @section('content')
 <div class="container-fluid flex-grow-1 container-p-y">
     @if(session('success'))

@@ -1,48 +1,5 @@
 @extends('admin.layouts.app')
 
-@section('style')
-<style>
-    .table-responsive.has-open-dropdown,
-    .card-body.has-open-dropdown,
-    .card.has-open-dropdown,
-    .row.has-open-dropdown {
-        position: relative !important;
-        z-index: 9999 !important;
-        overflow: visible !important;
-    }
-    .custom-ajax-wrapper.has-open-dropdown {
-        position: relative !important;
-        z-index: 9999 !important;
-    }
-    .custom-ajax-wrapper { position: relative; }
-    .custom-ajax-menu {
-        position: absolute;
-        top: 100%;
-        left: 0;
-        right: 0;
-        z-index: 99999 !important;
-        background: #ffffff !important;
-        border: 1px solid rgba(197, 160, 89, 0.4);
-        border-radius: 12px;
-        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25) !important;
-        max-height: 230px;
-        overflow-y: auto;
-        display: none;
-    }
-    .custom-ajax-menu .dropdown-item {
-        padding: 8px 14px;
-        cursor: pointer;
-        border-bottom: 1px solid #f8f9fa;
-        white-space: normal;
-        background: #ffffff !important;
-    }
-    .custom-ajax-menu .dropdown-item:hover {
-        background-color: rgba(197, 160, 89, 0.15) !important;
-        color: #9e7d3b;
-    }
-</style>
-@endsection
-
 @section('content')
 <div class="container-fluid flex-grow-1 container-p-y">
     <div class="d-flex justify-content-between align-items-center mb-4">

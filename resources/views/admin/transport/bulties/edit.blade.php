@@ -1160,34 +1160,6 @@
 @section('style')
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ asset('assets/admin/css/bilty-create.css') }}" />
-<style>
-    .section-card { transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
-    .section-card > .section-header {
-        padding: 1.25rem 1.5rem;
-    }
-    .section-header[role="button"] {
-        cursor: pointer;
-        user-select: none;
-    }
-    .section-header[role="button"]:hover {
-        opacity: 0.8;
-    }
-    .collapse-chevron {
-        transition: transform 0.3s ease;
-    }
-    .collapse-chevron.rotated {
-        transform: rotate(180deg);
-    }
-    .suggestion-item.active {
-        background-color: #e9ecef;
-    }
-    @media (max-width: 767.98px) {
-        .section-card .card-body { padding: 1rem !important; }
-        .section-card > .section-header { padding: 0.9rem 1rem !important; }
-        .bilty-hero .card-body { padding: 1.15rem !important; }
-        .bilty-hero h3 { font-size: 1.3rem !important; }
-    }
-</style>
 @endsection
 
 @section('script')

@@ -1,51 +1,5 @@
 @extends('admin.layouts.app')
 
-@section('style')
-<style>
-    /* Premium visual styles for Edit Salary Structure */
-    .edit-card-header {
-        border-bottom: 1px solid #f1f1f4;
-        background-color: transparent;
-    }
-    .live-summary-card {
-        border: none;
-        border-radius: 16px;
-        background: #f8f9fa;
-        border: 2px dashed #696cff;
-        position: sticky;
-        top: 24px;
-    }
-    .calculator-title {
-        font-size: 1.1rem;
-        font-weight: 700;
-        color: #696cff;
-    }
-    .calc-row {
-        display: flex;
-        justify-content: space-between;
-        padding: 10px 0;
-        border-bottom: 1px solid #eef0f2;
-    }
-    .calc-row:last-child {
-        border-bottom: none;
-    }
-    .net-payout-box {
-        background: #ffffff;
-        border-radius: 12px;
-        box-shadow: 0 4px 15px rgba(105, 108, 255, 0.08);
-        padding: 15px;
-        margin-top: 15px;
-        text-align: center;
-        border: 1px solid rgba(105, 108, 255, 0.15);
-    }
-    .input-group-text-custom {
-        background-color: rgba(105, 108, 255, 0.05);
-        color: #696cff;
-        font-weight: 600;
-    }
-</style>
-@endsection
-
 @section('content')
 <div class="container-fluid flex-grow-1 container-p-y">
     <!-- Breadcrumbs and Header -->

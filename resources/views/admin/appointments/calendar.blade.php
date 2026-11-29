@@ -2,17 +2,6 @@
 
 @section('style')
 <link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css" rel="stylesheet">
-<style>
-    #calendar { min-height: 600px; }
-    .fc-toolbar-title { font-size: 1.25rem !important; font-weight: 600; }
-    .fc-button-primary { background-color: #7367f0 !important; border-color: #7367f0 !important; }
-    .fc-button-primary:not(:disabled).fc-button-active, .fc-button-primary:not(:disabled):active { background-color: #5e50ee !important; border-color: #5e50ee !important; }
-    .fc-button-primary:hover { background-color: #5e50ee !important; border-color: #5e50ee !important; }
-    .fc-event { cursor: pointer; border-radius: 6px; padding: 2px 6px; font-size: 0.8rem; border: none; }
-    .fc-daygrid-event-dot { display: none; }
-    .fc-col-header-cell-cushion { font-weight: 600; text-decoration: none; }
-    .fc-daygrid-day-number { text-decoration: none; }
-</style>
 @endsection
 
 @section('content')
