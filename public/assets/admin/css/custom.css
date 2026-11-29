@@ -34,7 +34,12 @@ a:hover { color: var(--bs-link-hover-color) !important; }
 * { font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; }
 
 body { background: var(--bs-body-bg) !important; }
-.content-wrapper { background: var(--bs-body-bg) !important; }
+.content-wrapper {
+    background: var(--bs-body-bg) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: calc(100vh - 72px) !important;
+}
 .layout-page { background: var(--bs-body-bg) !important; }
 .layout-wrapper { background: var(--bs-body-bg) !important; }
 

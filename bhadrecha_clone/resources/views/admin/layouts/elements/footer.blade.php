@@ -1,8 +1,13 @@
 <footer class="content-footer footer erp-admin-footer" style="margin-top: auto;">
     <style>
         .erp-admin-footer {
-            background: transparent !important;
-            padding: 0.5rem 1.5rem 0.9rem !important;
+            background: linear-gradient(180deg, rgba(248, 250, 251, 0) 0%, rgba(248, 250, 251, 0.92) 35%, #F8FAFB 100%) !important;
+            padding: 0.45rem 1.5rem 0.6rem !important;
+            position: sticky;
+            bottom: 0;
+            z-index: 95;
+            margin-top: auto !important;
+            width: 100%;
         }
         .erp-footer-bar {
             background:

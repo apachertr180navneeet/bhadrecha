@@ -197,6 +197,78 @@
     box-shadow: 0 6px 18px rgba(253, 85, 35, 0.45);
     transform: translateY(-1px);
 }
+/* Sleek Soft-Tinted Action & Remove Buttons */
+.trip-form-wrap .btn-sm.btn-outline-success {
+    background: rgba(16, 185, 129, 0.1) !important;
+    border: 1px solid rgba(16, 185, 129, 0.3) !important;
+    color: #059669 !important;
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    padding: 0.38rem 0.85rem !important;
+    box-shadow: none !important;
+}
+.trip-form-wrap .btn-sm.btn-outline-success:hover {
+    background: #10B981 !important;
+    border-color: #10B981 !important;
+    color: #FFFFFF !important;
+}
+.trip-form-wrap .btn-sm.btn-outline-secondary {
+    background: #F8FAFC !important;
+    border: 1px solid #CBD5E1 !important;
+    color: #334155 !important;
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    padding: 0.38rem 0.85rem !important;
+    box-shadow: none !important;
+}
+.trip-form-wrap .btn-sm.btn-outline-secondary:hover {
+    background: #062E39 !important;
+    border-color: #062E39 !important;
+    color: #FFFFFF !important;
+}
+.trip-form-wrap .btn-sm.btn-outline-info {
+    background: rgba(14, 165, 233, 0.1) !important;
+    border: 1px solid rgba(14, 165, 233, 0.3) !important;
+    color: #0284C7 !important;
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    padding: 0.38rem 0.85rem !important;
+    box-shadow: none !important;
+}
+.trip-form-wrap .btn-sm.btn-outline-info:hover {
+    background: #0284C7 !important;
+    border-color: #0284C7 !important;
+    color: #FFFFFF !important;
+}
+.trip-form-wrap .btn-sm.btn-outline-primary {
+    background: linear-gradient(135deg, #062E39 0%, #0A4150 100%) !important;
+    border: 1px solid #062E39 !important;
+    color: #FFFFFF !important;
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    padding: 0.38rem 0.9rem !important;
+    box-shadow: 0 2px 8px rgba(6, 46, 57, 0.18) !important;
+}
+.trip-form-wrap .btn-sm.btn-outline-primary:hover {
+    background: linear-gradient(135deg, #FD5523 0%, #FF7043 100%) !important;
+    border-color: #FD5523 !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 12px rgba(253, 85, 35, 0.3) !important;
+}
+.trip-form-wrap .btn-sm.btn-outline-danger {
+    background: rgba(239, 68, 68, 0.09) !important;
+    border: 1px solid rgba(239, 68, 68, 0.25) !important;
+    color: #DC2626 !important;
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    padding: 0.36rem 0.85rem !important;
+    box-shadow: none !important;
+}
+.trip-form-wrap .btn-sm.btn-outline-danger:hover {
+    background: #EF4444 !important;
+    border-color: #EF4444 !important;
+    color: #FFFFFF !important;
+}
 @media (max-width: 767.98px) {
     .trip-create-hero { padding: 1rem; }
     .trip-form-wrap .card-body { padding: 1rem !important; }

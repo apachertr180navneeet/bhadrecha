@@ -1,11 +1,149 @@
 @extends('admin.layouts.app')
 
+@section('style')
+<style>
+    .trip-show-hero {
+        background:
+            radial-gradient(circle at 90% 18%, rgba(253, 85, 35, 0.24) 0%, transparent 42%),
+            linear-gradient(135deg, #041E25 0%, #062E39 58%, #0A4150 100%);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 13px;
+        padding: 1.15rem 1.4rem;
+        color: #ffffff;
+        box-shadow: 0 6px 22px rgba(4, 30, 37, 0.14);
+        margin-bottom: 1.25rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+    .trip-lr-pill {
+        background: linear-gradient(135deg, #FD5523 0%, #FF7043 100%);
+        color: #ffffff;
+        padding: 0.32rem 0.85rem;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        box-shadow: 0 3px 10px rgba(253, 85, 35, 0.3);
+    }
+    .trip-show-hero .breadcrumb-item,
+    .trip-show-hero .breadcrumb-item a {
+        color: #CBD5E1 !important;
+        text-decoration: none;
+        font-size: 0.78rem;
+    }
+    .trip-show-hero .breadcrumb-item a:hover { color: #FF8A65 !important; }
+    .trip-show-hero .breadcrumb-item.active { color: #FF8A65 !important; font-weight: 600; }
+    .btn-hero-glass {
+        height: 36px;
+        padding: 0 0.9rem;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        color: #FFFFFF !important;
+        font-size: 0.79rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        text-decoration: none !important;
+        transition: all 0.15s ease;
+    }
+    .btn-hero-glass:hover {
+        background: rgba(255, 255, 255, 0.18);
+        color: #FFFFFF !important;
+    }
+    .btn-hero-accent {
+        height: 36px;
+        padding: 0 0.95rem;
+        border-radius: 8px;
+        background: linear-gradient(135deg, #FD5523 0%, #FF7043 100%);
+        border: none;
+        color: #FFFFFF !important;
+        font-size: 0.79rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        text-decoration: none !important;
+        box-shadow: 0 3px 10px rgba(253, 85, 35, 0.32);
+        transition: all 0.15s ease;
+    }
+    .btn-hero-accent:hover {
+        box-shadow: 0 5px 14px rgba(253, 85, 35, 0.45);
+        transform: translateY(-1px);
+    }
+
+    .trip-show-wrap .card {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0 !important;
+        border-top: 3px solid #062E39 !important;
+        border-radius: 12px !important;
+        box-shadow: 0 2px 10px rgba(6, 46, 57, 0.04) !important;
+        overflow: hidden;
+    }
+    .trip-show-wrap .card-header {
+        background: linear-gradient(90deg, #F8FAFC 0%, #FFFFFF 100%) !important;
+        border-bottom: 1px solid #E2E8F0 !important;
+        padding: 0.8rem 1.2rem !important;
+    }
+    .trip-show-wrap .card-header h6 {
+        color: #062E39 !important;
+        font-size: 0.93rem;
+    }
+    .trip-show-wrap .card-header h6 i {
+        color: #FD5523 !important;
+    }
+    .trip-info-tile {
+        background: #F8FAFC;
+        border: 1px solid #F1F5F9;
+        border-radius: 8px;
+        padding: 0.45rem 0.7rem;
+    }
+    .trip-kpi-card {
+        background: #FFFFFF !important;
+        border: 1px solid #E2E8F0 !important;
+        border-bottom-width: 3px !important;
+        border-top: none !important;
+        border-radius: 11px !important;
+        padding: 0.75rem 0.9rem;
+        height: 100%;
+        box-shadow: 0 2px 8px rgba(6, 46, 57, 0.04) !important;
+    }
+    .trip-kpi-total {
+        background:
+            radial-gradient(circle at 90% 15%, rgba(253, 85, 35, 0.25) 0%, transparent 50%),
+            linear-gradient(135deg, #041E25 0%, #062E39 60%, #0A4150 100%) !important;
+        border-color: #062E39 !important;
+        border-bottom-color: #FD5523 !important;
+        color: #FFFFFF !important;
+    }
+    .trip-show-wrap .table thead th {
+        background: #F8FAFC !important;
+        color: #475569 !important;
+        font-size: 0.7rem !important;
+        font-weight: 800 !important;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        border-bottom: 1px solid #E2E8F0 !important;
+    }
+    .trip-show-wrap .table tbody td {
+        font-size: 0.8rem;
+        border-bottom: 1px solid #F1F5F9 !important;
+    }
+    @media (max-width: 767.98px) {
+        .trip-show-hero { padding: 1rem; }
+    }
+</style>
+@endsection
+
 @section('content')
-<div class="container-fluid flex-grow-1 container-p-y">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-3">
+<div class="container-fluid flex-grow-1 container-p-y trip-show-wrap">
+    <div class="trip-show-hero">
         <div>
-            <div class="d-flex align-items-center gap-2">
-                <h5 class="fw-bold mb-0">Trip Details</h5>
+            <div class="d-flex align-items-center gap-2 flex-wrap mb-2">
+                <span class="trip-lr-pill">LR #{{ $trip->builty->lr_no ?? $trip->id }}</span>
                 @php
                     $tripStatus = $trip->status ?? 'pending';
                     $statusBadges = [
@@ -14,30 +152,31 @@
                         'reject' => 'bg-label-danger'
                     ];
                 @endphp
-                <span class="badge {{ $statusBadges[$tripStatus] ?? 'bg-label-warning' }}">{{ ucfirst($tripStatus) }}</span>
+                <span class="badge {{ $statusBadges[$tripStatus] ?? 'bg-label-warning' }} fw-bold">{{ ucfirst($tripStatus) }}</span>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+                        <li class="breadcrumb-item"><a href="{{ route('admin.transport.trips.index') }}">Trips</a></li>
+                        <li class="breadcrumb-item active">LR #{{ $trip->builty->lr_no ?? $trip->id }}</li>
+                    </ol>
+                </nav>
             </div>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb breadcrumb-style1 mb-0 mt-1">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
-                    <li class="breadcrumb-item"><a href="{{ route('admin.transport.trips.index') }}">Trip Details</a></li>
-                    <li class="breadcrumb-item active">LR #{{ $trip->builty->lr_no ?? $trip->id }}</li>
-                </ol>
-            </nav>
+            <h4 class="fw-bold text-white mb-0" style="font-size: 1.3rem;">Trip Details</h4>
         </div>
-        <div class="d-flex gap-2">
-            <a href="{{ route('admin.transport.trips.index') }}" class="btn btn-outline-secondary">
-                <i class="bx bx-arrow-back me-1"></i> Back to Trips
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="{{ route('admin.transport.trips.index') }}" class="btn-hero-glass">
+                <i class="bx bx-arrow-back"></i> Back to Trips
             </a>
             @canany(['view bulties', 'view trips', 'view trip details'])
             @if($trip->builty)
-            <a href="{{ route('admin.transport.bulties.show', $trip->builty->id) }}" class="btn btn-outline-primary">
-                <i class="bx bx-receipt me-1"></i> View Bilty
+            <a href="{{ route('admin.transport.bulties.show', $trip->builty->id) }}" class="btn-hero-glass">
+                <i class="bx bx-receipt"></i> View Bilty
             </a>
             @endif
             @endcanany
             @canany(['edit trips', 'edit trip details'])
-            <a href="{{ route('admin.transport.trips.edit', $trip->id) }}" class="btn btn-warning">
-                <i class="bx bx-edit me-1"></i> Edit Trip
+            <a href="{{ route('admin.transport.trips.edit', $trip->id) }}" class="btn-hero-accent">
+                <i class="bx bx-edit"></i> Edit Trip
             </a>
             @endcanany
         </div>
@@ -45,98 +184,88 @@
 
     <!-- Bilty Information Card -->
     <div class="card shadow-sm border-0 mb-4">
-        <div class="card-header bg-light py-2">
-            <h6 class="fw-bold mb-0 text-primary"><i class="bx bx-info-circle me-1"></i> Bilty & Vehicle Information</h6>
+        <div class="card-header">
+            <h6 class="fw-bold mb-0"><i class="bx bx-info-circle me-1"></i> Bilty &amp; Vehicle Information</h6>
         </div>
         <div class="card-body pt-3">
             <div class="row g-3">
                 <div class="col-md-3 col-6">
                     <label class="form-label small text-muted text-uppercase mb-1">LR Number</label>
-                    <p class="fw-bold fs-6 mb-0 text-dark">{{ $trip->builty->lr_no ?? '-' }}</p>
+                    <p class="fw-bold mb-0 text-dark trip-info-tile">{{ $trip->builty->lr_no ?? '-' }}</p>
                 </div>
                 <div class="col-md-3 col-6">
                     <label class="form-label small text-muted text-uppercase mb-1">LR Date</label>
-                    <p class="fw-semibold mb-0">{{ $trip->builty && $trip->builty->lr_date ? date('d M Y', strtotime($trip->builty->lr_date)) : '-' }}</p>
+                    <p class="fw-semibold mb-0 trip-info-tile">{{ $trip->builty && $trip->builty->lr_date ? date('d M Y', strtotime($trip->builty->lr_date)) : '-' }}</p>
                 </div>
                 <div class="col-md-3 col-6">
                     <label class="form-label small text-muted text-uppercase mb-1">Vehicle Number</label>
-                    <p class="fw-bold mb-0 text-primary">{{ $trip->builty->vehicle->vehicle_number ?? ($trip->vehicle->vehicle_number ?? '-') }}</p>
+                    <p class="fw-bold mb-0 trip-info-tile" style="color: #062E39;">{{ $trip->builty->vehicle->vehicle_number ?? ($trip->vehicle->vehicle_number ?? '-') }}</p>
                 </div>
                 <div class="col-md-3 col-6">
                     <label class="form-label small text-muted text-uppercase mb-1">Driver</label>
-                    <p class="fw-semibold mb-0">{{ $trip->builty->driver->name ?? '-' }} {{ $trip->builty && $trip->builty->driver && $trip->builty->driver->phone ? '('.$trip->builty->driver->phone.')' : '' }}</p>
+                    <p class="fw-semibold mb-0 trip-info-tile">{{ $trip->builty->driver->name ?? '-' }} {{ $trip->builty && $trip->builty->driver && $trip->builty->driver->phone ? '('.$trip->builty->driver->phone.')' : '' }}</p>
                 </div>
                 <div class="col-md-3 col-6">
                     <label class="form-label small text-muted text-uppercase mb-1">Consignor</label>
-                    <p class="fw-semibold mb-0">{{ $trip->builty->consignor->name ?? '-' }}</p>
+                    <p class="fw-semibold mb-0 trip-info-tile">{{ $trip->builty->consignor->name ?? '-' }}</p>
                 </div>
                 <div class="col-md-3 col-6">
                     <label class="form-label small text-muted text-uppercase mb-1">Consignee</label>
-                    <p class="fw-semibold mb-0">{{ $trip->builty->consignee->name ?? '-' }}</p>
+                    <p class="fw-semibold mb-0 trip-info-tile">{{ $trip->builty->consignee->name ?? '-' }}</p>
                 </div>
                 <div class="col-md-3 col-6">
                     <label class="form-label small text-muted text-uppercase mb-1">Route (From &rarr; To)</label>
-                    <p class="fw-semibold mb-0">{{ $trip->builty->originCity->name ?? '-' }} &rarr; {{ $trip->builty->destinationCity->name ?? '-' }}</p>
+                    <p class="fw-semibold mb-0 trip-info-tile">{{ $trip->builty->originCity->name ?? '-' }} <i class="bx bx-right-arrow-alt" style="color: #FD5523;"></i> {{ $trip->builty->destinationCity->name ?? '-' }}</p>
                 </div>
                 <div class="col-md-3 col-6">
                     <label class="form-label small text-muted text-uppercase mb-1">Branch / Company</label>
-                    <p class="fw-semibold mb-0">{{ $trip->builty->branch->name ?? ($trip->builty->company->name ?? '-') }}</p>
+                    <p class="fw-semibold mb-0 trip-info-tile">{{ $trip->builty->branch->name ?? ($trip->builty->company->name ?? '-') }}</p>
                 </div>
                 <div class="col-md-3 col-6">
                     <label class="form-label small text-muted text-uppercase mb-1">Total Freight Amount</label>
-                    <p class="fw-bold text-success mb-0">₹ {{ number_format($trip->builty->total_amount ?? 0, 2) }}</p>
+                    <p class="fw-bold text-success mb-0 trip-info-tile">₹ {{ number_format($trip->builty->total_amount ?? 0, 2) }}</p>
                 </div>
                 <div class="col-md-3 col-6">
                     <label class="form-label small text-muted text-uppercase mb-1">Advance Amount</label>
-                    <p class="fw-bold text-info mb-0">₹ {{ number_format($trip->builty->advance_amount ?? 0, 2) }}</p>
+                    <p class="fw-bold mb-0 trip-info-tile" style="color: #0284C7;">₹ {{ number_format($trip->builty->advance_amount ?? 0, 2) }}</p>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Financial KPI Summary Cards -->
-    <div class="row g-3 mb-4">
-        <div class="col-md-2 col-6">
-            <div class="card bg-label-info border-0 shadow-sm h-100">
-                <div class="card-body py-2 px-3">
-                    <div class="small fw-semibold text-uppercase text-muted">FastTag</div>
-                    <h5 class="fw-bold text-info mb-0">₹ {{ number_format($trip->fasttag_total_amount ?? 0, 2) }}</h5>
-                </div>
+    <div class="row g-2 g-md-3 mb-4">
+        <div class="col-lg-2 col-sm-4 col-6">
+            <div class="trip-kpi-card" style="border-bottom-color: #0284C7 !important;">
+                <div class="small fw-bold text-uppercase text-muted" style="font-size: 0.68rem;">FastTag</div>
+                <h5 class="fw-bold mb-0 mt-1" style="color: #0284C7;">₹ {{ number_format($trip->fasttag_total_amount ?? 0, 2) }}</h5>
             </div>
         </div>
-        <div class="col-md-2 col-6">
-            <div class="card bg-label-primary border-0 shadow-sm h-100">
-                <div class="card-body py-2 px-3">
-                    <div class="small fw-semibold text-uppercase text-muted">Fuel Amount</div>
-                    <h5 class="fw-bold text-primary mb-0">₹ {{ number_format($trip->fuel_amount ?? 0, 2) }}</h5>
-                </div>
+        <div class="col-lg-2 col-sm-4 col-6">
+            <div class="trip-kpi-card" style="border-bottom-color: #FD5523 !important;">
+                <div class="small fw-bold text-uppercase text-muted" style="font-size: 0.68rem;">Fuel Amount</div>
+                <h5 class="fw-bold mb-0 mt-1" style="color: #FD5523;">₹ {{ number_format($trip->fuel_amount ?? 0, 2) }}</h5>
             </div>
         </div>
-        <div class="col-md-2 col-6">
-            <div class="card bg-label-warning border-0 shadow-sm h-100">
-                <div class="card-body py-2 px-3">
-                    <div class="small fw-semibold text-uppercase text-muted">AdBlue Amount</div>
-                    <h5 class="fw-bold text-warning mb-0">₹ {{ number_format($trip->adblue_total_amount ?? 0, 2) }}</h5>
-                </div>
+        <div class="col-lg-2 col-sm-4 col-6">
+            <div class="trip-kpi-card" style="border-bottom-color: #F59E0B !important;">
+                <div class="small fw-bold text-uppercase text-muted" style="font-size: 0.68rem;">AdBlue Amount</div>
+                <h5 class="fw-bold text-warning mb-0 mt-1">₹ {{ number_format($trip->adblue_total_amount ?? 0, 2) }}</h5>
             </div>
         </div>
-        <div class="col-md-2 col-6">
-            <div class="card bg-label-secondary border-0 shadow-sm h-100">
-                <div class="card-body py-2 px-3">
-                    <div class="small fw-semibold text-uppercase text-muted">Other Expenses</div>
-                    <h5 class="fw-bold text-secondary mb-0">₹ {{ number_format($trip->other_amount ?? 0, 2) }}</h5>
-                </div>
+        <div class="col-lg-2 col-sm-4 col-6">
+            <div class="trip-kpi-card" style="border-bottom-color: #64748B !important;">
+                <div class="small fw-bold text-uppercase text-muted" style="font-size: 0.68rem;">Other Expenses</div>
+                <h5 class="fw-bold text-secondary mb-0 mt-1">₹ {{ number_format($trip->other_amount ?? 0, 2) }}</h5>
             </div>
         </div>
-        <div class="col-md-2 col-6">
-            <div class="card bg-label-dark border-0 shadow-sm h-100">
-                <div class="card-body py-2 px-3">
-                    <div class="small fw-semibold text-uppercase text-muted">Trip Advance</div>
-                    <h5 class="fw-bold text-dark mb-0">₹ {{ number_format($trip->advance_total_amount ?? 0, 2) }}</h5>
-                </div>
+        <div class="col-lg-2 col-sm-4 col-6">
+            <div class="trip-kpi-card" style="border-bottom-color: #10B981 !important;">
+                <div class="small fw-bold text-uppercase text-muted" style="font-size: 0.68rem;">Trip Advance</div>
+                <h5 class="fw-bold text-success mb-0 mt-1">₹ {{ number_format($trip->advance_total_amount ?? 0, 2) }}</h5>
             </div>
         </div>
-        <div class="col-md-2 col-6">
+        <div class="col-lg-2 col-sm-4 col-6">
             @php
                 $totalTripExpense = floatval($trip->fasttag_total_amount ?? 0)
                     + floatval($trip->fuel_amount ?? 0)
@@ -144,11 +273,9 @@
                     + floatval($trip->other_amount ?? 0)
                     + floatval($trip->advance_total_amount ?? 0);
             @endphp
-            <div class="card bg-label-danger border-0 shadow-sm h-100">
-                <div class="card-body py-2 px-3">
-                    <div class="small fw-semibold text-uppercase text-muted">Total Expenses</div>
-                    <h5 class="fw-bold text-danger mb-0">₹ {{ number_format($totalTripExpense, 2) }}</h5>
-                </div>
+            <div class="trip-kpi-card trip-kpi-total">
+                <div class="small fw-bold text-uppercase" style="font-size: 0.68rem; color: #CBD5E1;">Total Expenses</div>
+                <h5 class="fw-bold text-white mb-0 mt-1">₹ {{ number_format($totalTripExpense, 2) }}</h5>
             </div>
         </div>
     </div>
