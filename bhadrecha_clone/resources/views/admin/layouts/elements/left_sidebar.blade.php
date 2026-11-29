@@ -1,12 +1,12 @@
 <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
-    <div class="app-brand demo">
-        <a href="{{ route('admin.dashboard') }}" class="app-brand-link">
-            <span class="app-brand-logo demo">
-                <img src="{{ asset('assets/admin/img/logo5.png') }}" alt="Logo" style="height: 32px; width: auto;">
+    <div class="app-brand demo d-flex align-items-center justify-content-center position-relative">
+        <a href="{{ route('admin.dashboard') }}" class="app-brand-link d-flex align-items-center justify-content-center w-100">
+            <span class="app-brand-logo demo d-flex align-items-center justify-content-center">
+                <img src="{{ asset('assets/admin/img/bhadrecha-logo-dark.svg') }}" alt="{{ config('app.name') }}" style="height: 46px; width: auto; max-width: 100%; display: block; margin: 0 auto;">
             </span>
         </a>
 
-        <a href="javascript:void(0);" class="menu-close-btn d-xl-none">
+        <a href="javascript:void(0);" class="menu-close-btn d-xl-none text-white position-absolute end-0 me-3">
             <i class="bx bx-x bx-sm"></i>
         </a>
     </div>
@@ -15,28 +15,56 @@
 
     <style>
         .sidebar-search-wrapper {
-            padding: 0.5rem 0.85rem;
+            padding: 0.45rem 0.75rem 0.55rem;
             position: sticky;
             top: 0;
             z-index: 10;
-            background-color: inherit;
+            background: transparent;
         }
         .sidebar-search-box {
-            background-color: rgba(67, 89, 113, 0.04);
-            border: 1px solid rgba(67, 89, 113, 0.15);
-            border-radius: 0.375rem;
-            transition: all 0.2s ease-in-out;
+            background-color: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.13);
+            border-radius: 7px;
+            transition: all 0.15s ease;
             display: flex;
             align-items: center;
+            padding: 0 0.65rem;
+            height: 34px;
+            gap: 0.45rem;
         }
         .sidebar-search-box:focus-within {
-            border-color: #696cff;
-            box-shadow: 0 0 0 0.15rem rgba(105, 108, 255, 0.15);
-            background-color: #ffffff;
+            border-color: #FD5523;
+            box-shadow: 0 0 0 3px rgba(253, 85, 35, 0.18);
+            background-color: rgba(255, 255, 255, 0.11);
+        }
+        .sidebar-search-box i {
+            color: #94A3B8;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+        .sidebar-search-box:focus-within i.bx-search {
+            color: #FF784E;
+        }
+        .sidebar-search-box input {
+            border: none !important;
+            outline: none !important;
+            box-shadow: none !important;
+            background: transparent !important;
+            width: 100%;
+            font-size: 0.8rem;
+            color: #F8FAFC;
+            padding: 0;
+            height: 100%;
         }
         .sidebar-search-box input::placeholder {
-            color: #a1acb8;
-            font-size: 0.82rem;
+            color: #94A3B8;
+            font-size: 0.79rem;
+        }
+        #menu-search-clear {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            color: #CBD5E1;
         }
         #menu-search-no-results {
             display: none;
@@ -44,13 +72,11 @@
     </style>
 
     <div class="sidebar-search-wrapper">
-        <div class="input-group input-group-merge sidebar-search-box">
-            <span class="input-group-text border-0 bg-transparent ps-2 pe-1 py-1" id="menu-search-addon">
-                <i class="bx bx-search text-muted" style="font-size: 1.1rem;"></i>
-            </span>
-            <input type="text" id="menu-search-input" class="form-control border-0 bg-transparent ps-1 pe-1 py-1 shadow-none" placeholder="Search menu items..." aria-label="Search menu items..." style="font-size: 0.83rem; height: 34px;">
-            <span class="input-group-text border-0 bg-transparent pe-2 ps-1 py-1 d-none" id="menu-search-clear" style="cursor: pointer;">
-                <i class="bx bx-x text-muted" style="font-size: 1.1rem;"></i>
+        <div class="sidebar-search-box">
+            <i class="bx bx-search" id="menu-search-addon"></i>
+            <input type="text" id="menu-search-input" placeholder="Quick search menu..." aria-label="Search menu items...">
+            <span class="d-none" id="menu-search-clear" title="Clear search">
+                <i class="bx bx-x"></i>
             </span>
         </div>
     </div>
@@ -196,7 +222,7 @@
 
 
 
-        <!-- @canany(['view driver salary', 'view driver advances', 'generate driver salary slips', 'view driver salary
+        @canany(['view driver salary', 'view driver advances', 'generate driver salary slips', 'view driver salary
             slips'])
             <li class="menu-divider"></li>
             <li class="menu-header small text-uppercase">
@@ -386,7 +412,7 @@
                     @endcan
                 </ul>
             </li>
-        @endcanany -->
+        @endcanany
 
         @canany(['view expenses', 'view expense categories'])
             <li class="menu-divider"></li>
@@ -775,7 +801,7 @@
             </li>
         @endcanany
 
-        <!-- @canany(['view users', 'view roles', 'view permissions'])
+        @canany(['view users', 'view roles', 'view permissions'])
             <li class="menu-divider"></li>
             <li class="menu-header small text-uppercase">
                 <span class="menu-header-text">Access Control</span>
@@ -807,10 +833,9 @@
                     <div data-i18n="Permissions">Permissions</div>
                 </a>
             </li>
-        @endcan -->
+        @endcan
 
-        <!-- Document Management Section (Hidden) -->
-        {{--
+        <!-- Document Management Section -->
         @canany(['view documents', 'upload documents', 'manage categories', 'manage folders', 'view document reports', 'view activity', 'manage document trash'])
             <li class="menu-divider"></li>
             <li class="menu-header small text-uppercase">
@@ -885,10 +910,9 @@
                 </li>
             @endcan
         @endcanany
-        --}}
 
 
-        <!-- @canany(['view activity logs', 'manage settings'])
+        @canany(['view activity logs', 'manage settings', 'manage database backup', 'manage mail configuration'])
             <li class="menu-divider"></li>
             <li class="menu-header small text-uppercase">
                 <span class="menu-header-text">System</span>
@@ -911,23 +935,25 @@
                     <div data-i18n="Settings">Settings</div>
                 </a>
             </li>
-        @endcan -->
+        @endcan
 
-        @if(auth()->user()->isSuperAdmin())
+        @can('manage database backup')
             <li class="menu-item {{ request()->is('admin/database-backup*') ? 'active' : '' }}">
                 <a href="{{ route('admin.database-backup') }}" class="menu-link">
                     <i class="menu-icon tf-icons bx bx-data"></i>
                     <div data-i18n="Database Backup">Database Backup</div>
                 </a>
             </li>
-        @endif
+        @endcan
 
-        <li class="menu-item {{ request()->is('admin/mail-configuration*') ? 'active' : '' }}">
-            <a href="{{ route('admin.mail-configuration.index') }}" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-envelope"></i>
-                <div data-i18n="Mail Configuration">Mail Configuration</div>
-            </a>
-        </li>
+        @can('manage mail configuration')
+            <li class="menu-item {{ request()->is('admin/mail-configuration*') ? 'active' : '' }}">
+                <a href="{{ route('admin.mail-configuration.index') }}" class="menu-link">
+                    <i class="menu-icon tf-icons bx bx-envelope"></i>
+                    <div data-i18n="Mail Configuration">Mail Configuration</div>
+                </a>
+            </li>
+        @endcan
 
     </ul>
 </aside>
