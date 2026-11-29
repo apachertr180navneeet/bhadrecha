@@ -82,20 +82,24 @@
         <!-- Selected LRs Table -->
         <div class="col-lg-8 col-md-12">
             <div class="fuel-tabs-card mb-3 hide-on-print">
-                <div class="billing-card-subheader d-flex justify-content-between align-items-center">
-                    <h6 class="mb-0 fw-bold erp-pump-name"><i class="bx bx-list-check me-1"></i> Selected LRs ({{ $bulties->count() }})</h6>
+                <div class="billing-card-subheader d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <h6 class="mb-0 fw-bold erp-pump-name"><i class="bx bx-list-check me-1"></i> Selected LRs ({{ $bulties->count() }})</h6>
+                        @if($bulties->count() > 0 && $bulties->first()->consignor)
+                            <span class="badge bg-label-secondary">{{ $bulties->first()->consignor->name }}</span>
+                        @endif
+                    </div>
                     <span class="badge bg-label-info">{{ $bulties->count() }} Item{{ $bulties->count() > 1 ? 's' : '' }}</span>
                 </div>
                 <div class="card-body p-0">
                     <div class="fuel-table-wrap">
-                        <table class="table table-hover align-middle fuel-table billing-table mb-0">
+                        <table class="table table-hover align-middle fuel-table billing-create-table mb-0">
                             <thead>
                                 <tr>
                                     <th>LR No</th>
                                     <th>Date</th>
-                                    <th>Consignor</th>
-                                    <th>Consignee</th>
-                                    <th>From → To</th>
+                                    <th>Consignor / Consignee</th>
+                                    <th>Route</th>
                                     <th class="text-end">Freight (₹)</th>
                                     <th class="text-end">Damage (₹)</th>
                                     <th class="text-end">Shortage (₹)</th>
@@ -107,10 +111,14 @@
                             <tbody>
                                 @foreach($bulties as $bulty)
                                 <tr data-bulty-id="{{ $bulty->id }}" data-original-gst="{{ $bulty->gst_amount }}" data-original-total="{{ $bulty->total_amount }}" data-freight="{{ $bulty->freight_charges }}" data-other="{{ $bulty->other_charges }}" data-damage="{{ $bulty->damage_amount ?? 0 }}" data-shortage="{{ $bulty->shortage_amount ?? 0 }}">
-                                    <td class="fw-bold erp-pump-name">{{ $bulty->lr_no }}</td>
+                                    <td class="text-nowrap"><span class="billing-lr-pill">{{ $bulty->lr_no }}</span></td>
                                     <td class="text-nowrap">{{ $bulty->lr_date->format('d M Y') }}</td>
-                                    <td class="billing-party-cell" title="{{ $bulty->consignor->name ?? '-' }}">{{ $bulty->consignor->name ?? '-' }}</td>
-                                    <td class="billing-party-cell" title="{{ $bulty->consignee->name ?? '-' }}">{{ $bulty->consignee->name ?? '-' }}</td>
+                                    <td>
+                                        <div class="billing-parties-stack">
+                                            <div class="party-top" title="{{ $bulty->consignor->name ?? '-' }}">{{ $bulty->consignor->name ?? '-' }}</div>
+                                            <div class="party-sub" title="{{ $bulty->consignee->name ?? '-' }}">To: {{ $bulty->consignee->name ?? '-' }}</div>
+                                        </div>
+                                    </td>
                                     <td class="text-nowrap">
                                         {{ $bulty->originCity->name ?? '-' }}
                                         <span class="billing-route-arrow"><i class="bx bx-chevron-right bx-xs"></i></span>
@@ -130,7 +138,7 @@
                             </tbody>
                             <tfoot class="billing-tfoot">
                                 <tr>
-                                    <th colspan="5" class="text-end">Total:</th>
+                                    <th colspan="4" class="text-end">Total:</th>
                                     <th class="text-end" id="sum-selected-freight">{{ number_format($totals['freight'], 2) }}</th>
                                     <th class="text-end" id="sum-selected-damage">{{ number_format($totals['damage'] ?? 0, 2) }}</th>
                                     <th class="text-end" id="sum-selected-shortage">{{ number_format($totals['shortage'] ?? 0, 2) }}</th>
@@ -145,9 +153,9 @@
             </div>
 
             <!-- Live Invoice Print Preview Card -->
-            <div class="card mb-4 d-none" id="invoice-preview-card">
-                <div class="card-header bg-light d-flex justify-content-between align-items-center py-2">
-                    <h6 class="mb-0 fw-bold text-dark"><i class="bx bx-printer me-1"></i> Live Invoice Print Preview</h6>
+            <div class="fuel-tabs-card mb-4 d-none" id="invoice-preview-card">
+                <div class="billing-card-subheader d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0 fw-bold erp-pump-name d-flex align-items-center gap-2"><span class="billing-preview-dot"></span><i class="bx bx-printer"></i> Live Invoice Print Preview</h6>
                     <span class="badge bg-label-info">Dynamic Layout Format</span>
                 </div>
                 <div class="card-body p-4" style="background: #fff; color: #000; font-family: Arial, Helvetica, sans-serif; font-size: 11px; line-height: 1.4;">
@@ -294,9 +302,9 @@
             </div>
 
             <!-- NATHDWARA Print Preview Card -->
-            <div class="card mb-4 d-none" id="nathdwara-preview-card">
-                <div class="card-header bg-light d-flex justify-content-between align-items-center py-2">
-                    <h6 class="mb-0 fw-bold text-dark"><i class="bx bx-printer me-1"></i> Live Invoice Print Preview</h6>
+            <div class="fuel-tabs-card mb-4 d-none" id="nathdwara-preview-card">
+                <div class="billing-card-subheader d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0 fw-bold erp-pump-name d-flex align-items-center gap-2"><span class="billing-preview-dot"></span><i class="bx bx-printer"></i> Live Invoice Print Preview</h6>
                     <span class="badge bg-label-success">Nathdwara Format</span>
                 </div>
                 <div class="card-body p-4" style="background: #fff; color: #000; font-family: 'Times New Roman', Times, serif; font-size: 12px; line-height: 1.4;">
@@ -699,60 +707,70 @@
                             </div>
                         </div>
 
-                        <!-- Section: Vendor & EPOD Details -->
+                        <!-- Section: Vendor & EPOD Details (Collapsible) -->
                         <div class="billing-panel-box-white">
-                            <div class="billing-sec-title mb-2"><i class="bx bx-store me-1"></i>Vendor & EPOD Details</div>
-                            <div class="row g-2 mb-2">
-                                <div class="col-6">
-                                    <label class="form-label small fw-semibold mb-1">State Vendor Code</label>
-                                    <input type="text" name="state_vendor_code" class="form-control form-control-sm" id="state-vendor-code-input" placeholder="State Vendor Code">
+                            <button type="button" class="billing-collapse-btn" data-bs-toggle="collapse" data-bs-target="#collapseVendorEpod" aria-expanded="false" aria-controls="collapseVendorEpod">
+                                <span class="billing-sec-title"><i class="bx bx-store me-1"></i>Vendor &amp; EPOD Details <span class="text-muted fw-normal">(Optional)</span></span>
+                                <i class="bx bx-chevron-down fs-5"></i>
+                            </button>
+                            <div class="collapse mt-2" id="collapseVendorEpod">
+                                <div class="row g-2 mb-2">
+                                    <div class="col-6">
+                                        <label class="form-label small fw-semibold mb-1">State Vendor Code</label>
+                                        <input type="text" name="state_vendor_code" class="form-control form-control-sm" id="state-vendor-code-input" placeholder="State Vendor Code">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small fw-semibold mb-1">Vendor Code</label>
+                                        <input type="text" name="vendor_code" class="form-control form-control-sm" id="vendor-code-input" placeholder="Vendor Code">
+                                    </div>
                                 </div>
-                                <div class="col-6">
-                                    <label class="form-label small fw-semibold mb-1">Vendor Code</label>
-                                    <input type="text" name="vendor_code" class="form-control form-control-sm" id="vendor-code-input" placeholder="Vendor Code">
-                                </div>
-                            </div>
-                            <div class="row g-2">
-                                <div class="col-6">
-                                    <label class="form-label small fw-semibold mb-1">Vendor Name</label>
-                                    <input type="text" name="vendor_name" class="form-control form-control-sm" id="vendor-name-input" placeholder="Vendor Name">
-                                </div>
-                                <div class="col-6">
-                                    <label class="form-label small fw-semibold mb-1">EPOD Status</label>
-                                    <select name="epod_status" class="form-select form-select-sm" id="epod-status-input">
-                                        <option value="N">N</option>
-                                        <option value="Y">Y</option>
-                                        <option value="Pending">Pending</option>
-                                        <option value="Completed">Completed</option>
-                                    </select>
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <label class="form-label small fw-semibold mb-1">Vendor Name</label>
+                                        <input type="text" name="vendor_name" class="form-control form-control-sm" id="vendor-name-input" placeholder="Vendor Name">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small fw-semibold mb-1">EPOD Status</label>
+                                        <select name="epod_status" class="form-select form-select-sm" id="epod-status-input">
+                                            <option value="N">N</option>
+                                            <option value="Y">Y</option>
+                                            <option value="Pending">Pending</option>
+                                            <option value="Completed">Completed</option>
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Section: Optional Details -->
+                        <!-- Section: Optional Details (Collapsible) -->
                         <div class="billing-panel-box-white">
-                            <div class="billing-sec-title mb-2"><i class="bx bx-map me-1"></i>Billing & Taxes (Optional)</div>
-                            <div class="mb-2">
-                                <label class="form-label small fw-semibold mb-1">Billing Address</label>
-                                @php
-                                    $defaultAddress = $bulties->count() > 0 && $bulties->first()->consignor ? ($bulties->first()->consignor->name . "\n" . $bulties->first()->consignor->address) : '';
-                                @endphp
-                                <textarea name="billing_address" class="form-control form-control-sm" rows="2" placeholder="Custom billing address">{{ $defaultAddress }}</textarea>
-                            </div>
-                            <div class="row g-2">
-                                <div class="col-6">
-                                    <label class="form-label small fw-semibold mb-1">Place of Supply</label>
+                            <button type="button" class="billing-collapse-btn" data-bs-toggle="collapse" data-bs-target="#collapseBillingTaxes" aria-expanded="false" aria-controls="collapseBillingTaxes">
+                                <span class="billing-sec-title"><i class="bx bx-map me-1"></i>Billing &amp; Taxes <span class="text-muted fw-normal">(Optional)</span></span>
+                                <i class="bx bx-chevron-down fs-5"></i>
+                            </button>
+                            <div class="collapse mt-2" id="collapseBillingTaxes">
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold mb-1">Billing Address</label>
                                     @php
-                                        $defaultPlaceOfSupply = $bulties->count() > 0 && $bulties->first()->destinationCity ? $bulties->first()->destinationCity->state : 'RAJASTHAN';
+                                        $defaultAddress = $bulties->count() > 0 && $bulties->first()->consignor ? ($bulties->first()->consignor->name . "\n" . $bulties->first()->consignor->address) : '';
                                     @endphp
-                                    <input type="text" name="custom_place_of_supply" id="place-of-supply-input" class="form-control form-control-sm" placeholder="Place of Supply" value="{{ $defaultPlaceOfSupply }}">
+                                    <textarea name="billing_address" class="form-control form-control-sm" rows="2" placeholder="Custom billing address">{{ $defaultAddress }}</textarea>
                                 </div>
-                                <div class="col-6">
-                                    <label class="form-label small fw-semibold mb-1">HSN/SAC Code</label>
-                                    @php
-                                        $defaultHsn = $bulties->count() > 0 && $bulties->first()->company ? $bulties->first()->company->hsn_code : '996511';
-                                    @endphp
-                                    <input type="text" name="custom_hsn_code" class="form-control form-control-sm" placeholder="HSN Code" value="{{ $defaultHsn }}">
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <label class="form-label small fw-semibold mb-1">Place of Supply</label>
+                                        @php
+                                            $defaultPlaceOfSupply = $bulties->count() > 0 && $bulties->first()->destinationCity ? $bulties->first()->destinationCity->state : 'RAJASTHAN';
+                                        @endphp
+                                        <input type="text" name="custom_place_of_supply" id="place-of-supply-input" class="form-control form-control-sm" placeholder="Place of Supply" value="{{ $defaultPlaceOfSupply }}">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small fw-semibold mb-1">HSN/SAC Code</label>
+                                        @php
+                                            $defaultHsn = $bulties->count() > 0 && $bulties->first()->company ? $bulties->first()->company->hsn_code : '996511';
+                                        @endphp
+                                        <input type="text" name="custom_hsn_code" class="form-control form-control-sm" placeholder="HSN Code" value="{{ $defaultHsn }}">
+                                    </div>
                                 </div>
                             </div>
                         </div>

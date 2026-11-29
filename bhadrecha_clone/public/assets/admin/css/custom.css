@@ -7451,6 +7451,9 @@ body { background: var(--bs-body-bg) !important; }
     padding: 0.85rem 1.1rem;
     color: #FFFFFF;
 }
+.billing-panel-header .card-title {
+    color: #FFFFFF !important;
+}
 .billing-panel-count {
     background: rgba(253, 85, 35, 0.2);
     border: 1px solid rgba(253, 85, 35, 0.45);
@@ -7561,4 +7564,70 @@ body { background: var(--bs-body-bg) !important; }
     font-size: 1.08rem !important;
     font-weight: 800 !important;
     font-variant-numeric: tabular-nums;
+}
+
+/* --- Billing Create Collapsible Sections & Live Preview Badge --- */
+.billing-collapse-btn {
+    width: 100%;
+    background: transparent;
+    border: none;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    text-align: left;
+}
+.billing-collapse-btn .bx-chevron-down {
+    transition: transform 0.2s ease;
+    color: #64748B;
+}
+.billing-collapse-btn[aria-expanded="true"] .bx-chevron-down {
+    transform: rotate(180deg);
+    color: #FD5523;
+}
+.billing-preview-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10B981;
+    display: inline-block;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+}
+
+/* --- Selected LRs Compact Table --- */
+.billing-create-table thead th,
+.billing-create-table tbody td,
+.billing-create-table tfoot th {
+    padding: 0.52rem 0.5rem !important;
+    font-size: 0.77rem;
+}
+.billing-lr-pill {
+    display: inline-block;
+    background: rgba(6, 46, 57, 0.08);
+    color: #041E25;
+    border: 1px solid rgba(6, 46, 57, 0.16);
+    border-radius: 6px;
+    padding: 0.16rem 0.45rem;
+    font-weight: 700;
+    font-size: 0.75rem;
+    white-space: nowrap;
+}
+.billing-parties-stack {
+    max-width: 195px;
+    line-height: 1.25;
+}
+.billing-parties-stack .party-top {
+    font-weight: 600;
+    color: #0F172A;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.billing-parties-stack .party-sub {
+    font-size: 0.7rem;
+    color: #64748B;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }

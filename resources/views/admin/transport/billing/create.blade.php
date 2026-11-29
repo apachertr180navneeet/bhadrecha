@@ -93,14 +93,13 @@
                 </div>
                 <div class="card-body p-0">
                     <div class="fuel-table-wrap">
-                        <table class="table table-hover align-middle fuel-table billing-table mb-0">
+                        <table class="table table-hover align-middle fuel-table billing-create-table mb-0">
                             <thead>
                                 <tr>
                                     <th>LR No</th>
                                     <th>Date</th>
-                                    <th>Consignor</th>
-                                    <th>Consignee</th>
-                                    <th>From → To</th>
+                                    <th>Consignor / Consignee</th>
+                                    <th>Route</th>
                                     <th class="text-end">Freight (₹)</th>
                                     <th class="text-end">Damage (₹)</th>
                                     <th class="text-end">Shortage (₹)</th>
@@ -112,10 +111,14 @@
                             <tbody>
                                 @foreach($bulties as $bulty)
                                 <tr data-bulty-id="{{ $bulty->id }}" data-original-gst="{{ $bulty->gst_amount }}" data-original-total="{{ $bulty->total_amount }}" data-freight="{{ $bulty->freight_charges }}" data-other="{{ $bulty->other_charges }}" data-damage="{{ $bulty->damage_amount ?? 0 }}" data-shortage="{{ $bulty->shortage_amount ?? 0 }}">
-                                    <td class="fw-bold erp-pump-name">{{ $bulty->lr_no }}</td>
+                                    <td class="text-nowrap"><span class="billing-lr-pill">{{ $bulty->lr_no }}</span></td>
                                     <td class="text-nowrap">{{ $bulty->lr_date->format('d M Y') }}</td>
-                                    <td class="billing-party-cell" title="{{ $bulty->consignor->name ?? '-' }}">{{ $bulty->consignor->name ?? '-' }}</td>
-                                    <td class="billing-party-cell" title="{{ $bulty->consignee->name ?? '-' }}">{{ $bulty->consignee->name ?? '-' }}</td>
+                                    <td>
+                                        <div class="billing-parties-stack">
+                                            <div class="party-top" title="{{ $bulty->consignor->name ?? '-' }}">{{ $bulty->consignor->name ?? '-' }}</div>
+                                            <div class="party-sub" title="{{ $bulty->consignee->name ?? '-' }}">To: {{ $bulty->consignee->name ?? '-' }}</div>
+                                        </div>
+                                    </td>
                                     <td class="text-nowrap">
                                         {{ $bulty->originCity->name ?? '-' }}
                                         <span class="billing-route-arrow"><i class="bx bx-chevron-right bx-xs"></i></span>
@@ -135,7 +138,7 @@
                             </tbody>
                             <tfoot class="billing-tfoot">
                                 <tr>
-                                    <th colspan="5" class="text-end">Total:</th>
+                                    <th colspan="4" class="text-end">Total:</th>
                                     <th class="text-end" id="sum-selected-freight">{{ number_format($totals['freight'], 2) }}</th>
                                     <th class="text-end" id="sum-selected-damage">{{ number_format($totals['damage'] ?? 0, 2) }}</th>
                                     <th class="text-end" id="sum-selected-shortage">{{ number_format($totals['shortage'] ?? 0, 2) }}</th>
