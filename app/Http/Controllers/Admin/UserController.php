@@ -15,16 +15,52 @@ use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
 {
+    private function isTrueSuperAdmin(?User $user = null): bool
+    {
+        $user = $user ?? auth()->user();
+        return $user ? $user->hasRole('Super Admin') : false;
+    }
+
+    private function authorizeUserAccess(User $targetUser, string $permission): void
+    {
+        $currentUser = auth()->user();
+
+        if (!$currentUser || (!$currentUser->can($permission) && !$currentUser->isSuperAdmin())) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        if ($targetUser->hasRole('Super Admin')) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        if (!$this->isTrueSuperAdmin($currentUser)) {
+            if ($targetUser->hasRole('Admin')) {
+                abort(403, 'Unauthorized action.');
+            }
+
+            if (!$currentUser->isSuperAdmin() && $currentUser->company_id && $targetUser->company_id != $currentUser->company_id) {
+                abort(403, 'Unauthorized action.');
+            }
+        }
+    }
+
     public function index(Request $request)
     {
         if (!auth()->user()->can('view users') && !auth()->user()->isSuperAdmin()) {
             abort(403, 'Unauthorized action.');
         }
 
-        $query = User::with(['company', 'branch', 'roles'])
-            ->whereDoesntHave('roles', function($q) {
+        $query = User::with(['company', 'branch', 'roles']);
+
+        if ($this->isTrueSuperAdmin()) {
+            $query->whereDoesntHave('roles', function ($q) {
+                $q->where('name', 'Super Admin');
+            });
+        } else {
+            $query->whereDoesntHave('roles', function ($q) {
                 $q->whereIn('name', ['Admin', 'Super Admin']);
             });
+        }
 
         if (auth()->user()->isSuperAdmin()) {
             if ($request->filled('company_id')) {
@@ -59,17 +95,23 @@ class UserController extends Controller
 
         $users = $query->orderBy('created_at', 'desc')->paginate(15)->withQueryString();
         $companies = Company::where('status', 'active')->get();
-        $roles = Role::all();
-        $allRoles = Role::pluck('name')->toArray();
+        $excludedRoles = $this->isTrueSuperAdmin() ? ['Super Admin'] : ['Admin', 'Super Admin'];
+        $roles = Role::whereNotIn('name', $excludedRoles)->get();
+        $allRoles = $roles->pluck('name')->toArray();
 
         return view('admin.users.index', compact('users', 'companies', 'roles', 'allRoles'));
     }
 
     public function create()
     {
+        if (!auth()->user()->can('create users') && !auth()->user()->isSuperAdmin()) {
+            abort(403, 'Unauthorized action.');
+        }
+
         $companies = Company::where('status', 'active')->orderBy('name')->get();
         $branches = [];
-        $roles = Role::all();
+        $excludedRoles = $this->isTrueSuperAdmin() ? ['Super Admin'] : ['Admin', 'Super Admin'];
+        $roles = Role::whereNotIn('name', $excludedRoles)->get();
         $states = City::distinct()->where('status', 'active')->orderBy('state')->pluck('state')->mapWithKeys(fn($s) => [$s => true])->toArray();
         return view('admin.users.create', compact('companies', 'branches', 'roles', 'states'));
     }
@@ -98,6 +140,10 @@ class UserController extends Controller
 
     public function store(Request $request)
     {
+        if (!auth()->user()->can('create users') && !auth()->user()->isSuperAdmin()) {
+            abort(403, 'Unauthorized action.');
+        }
+
         $validated = $request->validate([
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
@@ -113,6 +159,11 @@ class UserController extends Controller
             'city' => 'nullable|string|max:100',
             'state' => 'nullable|string|max:100',
         ]);
+
+        $disallowedRoles = $this->isTrueSuperAdmin() ? ['Super Admin'] : ['Admin', 'Super Admin'];
+        if (in_array($validated['role'], $disallowedRoles, true)) {
+            abort(403, 'Unauthorized action.');
+        }
 
         // Set default status for new users
         $validated['status'] = 'active';
@@ -153,6 +204,8 @@ class UserController extends Controller
 
     public function show(User $user)
     {
+        $this->authorizeUserAccess($user, 'view users');
+
         $relations = ['company', 'branch', 'roles'];
         if (Schema::hasTable('user_branches')) {
             $relations[] = 'accessibleBranches';
@@ -163,6 +216,8 @@ class UserController extends Controller
 
     public function edit(User $user)
     {
+        $this->authorizeUserAccess($user, 'edit users');
+
         if (Schema::hasTable('user_branches')) {
             $user->load('accessibleBranches');
             $assignedBranchIds = $user->accessibleBranches->pluck('id')->toArray();
@@ -171,13 +226,16 @@ class UserController extends Controller
         }
         $companies = Company::where('status', 'active')->orderBy('name')->get();
         $branches = Branch::where('company_id', $user->company_id)->get();
-        $roles = Role::all();
+        $excludedRoles = $this->isTrueSuperAdmin() ? ['Super Admin'] : ['Admin', 'Super Admin'];
+        $roles = Role::whereNotIn('name', $excludedRoles)->get();
         $states = City::distinct()->where('status', 'active')->orderBy('state')->pluck('state')->mapWithKeys(fn($s) => [$s => true])->toArray();
         return view('admin.users.edit', compact('user', 'companies', 'branches', 'roles', 'states', 'assignedBranchIds'));
     }
 
     public function update(Request $request, User $user)
     {
+        $this->authorizeUserAccess($user, 'edit users');
+
         $validated = $request->validate([
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
@@ -193,6 +251,11 @@ class UserController extends Controller
             'city' => 'nullable|string|max:100',
             'state' => 'nullable|string|max:100',
         ]);
+
+        $disallowedRoles = $this->isTrueSuperAdmin() ? ['Super Admin'] : ['Admin', 'Super Admin'];
+        if (in_array($validated['role'], $disallowedRoles, true)) {
+            abort(403, 'Unauthorized action.');
+        }
 
         $user->first_name = $validated['first_name'];
         $user->last_name = $validated['last_name'];
@@ -229,6 +292,8 @@ class UserController extends Controller
 
     public function destroy(User $user)
     {
+        $this->authorizeUserAccess($user, 'delete users');
+
         if ($user->id === auth()->id()) {
             return back()->with('error', 'You cannot delete your own account.');
         }
@@ -243,6 +308,8 @@ class UserController extends Controller
 
     public function toggleStatus(User $user)
     {
+        $this->authorizeUserAccess($user, 'edit users');
+
         if ($user->id === auth()->id()) {
             return back()->with('error', 'You cannot deactivate your own account.');
         }
