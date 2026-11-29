@@ -72,36 +72,39 @@
 
     {{-- Timeframe Filter Toolbar --}}
     <div class="card fuel-filter-card border-0 mb-3">
-        <div class="card-body py-2 px-3 d-flex flex-wrap align-items-center gap-3">
-            <div class="d-flex align-items-center gap-2">
-                <i class="bx bx-filter-alt text-primary"></i>
-                <span class="small fw-semibold text-dark">Timeframe:</span>
-            </div>
-            <div class="d-flex flex-wrap gap-2">
+        <div class="card-body py-2 px-3 d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-2">
+            <div class="erp-segmented-tabs">
                 <a href="{{ route('admin.documents.reports.expiry', ['timeframe' => 'all']) }}"
-                   class="btn btn-sm {{ $filter === 'all' ? 'btn-erp-orange' : 'btn-outline-secondary' }}">
-                    All
+                   class="erp-seg-btn {{ $filter === 'all' ? 'active seg-orange' : '' }}">
+                    <i class="bx bx-layer"></i>All
                 </a>
                 <a href="{{ route('admin.documents.reports.expiry', ['timeframe' => 'today']) }}"
-                   class="btn btn-sm {{ $filter === 'today' ? 'btn-erp-orange' : 'btn-outline-secondary' }}">
-                    Today
+                   class="erp-seg-btn {{ $filter === 'today' ? 'active seg-danger' : '' }}">
+                    <i class="bx bx-error-circle"></i>Today
                 </a>
                 <a href="{{ route('admin.documents.reports.expiry', ['timeframe' => '7_days']) }}"
-                   class="btn btn-sm {{ $filter === '7_days' ? 'btn-erp-orange' : 'btn-outline-secondary' }}">
-                    Next 7 Days
+                   class="erp-seg-btn {{ $filter === '7_days' ? 'active seg-orange' : '' }}">
+                    <i class="bx bx-time"></i>7 Days
                 </a>
                 <a href="{{ route('admin.documents.reports.expiry', ['timeframe' => '15_days']) }}"
-                   class="btn btn-sm {{ $filter === '15_days' ? 'btn-erp-orange' : 'btn-outline-secondary' }}">
-                    Next 15 Days
+                   class="erp-seg-btn {{ $filter === '15_days' ? 'active seg-orange' : '' }}">
+                    <i class="bx bx-calendar"></i>15 Days
                 </a>
                 <a href="{{ route('admin.documents.reports.expiry', ['timeframe' => '30_days']) }}"
-                   class="btn btn-sm {{ $filter === '30_days' ? 'btn-erp-orange' : 'btn-outline-secondary' }}">
-                    Next 30 Days
+                   class="erp-seg-btn {{ $filter === '30_days' ? 'active' : '' }}">
+                    <i class="bx bx-calendar-week"></i>30 Days
                 </a>
                 <a href="{{ route('admin.documents.reports.expiry', ['timeframe' => 'expired']) }}"
-                   class="btn btn-sm {{ $filter === 'expired' ? 'btn-erp-orange' : 'btn-outline-secondary' }}">
-                    Expired
+                   class="erp-seg-btn {{ $filter === 'expired' ? 'active seg-danger' : '' }}">
+                    <i class="bx bx-x-circle"></i>Expired
                 </a>
+            </div>
+
+            <div class="col-12 col-lg-3">
+                <input type="text"
+                       id="expiry_quick_search"
+                       class="form-control form-control-sm"
+                       placeholder="Quick search doc #, title, category...">
             </div>
         </div>
     </div>
@@ -188,4 +191,22 @@
     </div>
 
 </div>
+@endsection
+
+@section('script')
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var searchInput = document.getElementById('expiry_quick_search');
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            var q = this.value.toLowerCase().trim();
+            document.querySelectorAll('.fuel-table tbody tr').forEach(function(row) {
+                if (row.querySelector('td[colspan]')) return;
+                var match = row.textContent.toLowerCase().indexOf(q) !== -1;
+                row.classList.toggle('d-none', !match);
+            });
+        });
+    }
+});
+</script>
 @endsection
