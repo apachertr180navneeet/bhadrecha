@@ -138,16 +138,6 @@
                                 </div>
                             </div>
 
-                            <div class="slip-section">
-                                <table class="slip-amount-table">
-                                    <tr>
-                                        <td class="amt-label">Basic Salary</td>
-                                        <td class="amt-sep">:</td>
-                                        <td class="amt-value">₹ {{ number_format($slip->salary_amount, 2) }}</td>
-                                    </tr>
-                                </table>
-                            </div>
-
                             @php $advances = $slip->advances ?? collect([]); @endphp
                             @if($advances->count() > 0)
                             <div class="slip-section">
@@ -197,24 +187,22 @@
                             @endif
 
                             <div class="slip-section slip-summary">
-                                <table class="slip-summary-table">
-                                    <tr>
-                                        <td class="sum-label">Basic Salary</td>
-                                        <td class="sum-sep">:</td>
-                                        <td class="sum-value">₹ {{ number_format($slip->salary_amount, 2) }}</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="sum-label">Total Deductions</td>
-                                        <td class="sum-sep">:</td>
-                                        <td class="sum-value sum-ded">₹ {{ number_format($slip->total_deductions, 2) }}</td>
-                                    </tr>
-                                    <tr class="sum-total-row">
-                                        <td class="sum-label">Net Payable</td>
-                                        <td class="sum-sep">:</td>
-                                        <td class="sum-value sum-net">₹ {{ number_format($slip->net_payable, 2) }}</td>
-                                    </tr>
-                                </table>
+                                <div class="slip-summary-grid">
+                                    <div class="slip-summary-cell">
+                                        <div class="slip-sum-kicker">Basic Salary</div>
+                                        <div class="slip-sum-amt">₹ {{ number_format($slip->salary_amount, 2) }}</div>
+                                    </div>
+                                    <div class="slip-summary-cell">
+                                        <div class="slip-sum-kicker">Total Deductions</div>
+                                        <div class="slip-sum-amt is-ded">₹ {{ number_format($slip->total_deductions, 2) }}</div>
+                                    </div>
+                                    <div class="slip-summary-cell">
+                                        <div class="slip-sum-kicker">Net Payable</div>
+                                        <div class="slip-sum-amt">₹ {{ number_format($slip->net_payable, 2) }}</div>
+                                    </div>
+                                </div>
                                 <div class="slip-amount-box">
+                                    <span class="fw-semibold text-dark">Amount in Words:</span>
                                     <span class="amount-in-words">Rupees {{ number_format($slip->net_payable, 2) }} Only</span>
                                 </div>
                             </div>

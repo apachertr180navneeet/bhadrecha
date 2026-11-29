@@ -9923,8 +9923,8 @@ a.erp-tb-dd-opt.active i {
     padding: 0;
 }
 .slip-header {
-    padding: 24px 28px 18px;
-    border-top: 4px solid #FD5523;
+    padding: 20px 26px 16px;
+    background: #F8FAFC;
     border-bottom: 2px solid #041E25;
 }
 .slip-title-row {
@@ -9978,10 +9978,17 @@ a.erp-tb-dd-opt.active i {
 .slip-info-table {
     width: 100%;
     border-collapse: collapse;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
 }
 .slip-info-table td {
-    padding: 5px 8px;
+    padding: 8px 12px;
     font-size: 13px;
+    border-bottom: 1px solid #E2E8F0;
+}
+.slip-info-table tr:last-child td {
+    border-bottom: none;
 }
 .slip-info-table .label {
     font-weight: 600;
@@ -10058,59 +10065,61 @@ a.erp-tb-dd-opt.active i {
     padding: 6px 0;
 }
 .slip-summary {
-    border-top: 2px solid #FD5523;
-    padding-top: 16px;
-    margin-top: 10px;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 12px;
 }
-.slip-summary-table {
-    width: 100%;
-    max-width: 360px;
-    margin-left: auto;
-    border-collapse: collapse;
+.slip-summary-grid {
+    display: flex;
+    flex-wrap: wrap;
 }
-.slip-summary-table td {
-    padding: 5px 8px;
-    font-size: 14px;
+.slip-summary-cell {
+    flex: 1 1 33.333%;
+    min-width: 150px;
+    padding: 14px 18px;
+    background: #F8FAFC;
+    border-right: 1px solid #E2E8F0;
 }
-.slip-summary-table .sum-label {
-    font-weight: 600;
-    text-align: right;
-    color: #475569;
-    width: 160px;
+.slip-summary-cell:last-child {
+    border-right: none;
+    background: linear-gradient(135deg, #041E25 0%, #062E39 100%);
+    border-left: 3px solid #FD5523;
 }
-.slip-summary-table .sum-sep {
-    width: 16px;
-    text-align: center;
-    color: #94A3B8;
+.slip-sum-kicker {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #64748B;
+    margin-bottom: 4px;
 }
-.slip-summary-table .sum-value {
-    font-weight: 600;
-    text-align: right;
+.slip-summary-cell:last-child .slip-sum-kicker {
+    color: #CBD5E1;
+}
+.slip-sum-amt {
+    font-size: 18px;
+    font-weight: 800;
     color: #041E25;
 }
-.slip-summary-table .sum-ded {
+.slip-sum-amt.is-ded {
     color: #DC2626;
 }
-.slip-summary-table .sum-total-row td {
-    padding-top: 10px;
-    border-top: 2px solid #041E25;
-    font-size: 17px;
-}
-.slip-summary-table .sum-total-row .sum-label {
-    font-weight: 800;
-    color: #041E25;
-}
-.slip-summary-table .sum-net {
-    font-weight: 800;
-    font-size: 19px;
-    color: #041E25;
+.slip-summary-cell:last-child .slip-sum-amt {
+    color: #FFFFFF;
 }
 .slip-amount-box {
-    text-align: right;
-    margin-top: 8px;
+    background: #FFFFFF;
+    border-top: 1px solid #E2E8F0;
+    padding: 8px 18px;
     font-size: 12.5px;
     font-style: italic;
-    color: #64748B;
+    color: #475569;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 .slip-footer {
     margin-top: 26px;
@@ -10133,7 +10142,8 @@ a.erp-tb-dd-opt.active i {
     display: block;
     height: 1px;
     background: #94A3B8;
-    margin-bottom: 36px;
+    margin-top: 34px;
+    margin-bottom: 6px;
     width: 100%;
 }
 .sig-label {
