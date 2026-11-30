@@ -8,18 +8,40 @@
     $firstBulty = $invoice->bulties->first();
     $comp = $invoice->company ?? ($firstBulty?->company ?? null);
     $companyName = !empty($invoice->company_name) ? $invoice->company_name : ($comp ? $comp->name : '');
-    $companyAddress = $comp ? $comp->address : '';
+    $cleanHtmlText = function (?string $text): string {
+        $value = (string) ($text ?? '');
+        $value = preg_replace('/<\s*br\s*\/?>/i', "\n", $value);
+        $value = preg_replace('/<\/(div|p|li)>/i', "\n", $value);
+        $value = html_entity_decode(strip_tags($value), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $value = str_replace("\xC2\xA0", ' ', $value);
+        $value = preg_replace('/[ \t]+/', ' ', $value);
+        $value = preg_replace('/ *\n+ */', "\n", trim($value));
+        return $value;
+    };
+
+    $companyAddress = $cleanHtmlText($comp ? $comp->address : '');
     $companyGst = $comp ? $comp->gst_number : '';
     $companyPan = $comp && $comp->pan_number ? $comp->pan_number : '';
     $companyPhone = $comp ? $comp->phone : '';
     $companyHsn = !empty($invoice->custom_hsn_code) ? $invoice->custom_hsn_code : ($comp && $comp->hsn_code ? $comp->hsn_code : '996791');
 
     $partyName = $invoice->consignor_name ?? ($invoice->consignor->name ?? '-');
-    $partyAddress = !empty($invoice->billing_address) ? $invoice->billing_address : ($invoice->consignor ? ($invoice->consignor->address ?? '') : '');
-    $partyGst = !empty($invoice->custom_gstn) ? $invoice->custom_gstn : ($invoice->consignor ? ($invoice->consignor->gst_no ?? '-') : '-');
+    $rawPartyAddress = !empty($invoice->billing_address) ? $invoice->billing_address : ($invoice->consignor ? ($invoice->consignor->address ?? '') : '');
+    $partyAddress = $cleanHtmlText($rawPartyAddress);
+    $partyGst = !empty($invoice->custom_gstn) ? $invoice->custom_gstn : ($invoice->consignor ? ($invoice->consignor->gst_no ?? '') : '');
+    if (empty($partyGst) || $partyGst === '-') {
+        if (preg_match('/\b([0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z])\b/i', $partyAddress, $m)) {
+            $partyGst = strtoupper($m[1]);
+        } else {
+            $partyGst = '-';
+        }
+    }
     $partyState = !empty($invoice->custom_state) ? $invoice->custom_state : ($firstBulty && $firstBulty->destinationCity ? ($firstBulty->destinationCity->state ?? 'RAJASTHAN') : 'RAJASTHAN');
     $partyCity = !empty($invoice->custom_district) ? $invoice->custom_district : ($firstBulty && $firstBulty->destinationCity ? ($firstBulty->destinationCity->name ?? 'AHEMDABAD') : 'AHEMDABAD');
-    $partyPan = !empty($invoice->custom_pan_no) ? $invoice->custom_pan_no : ($invoice->consignor && isset($invoice->consignor->pan_no) ? $invoice->consignor->pan_no : substr($partyGst, 2, 10));
+    $partyPan = !empty($invoice->custom_pan_no) ? $invoice->custom_pan_no : ($invoice->consignor && !empty($invoice->consignor->pan_no) ? $invoice->consignor->pan_no : (strlen($partyGst) >= 12 ? substr($partyGst, 2, 10) : ''));
+    if (empty($partyPan) && preg_match('/PAN\s*(?:NO\.?)?\s*[:\-]+\s*([A-Z]{5}[0-9]{4}[A-Z])/i', $partyAddress, $pm)) {
+        $partyPan = strtoupper($pm[1]);
+    }
     $placeOfSupply = !empty($invoice->custom_place_of_supply) ? $invoice->custom_place_of_supply : $partyState;
     $stateCode = !empty($invoice->custom_state_code) ? $invoice->custom_state_code : (substr($partyGst, 0, 2) ?: '');
 
@@ -83,9 +105,9 @@
     $amountInWords = \App\Http\Controllers\Admin\Transport\BillingController::convertNumberToWords($grandTotal);
 
     $metaCol1 = 2;
-    $metaCol2 = max(4, floor(($totalColumns - 6) / 2));
-    $metaCol3 = 2;
-    $metaCol4 = $totalColumns - ($metaCol1 + $metaCol2 + $metaCol3);
+    $metaCol3 = 3;
+    $metaCol4 = 4;
+    $metaCol2 = $totalColumns - ($metaCol1 + $metaCol3 + $metaCol4);
 @endphp
 
 <table style="width: 100%; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 10px;">
@@ -123,8 +145,8 @@
         <td colspan="{{ $metaCol4 }}" style="border: 1px solid #000; text-align: center; font-weight: bold; padding: 3px;">{{ $invoice->invoice_date ? $invoice->invoice_date->format('d/m/Y') : date('d/m/Y') }}</td>
     </tr>
     <tr>
-        <td colspan="{{ $metaCol1 }}" style="border: 1px solid #000; font-weight: bold; padding: 3px;">COMPANY ADDRESS</td>
-        <td colspan="{{ $metaCol2 }}" style="border: 1px solid #000; font-weight: bold; padding: 3px;">{{ preg_replace('/\s+/', ' ', trim($partyAddress)) }}</td>
+        <td colspan="{{ $metaCol1 }}" style="border: 1px solid #000; font-weight: bold; padding: 3px; vertical-align: middle;">COMPANY ADDRESS</td>
+        <td colspan="{{ $metaCol2 }}" style="border: 1px solid #000; font-weight: bold; padding: 3px; white-space: normal; word-wrap: break-word; vertical-align: middle;">{!! nl2br(e($partyAddress)) !!}</td>
         <td colspan="{{ $metaCol3 }}" style="border: 1px solid #000; font-weight: bold; padding: 3px;">STATE VENDOR CODE</td>
         <td colspan="{{ $metaCol4 }}" style="border: 1px solid #000; text-align: center; font-weight: bold; padding: 3px;">{{ $invoice->state_vendor_code ?? ($invoice->consignor->vendor_code ?? '') }}</td>
     </tr>
@@ -142,7 +164,7 @@
     </tr>
     <tr>
         <td colspan="{{ $metaCol1 }}" style="border: 1px solid #000; font-weight: bold; padding: 3px;">NO OF LR</td>
-        <td colspan="{{ $metaCol2 }}" style="border: 1px solid #000; font-weight: bold; padding: 3px;">{{ $invoice->no_of_lrs ?? ($invoice->bulties ? $invoice->bulties->count() : '-') }}</td>
+        <td colspan="{{ $metaCol2 }}" style="border: 1px solid #000; text-align: left; font-weight: bold; padding: 3px;">{{ $invoice->no_of_lrs ?? ($invoice->bulties ? $invoice->bulties->count() : '-') }}</td>
         <td colspan="{{ $metaCol3 }}" style="border: 1px solid #000; font-weight: bold; padding: 3px;">EPOD STATUS</td>
         <td colspan="{{ $metaCol4 }}" style="border: 1px solid #000; text-align: center; font-weight: bold; padding: 3px;">{{ $invoice->epod_status ?? 'N' }}</td>
     </tr>

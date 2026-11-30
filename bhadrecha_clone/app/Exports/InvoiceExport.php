@@ -6,8 +6,10 @@ use App\Models\Invoice;
 use Illuminate\Contracts\View\View;
 use Maatwebsite\Excel\Concerns\FromView;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithEvents;
+use Maatwebsite\Excel\Events\AfterSheet;
 
-class InvoiceExport implements FromView, ShouldAutoSize
+class InvoiceExport implements FromView, ShouldAutoSize, WithEvents
 {
     protected $invoice;
 
@@ -30,5 +32,44 @@ class InvoiceExport implements FromView, ShouldAutoSize
         return view('admin.transport.billing.invoices.' . $viewName, [
             'invoice' => $this->invoice
         ]);
+    }
+
+    public function registerEvents(): array
+    {
+        return [
+            AfterSheet::class => function (AfterSheet $event) {
+                $sheet = $event->sheet->getDelegate();
+                $highestRow = $sheet->getHighestRow();
+                $highestCol = $sheet->getHighestColumn();
+
+                $sheet->getStyle("A1:{$highestCol}{$highestRow}")
+                    ->getAlignment()
+                    ->setWrapText(true);
+
+                for ($row = 1; $row <= $highestRow; $row++) {
+                    $maxLines = 1;
+                    foreach ($sheet->getRowIterator($row, $row) as $r) {
+                        foreach ($r->getCellIterator() as $cell) {
+                            $val = (string) $cell->getValue();
+                            if ($val !== '') {
+                                $lines = substr_count($val, "\n") + 1;
+                                if ($lines > $maxLines) {
+                                    $maxLines = $lines;
+                                }
+                            }
+                        }
+                    }
+                    if ($maxLines > 1) {
+                        $sheet->getRowDimension($row)->setRowHeight(max(18, $maxLines * 15));
+                    }
+                }
+
+                $lastColDim = $sheet->getColumnDimension($highestCol);
+                if ($lastColDim->getWidth() > 0 && $lastColDim->getWidth() < 22) {
+                    $lastColDim->setAutoSize(false);
+                    $lastColDim->setWidth(22);
+                }
+            },
+        ];
     }
 }
