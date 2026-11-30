@@ -17,6 +17,7 @@ use App\Models\Unit;
 use App\Models\Supplier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Log;
@@ -282,6 +283,151 @@ class BultyController extends Controller
             'success' => true,
             'data' => $result,
         ]);
+    }
+
+    public function calculateRoute(Request $request)
+    {
+        $validated = $request->validate([
+            'from_city' => 'required|integer|exists:cities,id',
+            'to_city' => 'required|integer|exists:cities,id',
+        ]);
+
+        $metrics = $this->computeRouteMetrics((int) $validated['from_city'], (int) $validated['to_city']);
+
+        if (!$metrics) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Could not calculate route distance for the selected cities.',
+            ], 422);
+        }
+
+        return response()->json(array_merge(['success' => true], $metrics));
+    }
+
+    private function computeRouteMetrics(int $fromCityId, int $toCityId): ?array
+    {
+        if ($fromCityId === $toCityId) {
+            return [
+                'distance_km' => 0.0,
+                'travel_time' => '0 mins',
+                'travel_time_minutes' => 0,
+                'source' => 'same_city',
+            ];
+        }
+
+        $fromCity = City::find($fromCityId);
+        $toCity = City::find($toCityId);
+        if (!$fromCity || !$toCity) {
+            return null;
+        }
+
+        $fromCoords = $this->resolveCityCoordinates($fromCity);
+        $toCoords = $this->resolveCityCoordinates($toCity);
+        if (!$fromCoords || !$toCoords) {
+            return null;
+        }
+
+        try {
+            $url = sprintf(
+                'https://router.project-osrm.org/route/v1/driving/%s,%s;%s,%s?overview=false',
+                $fromCoords['lng'],
+                $fromCoords['lat'],
+                $toCoords['lng'],
+                $toCoords['lat']
+            );
+            $res = Http::timeout(6)->get($url);
+            if ($res->successful()) {
+                $route = $res->json('routes.0');
+                if ($route && isset($route['distance'], $route['duration'])) {
+                    $distanceKm = round(((float) $route['distance']) / 1000, 2);
+                    $minutes = max(1, (int) round((((float) $route['duration']) / 60) * 1.2));
+                    return [
+                        'distance_km' => $distanceKm,
+                        'travel_time' => $this->formatTravelTime($minutes),
+                        'travel_time_minutes' => $minutes,
+                        'source' => 'osrm',
+                    ];
+                }
+            }
+        } catch (\Throwable $e) {
+            Log::warning('OSRM route lookup failed, falling back to Haversine: ' . $e->getMessage());
+        }
+
+        $straightKm = $this->haversineKm($fromCoords['lat'], $fromCoords['lng'], $toCoords['lat'], $toCoords['lng']);
+        $distanceKm = round($straightKm * 1.25, 2);
+        $minutes = max(1, (int) round(($distanceKm / 45) * 60));
+
+        return [
+            'distance_km' => $distanceKm,
+            'travel_time' => $this->formatTravelTime($minutes),
+            'travel_time_minutes' => $minutes,
+            'source' => 'estimated',
+        ];
+    }
+
+    private function resolveCityCoordinates(City $city): ?array
+    {
+        if ($city->latitude !== null && $city->longitude !== null) {
+            return ['lat' => (float) $city->latitude, 'lng' => (float) $city->longitude];
+        }
+
+        $queries = array_filter([
+            trim("{$city->name}, {$city->state}, India"),
+            trim("{$city->name}, India"),
+        ]);
+
+        foreach ($queries as $q) {
+            try {
+                $res = Http::timeout(6)
+                    ->withHeaders(['User-Agent' => 'BhadrechaTransportERP/1.0'])
+                    ->get('https://nominatim.openstreetmap.org/search', [
+                        'format' => 'json',
+                        'limit' => 1,
+                        'q' => $q,
+                    ]);
+                if ($res->successful()) {
+                    $first = $res->json('0');
+                    if ($first && isset($first['lat'], $first['lon'])) {
+                        $lat = round((float) $first['lat'], 7);
+                        $lng = round((float) $first['lon'], 7);
+                        $city->update(['latitude' => $lat, 'longitude' => $lng]);
+                        return ['lat' => $lat, 'lng' => $lng];
+                    }
+                }
+            } catch (\Throwable $e) {
+                Log::warning("Nominatim geocode failed for {$q}: " . $e->getMessage());
+            }
+        }
+
+        return null;
+    }
+
+    private function haversineKm(float $lat1, float $lon1, float $lat2, float $lon2): float
+    {
+        $earthRadius = 6371.0;
+        $dLat = deg2rad($lat2 - $lat1);
+        $dLon = deg2rad($lon2 - $lon1);
+        $a = sin($dLat / 2) * sin($dLat / 2)
+            + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLon / 2) * sin($dLon / 2);
+        return $earthRadius * 2 * atan2(sqrt($a), sqrt(1 - $a));
+    }
+
+    private function formatTravelTime(int $totalMinutes): string
+    {
+        if ($totalMinutes < 60) {
+            return "{$totalMinutes} mins";
+        }
+        $hours = intdiv($totalMinutes, 60);
+        $mins = $totalMinutes % 60;
+        if ($hours >= 24) {
+            $days = intdiv($hours, 24);
+            $remHours = $hours % 24;
+            $parts = [$days . ($days === 1 ? ' day' : ' days')];
+            if ($remHours > 0) $parts[] = "{$remHours} hrs";
+            if ($mins > 0) $parts[] = "{$mins} mins";
+            return implode(' ', $parts);
+        }
+        return $mins > 0 ? "{$hours} hrs {$mins} mins" : "{$hours} hrs";
     }
 
     public function store(Request $request)

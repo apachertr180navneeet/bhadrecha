@@ -1182,7 +1182,7 @@
             if (companyId) {
                 $branchSelect.prop('disabled', true).html('<option value="">Syncing...</option>');
                 $.ajax({
-                    url: '/admin/users/get-branches/' + companyId,
+                    url: '{{ url("admin/users/get-branches") }}/' + companyId,
                     type: 'GET',
                     success: function(data) {
                         $branchSelect.prop('disabled', false).empty().append('<option value="">Select Branch</option>');
