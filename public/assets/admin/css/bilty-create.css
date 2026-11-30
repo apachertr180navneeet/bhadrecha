@@ -18,6 +18,31 @@
     --bilty-radius: 12px;
 }
 
+/* ===== OVERFLOW & FLEX CONTAINMENT ===== */
+.layout-page,
+.content-wrapper {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: clip;
+}
+.container-p-y,
+.bilty-form {
+    max-width: 100%;
+    overflow-x: clip;
+}
+.bilty-form .row > * {
+    min-width: 0;
+}
+.bilty-form .select2-container {
+    max-width: 100% !important;
+    width: 100% !important;
+}
+.bilty-form .select2-container--default .select2-selection--single .select2-selection__rendered {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 /* ===== ANIMATED HERO HEADER ===== */
 .bilty-hero {
     background:
@@ -244,6 +269,9 @@
     box-shadow: none !important;
     padding: 0 !important;
     min-height: 28px !important;
+    min-width: 0;
+    flex: 1;
+    width: 100%;
 }
 
 /* ===== PARTY BOXES ===== */
@@ -656,7 +684,8 @@
     .section-subtitle { font-size: 0.7rem !important; }
 
     /* Section header with collapse toggle — prevent overflow */
-    .section-header.d-flex.justify-content-between { flex-wrap: nowrap !important; align-items: center !important; }
+    .section-header.d-flex.justify-content-between { flex-wrap: wrap !important; align-items: center !important; gap: 8px !important; }
+    .section-header > div:first-child { min-width: 0; flex: 1 1 auto; }
 
     /* Bilty number box */
     .bilty-number-box { padding: 0.5rem 0.75rem !important; }

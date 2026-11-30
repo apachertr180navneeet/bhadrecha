@@ -152,7 +152,7 @@
                             @endif
 
                             <div class="col-md-4">
-                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-1">
                                     <label class="form-label fw-bold mb-0">Bilty (LR) Number <span class="text-danger">*</span></label>
                                     <span class="badge bg-light text-primary border" id="lrAutoBadge"><i class="bx bx-magic-wand me-1"></i>Auto-suggested • Editable</span>
                                 </div>
@@ -184,7 +184,7 @@
                             </div>
 
                             <div class="col-md-5">
-                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-1">
                                     <label class="form-label fw-bold mb-0">Origin City <span class="text-danger">*</span></label>
                                     <button type="button" class="btn btn-pill-add" data-bs-toggle="modal" data-bs-target="#addCityModal">
                                         <i class="bx bx-plus-circle me-1"></i> Add New
@@ -214,7 +214,7 @@
                                 <input type="hidden" name="travel_time_minutes" id="travel_time_minutes" value="{{ old('travel_time_minutes') }}">
                             </div>
                             <div class="col-md-5">
-                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-1">
                                     <label class="form-label fw-bold mb-0">Destination City <span class="text-danger">*</span></label>
                                     <button type="button" class="btn btn-pill-add" data-bs-toggle="modal" data-bs-target="#addCityModal">
                                         <i class="bx bx-plus-circle me-1"></i> Add New
@@ -438,7 +438,7 @@
                         <div class="row g-3">
                             <!-- Vehicle Number Search -->
                             <div class="col-md-4">
-                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-1">
                                     <label class="form-label fw-bold small text-uppercase opacity-75 mb-0">Vehicle Number</label>
                                     <button type="button" class="btn btn-pill-add" data-bs-toggle="modal" data-bs-target="#addVehicleModal">
                                         <i class="bx bx-plus-circle me-1"></i> Add New
@@ -500,7 +500,7 @@
                             </div>
 
                             <div class="col-md-6">
-                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-1">
                                     <label class="form-label fw-bold small text-uppercase opacity-75 mb-0">Driver Name</label>
                                     <button type="button" class="btn btn-pill-add" data-bs-toggle="modal" data-bs-target="#addDriverModal">
                                         <i class="bx bx-plus-circle me-1"></i> Add New
@@ -1155,7 +1155,7 @@
 
 @section('style')
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('assets/admin/css/bilty-create.css') }}" />
+<link rel="stylesheet" href="{{ asset('assets/admin/css/bilty-create.css') }}?v={{ filemtime(public_path('assets/admin/css/bilty-create.css')) }}" />
 @endsection
 
 
