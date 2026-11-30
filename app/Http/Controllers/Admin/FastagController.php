@@ -57,11 +57,12 @@ class FastagController extends Controller
             ]);
         }
 
-        $transactions = $query->paginate(25)->withQueryString();
+        // Calculate KPI summary figures based on active filters
+        $filteredQuery = (clone $query)->reorder();
+        $totalTransactions = (clone $filteredQuery)->count();
+        $totalTollExpenses = (float) (clone $filteredQuery)->where('transaction_type', 'DEBIT')->sum('amount');
 
-        // Calculate KPI summary figures
-        $totalTransactions = FastagTransaction::count();
-        $totalTollExpenses = (float) FastagTransaction::where('transaction_type', 'DEBIT')->sum('amount');
+        $transactions = $query->paginate(25)->withQueryString();
         $todayTollExpenses = (float) FastagTransaction::where('transaction_type', 'DEBIT')
             ->whereDate('transaction_date', Carbon::today())
             ->sum('amount');
