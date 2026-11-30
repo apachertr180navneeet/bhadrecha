@@ -111,13 +111,13 @@
                     <label class="form-label">Vehicle Number</label>
                     <input type="text" name="vehicle_number" value="{{ request('vehicle_number') }}" class="form-control form-control-sm text-uppercase" placeholder="e.g. RJ09GA1234">
                 </div>
-                <div class="col-lg-2 col-md-4 col-sm-6">
-                    <label class="form-label">From Date</label>
-                    <input type="date" name="from_date" value="{{ request('from_date') }}" class="form-control form-control-sm">
+                <div class="col-lg-3 col-md-6 col-sm-6">
+                    <label class="form-label">From Date &amp; Time</label>
+                    <input type="datetime-local" name="from_date" value="{{ preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) request('from_date')) ? request('from_date') . 'T00:00' : request('from_date') }}" class="form-control form-control-sm">
                 </div>
-                <div class="col-lg-2 col-md-4 col-sm-6">
-                    <label class="form-label">To Date</label>
-                    <input type="date" name="to_date" value="{{ request('to_date') }}" class="form-control form-control-sm">
+                <div class="col-lg-3 col-md-6 col-sm-6">
+                    <label class="form-label">To Date &amp; Time</label>
+                    <input type="datetime-local" name="to_date" value="{{ preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) request('to_date')) ? request('to_date') . 'T23:59' : request('to_date') }}" class="form-control form-control-sm">
                 </div>
                 <div class="col-lg-2 col-md-4 col-sm-6">
                     <label class="form-label">Status</label>
@@ -201,8 +201,9 @@
                                     @endif
                                 </td>
                                 <td class="text-end">
-                                    <span class="fw-bold font-monospace {{ $txn->transaction_type === 'REFUND' ? 'text-success' : 'text-danger' }}">
-                                        {{ $txn->transaction_type === 'REFUND' ? '+' : '-' }}₹{{ number_format($txn->amount, 2) }}
+                                    @php $isCredit = in_array($txn->transaction_type, ['CREDIT', 'REFUND'], true); @endphp
+                                    <span class="fw-bold font-monospace {{ $isCredit ? 'text-success' : 'text-danger' }}">
+                                        {{ $isCredit ? '+' : '-' }}₹{{ number_format($txn->amount, 2) }}
                                     </span>
                                 </td>
                                 <td>
@@ -489,7 +490,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             </div>
                             <div class="col-md-4">
                                 <label class="text-muted small d-block">Amount</label>
-                                <h5 class="text-danger font-monospace mb-0">₹${parseFloat(t.amount).toFixed(2)}</h5>
+                                <h5 class="${['CREDIT', 'REFUND'].includes(t.transaction_type) ? 'text-success' : 'text-danger'} font-monospace mb-0">${['CREDIT', 'REFUND'].includes(t.transaction_type) ? '+' : '-'}₹${parseFloat(t.amount).toFixed(2)}</h5>
                             </div>
                             <div class="col-md-4">
                                 <label class="text-muted small d-block">Transaction Time</label>

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -61,10 +62,19 @@ class FastagTransaction extends Model
     public function scopeDateBetween($query, $from = null, $to = null)
     {
         if ($from) {
-            $query->where('transaction_date', '>=', $from . ' 00:00:00');
+            $hasTime = str_contains($from, 'T') || str_contains($from, ':');
+            $fromDate = Carbon::parse($from);
+            $query->where('transaction_date', '>=', ($hasTime ? $fromDate : $fromDate->startOfDay())->format('Y-m-d H:i:s'));
         }
         if ($to) {
-            $query->where('transaction_date', '<=', $to . ' 23:59:59');
+            $hasTime = str_contains($to, 'T') || str_contains($to, ':');
+            $toDate = Carbon::parse($to);
+            if (!$hasTime) {
+                $toDate->endOfDay();
+            } elseif (strlen(trim($to)) <= 16) {
+                $toDate->seconds(59);
+            }
+            $query->where('transaction_date', '<=', $toDate->format('Y-m-d H:i:s'));
         }
         return $query;
     }

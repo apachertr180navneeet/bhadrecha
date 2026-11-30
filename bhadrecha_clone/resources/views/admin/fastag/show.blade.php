@@ -35,7 +35,8 @@
                 </div>
                 <div class="col-md-4">
                     <label class="text-muted small d-block">Amount</label>
-                    <h4 class="text-danger font-monospace mb-0">₹{{ number_format($transaction->amount, 2) }}</h4>
+                    @php $isCredit = in_array($transaction->transaction_type, ['CREDIT', 'REFUND'], true); @endphp
+                    <h4 class="{{ $isCredit ? 'text-success' : 'text-danger' }} font-monospace mb-0">{{ $isCredit ? '+' : '-' }}₹{{ number_format($transaction->amount, 2) }}</h4>
                 </div>
                 <div class="col-md-4">
                     <label class="text-muted small d-block">Toll Plaza Name</label>
