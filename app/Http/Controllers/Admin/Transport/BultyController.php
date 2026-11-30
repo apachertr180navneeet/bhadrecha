@@ -90,6 +90,8 @@ class BultyController extends Controller
             ->pluck('count', 'status')
             ->toArray();
 
+        $totalRemainingAmount = (float) (clone $query)->sum('remaining_amount');
+
         $dateSort = $request->get('date_sort', 'latest');
         if ($dateSort === 'oldest') {
             $query->orderBy('lr_date', 'asc')->orderBy('id', 'asc');
@@ -99,7 +101,7 @@ class BultyController extends Controller
 
         $bulties = $query->paginate(15)->withQueryString();
 
-        return view('admin.transport.bulties.index', compact('bulties', 'statusCounts', 'dateSort'));
+        return view('admin.transport.bulties.index', compact('bulties', 'statusCounts', 'dateSort', 'totalRemainingAmount'));
     }
 
     private function applyBillStatusFilter($query, string $billStatus): void

@@ -16,7 +16,14 @@
                 </ol>
             </nav>
         </div>
-        <div class="d-flex gap-2 flex-wrap">
+        <div class="d-flex gap-2 flex-wrap align-items-center">
+            <div class="d-flex align-items-center gap-2 px-3 py-1 rounded-3 border shadow-xs" style="border-color: rgba(239, 68, 68, 0.25) !important; background: rgba(239, 68, 68, 0.05) !important;">
+                <i class="bx bx-wallet text-danger fs-5"></i>
+                <div class="lh-sm">
+                    <div class="text-muted fw-semibold" style="font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.4px;">Total Remaining</div>
+                    <div class="fw-bold text-danger" style="font-size: 0.95rem;">₹{{ number_format($totalRemainingAmount ?? 0, 2) }}</div>
+                </div>
+            </div>
             <a href="{{ route('admin.transport.bulties.export-excel', request()->all()) }}" class="erp-act-btn erp-act-excel">
                 <i class="bx bx-file"></i>
                 <span>Export Excel</span>
