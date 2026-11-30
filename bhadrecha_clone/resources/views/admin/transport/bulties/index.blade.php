@@ -212,7 +212,7 @@
                         <td>
                             @canany(['view bulties', 'edit bulties', 'cancel bulties', 'delete bulties'])
                             <div class="dropdown">
-                                <button type="button" class="btn erp-row-action-btn dropdown-toggle hide-arrow" data-bs-toggle="dropdown" data-bs-boundary="viewport"><i class="bx bx-dots-vertical-rounded"></i></button>
+                                <button type="button" class="btn erp-row-action-btn dropdown-toggle hide-arrow" data-bs-toggle="dropdown" data-bs-boundary="viewport" data-bs-popper-config='{"strategy":"fixed"}'><i class="bx bx-dots-vertical-rounded"></i></button>
                                 <div class="dropdown-menu">
                                     @can('view bulties')
                                     <a class="dropdown-item" href="{{ route('admin.transport.bulties.show', $bulty->id) }}"><i class="bx bx-show me-1"></i> View</a>
