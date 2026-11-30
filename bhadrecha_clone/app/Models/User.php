@@ -23,6 +23,19 @@ class User extends Authenticatable implements JWTSubject
         'email',
         'phone',
         'password',
+        'google2fa_secret',
+        'two_factor_enabled',
+        'two_factor_enabled_at',
+        'two_factor_enabled_by',
+        'device_limit',
+        'device_limit_updated_by',
+        'device_limit_updated_at',
+        'allow_desktop_login',
+        'allow_mobile_login',
+        'allow_tablet_login',
+        'allowed_latitude',
+        'allowed_longitude',
+        'allowed_radius_meters',
         'role',
         'status',
         'address',
@@ -55,11 +68,22 @@ class User extends Authenticatable implements JWTSubject
     protected $hidden = [
         'password',
         'remember_token',
+        'google2fa_secret',
     ];
 
     protected $casts = [
         'email_verified_at' => 'datetime',
         'phone_verified_at' => 'datetime',
+        'two_factor_enabled' => 'boolean',
+        'two_factor_enabled_at' => 'datetime',
+        'device_limit' => 'integer',
+        'device_limit_updated_at' => 'datetime',
+        'allow_desktop_login' => 'boolean',
+        'allow_mobile_login' => 'boolean',
+        'allow_tablet_login' => 'boolean',
+        'allowed_latitude' => 'float',
+        'allowed_longitude' => 'float',
+        'allowed_radius_meters' => 'integer',
     ];
 
     public function getJWTIdentifier()
@@ -162,12 +186,8 @@ class User extends Authenticatable implements JWTSubject
         return $this->hasMany(EmployeeAdvance::class, 'user_id');
     }
 
-    public function isSuperAdmin()
+    public function isTrueSuperAdmin(): bool
     {
-        if (in_array(strtolower(trim($this->role ?? '')), ['super admin', 'super_admin', 'superadmin'])) {
-            return true;
-        }
-
         try {
             return $this->hasRole('Super Admin');
         } catch (\Throwable $e) {
@@ -175,9 +195,64 @@ class User extends Authenticatable implements JWTSubject
         }
     }
 
+    public function hasTwoFactorEnabled(): bool
+    {
+        return (bool) $this->two_factor_enabled && !empty($this->google2fa_secret);
+    }
+
+    public function twoFactorEnabledByUser()
+    {
+        return $this->belongsTo(User::class, 'two_factor_enabled_by');
+    }
+
+    public function devices()
+    {
+        return $this->hasMany(UserDevice::class);
+    }
+
+    public function loginHistories()
+    {
+        return $this->hasMany(UserLoginHistory::class);
+    }
+
+    public function isDeviceTypeAllowed(string $deviceType): bool
+    {
+        return match (strtolower($deviceType)) {
+            'mobile' => $this->allow_mobile_login ?? true,
+            'tablet' => $this->allow_tablet_login ?? true,
+            default => $this->allow_desktop_login ?? true,
+        };
+    }
+
+    public function hasGeofenceConfigured(): bool
+    {
+        return !is_null($this->allowed_latitude)
+            && !is_null($this->allowed_longitude)
+            && !empty($this->allowed_radius_meters)
+            && (int) $this->allowed_radius_meters > 0;
+    }
+
+    public function deviceLimitUpdatedByUser()
+    {
+        return $this->belongsTo(User::class, 'device_limit_updated_by');
+    }
+
+    public function isSuperAdmin()
+    {
+        if (in_array(strtolower(trim($this->role ?? '')), ['super admin', 'super_admin', 'superadmin', 'admin'])) {
+            return true;
+        }
+
+        try {
+            return $this->hasRole(['Admin', 'Super Admin']);
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
     public function isCompanyAdmin()
     {
-        if (in_array(strtolower(trim($this->role ?? '')), ['company admin', 'company_admin', 'admin'])) {
+        if (in_array(strtolower(trim($this->role ?? '')), ['company admin', 'company_admin'])) {
             return true;
         }
 
@@ -271,7 +346,7 @@ class User extends Authenticatable implements JWTSubject
         return $query->where(function($q) use ($companyId) {
             $q->where('company_id', $companyId)
               ->orWhereHas('roles', function($r) {
-                  $r->where('name', 'Super Admin');
+                  $r->whereIn('name', ['Admin', 'Super Admin']);
               });
         });
     }

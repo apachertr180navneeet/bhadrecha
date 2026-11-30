@@ -26,6 +26,11 @@
                 </div>
             </div>
             <div class="d-flex flex-wrap align-items-center gap-2">
+                @if(auth()->check() && auth()->user()->hasRole('Super Admin'))
+                    <a href="{{ route('admin.two-factor.index') }}" class="btn btn-outline-light btn-sm">
+                        <i class="bx bx-lock-alt me-1"></i> Manage 2FA
+                    </a>
+                @endif
                 <a href="{{ route('admin.users.create') }}" class="btn btn-erp-orange btn-sm">
                     <i class="bx bx-plus me-1"></i> Add User
                 </a>

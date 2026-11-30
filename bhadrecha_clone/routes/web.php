@@ -7,6 +7,8 @@ use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\SuperAdminController;
 use App\Http\Controllers\Admin\DatabaseBackupController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\TwoFactorController;
+use App\Http\Controllers\Admin\DeviceLimitController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\CompanyController;
@@ -77,6 +79,9 @@ Route::name('admin.')->prefix('admin')->group(function () {
     Route::get('/', [AdminAuthController::class, 'index']);
     Route::get('login', [AdminAuthController::class, 'login'])->name('login');
     Route::post('login', [AdminAuthController::class, 'postLogin'])->name('login.post');
+    Route::get('2fa/verify', [AdminAuthController::class, 'showTwoFactorForm'])->name('2fa.verify');
+    Route::post('2fa/verify', [AdminAuthController::class, 'verifyTwoFactor'])->name('2fa.verify.post');
+    Route::get('2fa/cancel', [AdminAuthController::class, 'cancelTwoFactor'])->name('2fa.cancel');
     Route::get('forget-password', [AdminAuthController::class, 'showForgetPasswordForm'])->name('forget.password.get');
     Route::post('forget-password', [AdminAuthController::class, 'submitForgetPasswordForm'])->name('forget.password.post');
     Route::get('reset-password/{token}', [AdminAuthController::class, 'showResetPasswordForm'])->name('reset.password.get');
@@ -151,6 +156,27 @@ Route::name('admin.')->prefix('admin')->group(function () {
         Route::get('users/get-cities/{state?}', [UserController::class, 'getCitiesByState'])->name('users.get-cities');
         Route::post('users/{user}/toggle-status', [UserController::class, 'toggleStatus'])->name('users.toggle-status');
         Route::resource('users', UserController::class);
+
+        // Super Admin Only: Google Authenticator 2FA Management
+        Route::prefix('two-factor')->name('two-factor.')->group(function () {
+            Route::get('/', [TwoFactorController::class, 'index'])->name('index');
+            Route::post('/enable-all', [TwoFactorController::class, 'enableAll'])->name('enable-all');
+            Route::post('/disable-all', [TwoFactorController::class, 'disableAll'])->name('disable-all');
+            Route::post('/{user}/enable', [TwoFactorController::class, 'enable'])->name('enable');
+            Route::post('/{user}/reset', [TwoFactorController::class, 'reset'])->name('reset');
+            Route::post('/{user}/disable', [TwoFactorController::class, 'disable'])->name('disable');
+            Route::get('/{user}/qr', [TwoFactorController::class, 'qrCode'])->name('qr');
+        });
+
+        // Super Admin Only: User Device Limiter Management
+        Route::prefix('device-limits')->name('device-limits.')->group(function () {
+            Route::get('/', [DeviceLimitController::class, 'index'])->name('index');
+            Route::post('/{user}/update', [DeviceLimitController::class, 'updateLimit'])->name('update');
+            Route::post('/{user}/geofence', [DeviceLimitController::class, 'updateGeofence'])->name('geofence');
+            Route::get('/{user}/devices', [DeviceLimitController::class, 'devices'])->name('devices');
+            Route::post('/device/{device}/revoke', [DeviceLimitController::class, 'revokeDevice'])->name('revoke-device');
+            Route::post('/{user}/revoke-all', [DeviceLimitController::class, 'revokeAllDevices'])->name('revoke-all');
+        });
 
         Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
         Route::get('reports/vehicle', [ReportController::class, 'vehicleReport'])->name('reports.vehicle');

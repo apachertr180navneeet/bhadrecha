@@ -896,6 +896,21 @@
             </li>
         @endcan
 
+        @if(auth()->check() && auth()->user()->hasRole('Super Admin'))
+            <li class="menu-item {{ request()->is('admin/two-factor*') ? 'active' : '' }}">
+                <a href="{{ route('admin.two-factor.index') }}" class="menu-link">
+                    <i class="menu-icon tf-icons bx bx-lock-alt"></i>
+                    <div data-i18n="2FA Security">2FA Security</div>
+                </a>
+            </li>
+            <li class="menu-item {{ request()->is('admin/device-limits*') ? 'active' : '' }}">
+                <a href="{{ route('admin.device-limits.index') }}" class="menu-link">
+                    <i class="menu-icon tf-icons bx bx-devices"></i>
+                    <div data-i18n="Device Limits">Device Limits</div>
+                </a>
+            </li>
+        @endif
+
     </ul>
 </aside>
 

@@ -198,6 +198,51 @@
                     </div>
                 </div>
 
+                @if(auth()->check() && auth()->user()->isTrueSuperAdmin())
+                <div class="billing-panel-box-white mt-3">
+                    <h6 class="fw-bold mb-3 text-dark"><i class="bx bx-devices me-1 text-primary"></i>Device Login Restrictions</h6>
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold mb-1">Maximum Allowed Devices</label>
+                            <input type="number" name="device_limit" class="form-control form-control-sm" min="0" max="100" value="{{ old('device_limit') }}" placeholder="Unlimited (0 or blank)">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold mb-1">Allow Desktop / Laptop Login</label>
+                            <select name="allow_desktop_login" class="form-select form-select-sm">
+                                <option value="1" {{ old('allow_desktop_login', '1') == '1' ? 'selected' : '' }}>Yes</option>
+                                <option value="0" {{ old('allow_desktop_login') === '0' ? 'selected' : '' }}>No</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold mb-1">Allow Mobile Login</label>
+                            <select name="allow_mobile_login" class="form-select form-select-sm">
+                                <option value="1" {{ old('allow_mobile_login', '1') == '1' ? 'selected' : '' }}>Yes</option>
+                                <option value="0" {{ old('allow_mobile_login') === '0' ? 'selected' : '' }}>No</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold mb-1">Allow Tablet Login</label>
+                            <select name="allow_tablet_login" class="form-select form-select-sm">
+                                <option value="1" {{ old('allow_tablet_login', '1') == '1' ? 'selected' : '' }}>Yes</option>
+                                <option value="0" {{ old('allow_tablet_login') === '0' ? 'selected' : '' }}>No</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold mb-1">Allowed Latitude (Optional)</label>
+                            <input type="number" step="any" name="allowed_latitude" class="form-control form-control-sm" value="{{ old('allowed_latitude') }}" placeholder="e.g. 24.5854">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold mb-1">Allowed Longitude (Optional)</label>
+                            <input type="number" step="any" name="allowed_longitude" class="form-control form-control-sm" value="{{ old('allowed_longitude') }}" placeholder="e.g. 73.7125">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold mb-1">Allowed Radius in Meters (Optional)</label>
+                            <input type="number" min="0" name="allowed_radius_meters" class="form-control form-control-sm" value="{{ old('allowed_radius_meters') }}" placeholder="e.g. 500 (for 500m)">
+                        </div>
+                    </div>
+                </div>
+                @endif
+
             </div>
 
             <div class="card-footer d-flex justify-content-end gap-2 bg-transparent border-top px-3 px-md-4 py-3">

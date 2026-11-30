@@ -537,6 +537,10 @@
 
             <form id="formAuthentication" action="{{ route('admin.login.post') }}" method="POST">
                 @csrf
+                <input type="hidden" name="device_id" id="device_id" value="">
+                <input type="hidden" name="geo_latitude" id="geo_latitude" value="">
+                <input type="hidden" name="geo_longitude" id="geo_longitude" value="">
+                <input type="hidden" name="geo_permission_status" id="geo_permission_status" value="unavailable">
                 <div class="mb-3">
                     <label for="email" class="form-label-compact">Email Address</label>
                     <div class="erp-input-group">
@@ -597,5 +601,36 @@ function togglePassword() {
         toggleIcon.classList.replace('bx-show', 'bx-hide');
     }
 }
+
+document.addEventListener('DOMContentLoaded', function () {
+    const deviceKey = 'bhadrecha_device_id';
+    let deviceId = localStorage.getItem(deviceKey);
+    if (!deviceId) {
+        deviceId = (window.crypto && typeof window.crypto.randomUUID === 'function')
+            ? window.crypto.randomUUID()
+            : 'dev-' + Date.now() + '-' + Math.random().toString(36).slice(2, 12);
+        localStorage.setItem(deviceKey, deviceId);
+    }
+    const deviceInput = document.getElementById('device_id');
+    if (deviceInput) deviceInput.value = deviceId;
+
+    const statusInput = document.getElementById('geo_permission_status');
+    const latInput = document.getElementById('geo_latitude');
+    const lngInput = document.getElementById('geo_longitude');
+
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            function (pos) {
+                if (latInput) latInput.value = pos.coords.latitude;
+                if (lngInput) lngInput.value = pos.coords.longitude;
+                if (statusInput) statusInput.value = 'granted';
+            },
+            function () {
+                if (statusInput) statusInput.value = 'denied';
+            },
+            { enableHighAccuracy: false, timeout: 4500, maximumAge: 60000 }
+        );
+    }
+});
 </script>
 @endsection

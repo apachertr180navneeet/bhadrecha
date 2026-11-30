@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Models\UserDevice;
 use App\Models\Company;
 use App\Models\Branch;
 use App\Models\ActivityLog;
@@ -15,16 +16,51 @@ use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
 {
+    private function isTrueSuperAdmin(?User $user = null): bool
+    {
+        $user = $user ?? auth()->user();
+        return $user ? $user->hasRole('Super Admin') : false;
+    }
+
+    private function getAssignableRoles()
+    {
+        return $this->isTrueSuperAdmin()
+            ? Role::all()
+            : Role::whereNotIn('name', ['Admin', 'Super Admin'])->get();
+    }
+
+    private function authorizeUserAccess(User $targetUser, string $permission): void
+    {
+        $currentUser = auth()->user();
+
+        if (!$currentUser || (!$currentUser->can($permission) && !$currentUser->isSuperAdmin())) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        if (!$this->isTrueSuperAdmin($currentUser)) {
+            if ($targetUser->hasRole('Super Admin') || $targetUser->hasRole('Admin')) {
+                abort(403, 'Unauthorized action.');
+            }
+
+            if (!$currentUser->isSuperAdmin() && $currentUser->company_id && $targetUser->company_id != $currentUser->company_id) {
+                abort(403, 'Unauthorized action.');
+            }
+        }
+    }
+
     public function index(Request $request)
     {
         if (!auth()->user()->can('view users') && !auth()->user()->isSuperAdmin()) {
             abort(403, 'Unauthorized action.');
         }
 
-        $query = User::with(['company', 'branch', 'roles'])
-            ->whereDoesntHave('roles', function($q) {
-                $q->where('name', 'Super Admin');
+        $query = User::with(['company', 'branch', 'roles']);
+
+        if (!$this->isTrueSuperAdmin()) {
+            $query->whereDoesntHave('roles', function ($q) {
+                $q->whereIn('name', ['Admin', 'Super Admin']);
             });
+        }
 
         if (auth()->user()->isSuperAdmin()) {
             if ($request->filled('company_id')) {
@@ -59,17 +95,21 @@ class UserController extends Controller
 
         $users = $query->orderBy('created_at', 'desc')->paginate(15)->withQueryString();
         $companies = Company::where('status', 'active')->get();
-        $roles = Role::all();
-        $allRoles = Role::pluck('name')->toArray();
+        $roles = $this->getAssignableRoles();
+        $allRoles = $roles->pluck('name')->toArray();
 
         return view('admin.users.index', compact('users', 'companies', 'roles', 'allRoles'));
     }
 
     public function create()
     {
+        if (!auth()->user()->can('create users') && !auth()->user()->isSuperAdmin()) {
+            abort(403, 'Unauthorized action.');
+        }
+
         $companies = Company::where('status', 'active')->orderBy('name')->get();
         $branches = [];
-        $roles = Role::all();
+        $roles = $this->getAssignableRoles();
         $states = City::distinct()->where('status', 'active')->orderBy('state')->pluck('state')->mapWithKeys(fn($s) => [$s => true])->toArray();
         return view('admin.users.create', compact('companies', 'branches', 'roles', 'states'));
     }
@@ -98,6 +138,10 @@ class UserController extends Controller
 
     public function store(Request $request)
     {
+        if (!auth()->user()->can('create users') && !auth()->user()->isSuperAdmin()) {
+            abort(403, 'Unauthorized action.');
+        }
+
         $validated = $request->validate([
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
@@ -114,6 +158,10 @@ class UserController extends Controller
             'state' => 'nullable|string|max:100',
         ]);
 
+        if (!$this->isTrueSuperAdmin() && in_array($validated['role'], ['Admin', 'Super Admin'], true)) {
+            abort(403, 'Unauthorized action.');
+        }
+
         // Set default status for new users
         $validated['status'] = 'active';
 
@@ -128,12 +176,29 @@ class UserController extends Controller
         $user->company_id = $validated['company_id'] ?? null;
         $user->branch_id = $validated['branch_id'] ?? null;
         $user->status = $validated['status'];
-        $user->address = $validated['address'] ?? null;
-        $user->city = $validated['city'] ?? null;
-        $user->state = $validated['state'] ?? null;
+        $user->address = $validated['address'] ?? '';
+        $user->city = $validated['city'] ?? '';
+        $user->state = $validated['state'] ?? '';
         $user->role = in_array($validated['role'], ['admin', 'user']) ? $validated['role'] : 'user';
         $user->avatar = '';
         $user->bio = '';
+
+        if ($this->isTrueSuperAdmin()) {
+            $limit = $request->filled('device_limit') && (int) $request->device_limit > 0
+                ? (int) $request->device_limit
+                : null;
+            $user->device_limit = $limit;
+            $user->allow_desktop_login = (bool) $request->input('allow_desktop_login', 1);
+            $user->allow_mobile_login = (bool) $request->input('allow_mobile_login', 1);
+            $user->allow_tablet_login = (bool) $request->input('allow_tablet_login', 1);
+            $user->allowed_latitude = $request->filled('allowed_latitude') ? (float) $request->allowed_latitude : null;
+            $user->allowed_longitude = $request->filled('allowed_longitude') ? (float) $request->allowed_longitude : null;
+            $user->allowed_radius_meters = $request->filled('allowed_radius_meters') && (int) $request->allowed_radius_meters > 0
+                ? (int) $request->allowed_radius_meters
+                : null;
+            $user->device_limit_updated_by = auth()->id();
+            $user->device_limit_updated_at = now();
+        }
 
         $user->save();
         $user->assignRole($validated['role']);
@@ -153,6 +218,8 @@ class UserController extends Controller
 
     public function show(User $user)
     {
+        $this->authorizeUserAccess($user, 'view users');
+
         $relations = ['company', 'branch', 'roles'];
         if (Schema::hasTable('user_branches')) {
             $relations[] = 'accessibleBranches';
@@ -163,6 +230,8 @@ class UserController extends Controller
 
     public function edit(User $user)
     {
+        $this->authorizeUserAccess($user, 'edit users');
+
         if (Schema::hasTable('user_branches')) {
             $user->load('accessibleBranches');
             $assignedBranchIds = $user->accessibleBranches->pluck('id')->toArray();
@@ -171,13 +240,17 @@ class UserController extends Controller
         }
         $companies = Company::where('status', 'active')->orderBy('name')->get();
         $branches = Branch::where('company_id', $user->company_id)->get();
-        $roles = Role::all();
+        $roles = $this->getAssignableRoles();
         $states = City::distinct()->where('status', 'active')->orderBy('state')->pluck('state')->mapWithKeys(fn($s) => [$s => true])->toArray();
-        return view('admin.users.edit', compact('user', 'companies', 'branches', 'roles', 'states', 'assignedBranchIds'));
+        UserDevice::pruneExpired($user->id);
+        $activeDevices = $user->devices()->orderByDesc('last_active_at')->get();
+        return view('admin.users.edit', compact('user', 'companies', 'branches', 'roles', 'states', 'assignedBranchIds', 'activeDevices'));
     }
 
     public function update(Request $request, User $user)
     {
+        $this->authorizeUserAccess($user, 'edit users');
+
         $validated = $request->validate([
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
@@ -194,6 +267,10 @@ class UserController extends Controller
             'state' => 'nullable|string|max:100',
         ]);
 
+        if (!$this->isTrueSuperAdmin() && in_array($validated['role'], ['Admin', 'Super Admin'], true)) {
+            abort(403, 'Unauthorized action.');
+        }
+
         $user->first_name = $validated['first_name'];
         $user->last_name = $validated['last_name'];
         $user->full_name = $validated['first_name'] . ' ' . $validated['last_name'];
@@ -206,9 +283,26 @@ class UserController extends Controller
 
         $user->company_id = $validated['company_id'] ?? null;
         $user->branch_id = $validated['branch_id'] ?? null;
-        $user->address = $validated['address'] ?? null;
-        $user->city = $validated['city'] ?? null;
-        $user->state = $validated['state'] ?? null;
+        $user->address = $validated['address'] ?? '';
+        $user->city = $validated['city'] ?? '';
+        $user->state = $validated['state'] ?? '';
+
+        if ($this->isTrueSuperAdmin()) {
+            $limit = $request->filled('device_limit') && (int) $request->device_limit > 0
+                ? (int) $request->device_limit
+                : null;
+            $user->device_limit = $limit;
+            $user->allow_desktop_login = (bool) $request->input('allow_desktop_login', 1);
+            $user->allow_mobile_login = (bool) $request->input('allow_mobile_login', 1);
+            $user->allow_tablet_login = (bool) $request->input('allow_tablet_login', 1);
+            $user->allowed_latitude = $request->filled('allowed_latitude') ? (float) $request->allowed_latitude : null;
+            $user->allowed_longitude = $request->filled('allowed_longitude') ? (float) $request->allowed_longitude : null;
+            $user->allowed_radius_meters = $request->filled('allowed_radius_meters') && (int) $request->allowed_radius_meters > 0
+                ? (int) $request->allowed_radius_meters
+                : null;
+            $user->device_limit_updated_by = auth()->id();
+            $user->device_limit_updated_at = now();
+        }
 
         $user->save();
 
@@ -229,6 +323,8 @@ class UserController extends Controller
 
     public function destroy(User $user)
     {
+        $this->authorizeUserAccess($user, 'delete users');
+
         if ($user->id === auth()->id()) {
             return back()->with('error', 'You cannot delete your own account.');
         }
@@ -243,6 +339,8 @@ class UserController extends Controller
 
     public function toggleStatus(User $user)
     {
+        $this->authorizeUserAccess($user, 'edit users');
+
         if ($user->id === auth()->id()) {
             return back()->with('error', 'You cannot deactivate your own account.');
         }
