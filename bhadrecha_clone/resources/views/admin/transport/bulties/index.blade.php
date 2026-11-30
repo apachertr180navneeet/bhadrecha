@@ -212,7 +212,7 @@
                         <td>
                             @canany(['view bulties', 'edit bulties', 'cancel bulties', 'delete bulties'])
                             <div class="dropdown">
-                                <button type="button" class="btn erp-row-action-btn dropdown-toggle hide-arrow" data-bs-toggle="dropdown" data-bs-boundary="viewport" data-bs-popper-config='{"strategy":"fixed"}'><i class="bx bx-dots-vertical-rounded"></i></button>
+                                <button type="button" class="btn erp-row-action-btn dropdown-toggle hide-arrow" data-bs-toggle="dropdown" data-bs-display="static"><i class="bx bx-dots-vertical-rounded"></i></button>
                                 <div class="dropdown-menu">
                                     @can('view bulties')
                                     <a class="dropdown-item" href="{{ route('admin.transport.bulties.show', $bulty->id) }}"><i class="bx bx-show me-1"></i> View</a>
@@ -353,6 +353,51 @@
 
 @section('script')
 <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.erp-bulty-table .dropdown').forEach(function (dropdownEl) {
+            var toggleBtn = dropdownEl.querySelector('[data-bs-toggle="dropdown"]');
+            var menuEl = dropdownEl.querySelector('.dropdown-menu');
+            if (!toggleBtn || !menuEl) return;
+
+            dropdownEl.addEventListener('show.bs.dropdown', function () {
+                document.body.appendChild(menuEl);
+                var rect = toggleBtn.getBoundingClientRect();
+                menuEl.style.position = 'fixed';
+                menuEl.style.zIndex = '99999';
+                menuEl.style.minWidth = '180px';
+                menuEl.style.margin = '0';
+                menuEl.style.visibility = 'hidden';
+                menuEl.classList.add('show');
+
+                var menuHeight = menuEl.offsetHeight;
+                var menuWidth = menuEl.offsetWidth;
+                var spaceBelow = window.innerHeight - rect.bottom;
+                var top = spaceBelow >= menuHeight + 8 ? rect.bottom + 4 : Math.max(8, rect.top - menuHeight - 4);
+                var left = Math.min(rect.left, window.innerWidth - menuWidth - 8);
+                left = Math.max(8, left);
+
+                menuEl.style.top = top + 'px';
+                menuEl.style.left = left + 'px';
+                menuEl.style.right = 'auto';
+                menuEl.style.bottom = 'auto';
+                menuEl.style.transform = 'none';
+                menuEl.style.visibility = '';
+            });
+
+            dropdownEl.addEventListener('hide.bs.dropdown', function () {
+                dropdownEl.appendChild(menuEl);
+                menuEl.style.position = '';
+                menuEl.style.zIndex = '';
+                menuEl.style.top = '';
+                menuEl.style.left = '';
+                menuEl.style.right = '';
+                menuEl.style.bottom = '';
+                menuEl.style.transform = '';
+                menuEl.style.margin = '';
+            });
+        });
+    });
+
     function handleDelete(id, lrNo) {
         Swal.fire({
             title: 'Delete Bilty?',
