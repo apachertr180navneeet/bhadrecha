@@ -22,6 +22,13 @@ class UserController extends Controller
         return $user ? $user->hasRole('Super Admin') : false;
     }
 
+    private function getAssignableRoles()
+    {
+        return $this->isTrueSuperAdmin()
+            ? Role::all()
+            : Role::whereNotIn('name', ['Admin', 'Super Admin'])->get();
+    }
+
     private function authorizeUserAccess(User $targetUser, string $permission): void
     {
         $currentUser = auth()->user();
@@ -30,12 +37,8 @@ class UserController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
-        if ($targetUser->hasRole('Super Admin')) {
-            abort(403, 'Unauthorized action.');
-        }
-
         if (!$this->isTrueSuperAdmin($currentUser)) {
-            if ($targetUser->hasRole('Admin')) {
+            if ($targetUser->hasRole('Super Admin') || $targetUser->hasRole('Admin')) {
                 abort(403, 'Unauthorized action.');
             }
 
@@ -53,11 +56,7 @@ class UserController extends Controller
 
         $query = User::with(['company', 'branch', 'roles']);
 
-        if ($this->isTrueSuperAdmin()) {
-            $query->whereDoesntHave('roles', function ($q) {
-                $q->where('name', 'Super Admin');
-            });
-        } else {
+        if (!$this->isTrueSuperAdmin()) {
             $query->whereDoesntHave('roles', function ($q) {
                 $q->whereIn('name', ['Admin', 'Super Admin']);
             });
@@ -96,8 +95,7 @@ class UserController extends Controller
 
         $users = $query->orderBy('created_at', 'desc')->paginate(15)->withQueryString();
         $companies = Company::where('status', 'active')->get();
-        $excludedRoles = $this->isTrueSuperAdmin() ? ['Super Admin'] : ['Admin', 'Super Admin'];
-        $roles = Role::whereNotIn('name', $excludedRoles)->get();
+        $roles = $this->getAssignableRoles();
         $allRoles = $roles->pluck('name')->toArray();
 
         return view('admin.users.index', compact('users', 'companies', 'roles', 'allRoles'));
@@ -111,8 +109,7 @@ class UserController extends Controller
 
         $companies = Company::where('status', 'active')->orderBy('name')->get();
         $branches = [];
-        $excludedRoles = $this->isTrueSuperAdmin() ? ['Super Admin'] : ['Admin', 'Super Admin'];
-        $roles = Role::whereNotIn('name', $excludedRoles)->get();
+        $roles = $this->getAssignableRoles();
         $states = City::distinct()->where('status', 'active')->orderBy('state')->pluck('state')->mapWithKeys(fn($s) => [$s => true])->toArray();
         return view('admin.users.create', compact('companies', 'branches', 'roles', 'states'));
     }
@@ -161,8 +158,7 @@ class UserController extends Controller
             'state' => 'nullable|string|max:100',
         ]);
 
-        $disallowedRoles = $this->isTrueSuperAdmin() ? ['Super Admin'] : ['Admin', 'Super Admin'];
-        if (in_array($validated['role'], $disallowedRoles, true)) {
+        if (!$this->isTrueSuperAdmin() && in_array($validated['role'], ['Admin', 'Super Admin'], true)) {
             abort(403, 'Unauthorized action.');
         }
 
@@ -244,8 +240,7 @@ class UserController extends Controller
         }
         $companies = Company::where('status', 'active')->orderBy('name')->get();
         $branches = Branch::where('company_id', $user->company_id)->get();
-        $excludedRoles = $this->isTrueSuperAdmin() ? ['Super Admin'] : ['Admin', 'Super Admin'];
-        $roles = Role::whereNotIn('name', $excludedRoles)->get();
+        $roles = $this->getAssignableRoles();
         $states = City::distinct()->where('status', 'active')->orderBy('state')->pluck('state')->mapWithKeys(fn($s) => [$s => true])->toArray();
         UserDevice::pruneExpired($user->id);
         $activeDevices = $user->devices()->orderByDesc('last_active_at')->get();
@@ -272,8 +267,7 @@ class UserController extends Controller
             'state' => 'nullable|string|max:100',
         ]);
 
-        $disallowedRoles = $this->isTrueSuperAdmin() ? ['Super Admin'] : ['Admin', 'Super Admin'];
-        if (in_array($validated['role'], $disallowedRoles, true)) {
+        if (!$this->isTrueSuperAdmin() && in_array($validated['role'], ['Admin', 'Super Admin'], true)) {
             abort(403, 'Unauthorized action.');
         }
 
