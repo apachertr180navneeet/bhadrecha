@@ -349,7 +349,7 @@ class BultyController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Could not calculate route distance for the selected cities.',
-            ], 422);
+            ]);
         }
 
         return response()->json(array_merge(['success' => true], $metrics));
@@ -450,6 +450,24 @@ class BultyController extends Controller
                 }
             } catch (\Throwable $e) {
                 Log::warning("Nominatim geocode failed for {$q}: " . $e->getMessage());
+            }
+
+            try {
+                $res = Http::timeout(6)->get('https://photon.komoot.io/api/', [
+                    'q' => $q,
+                    'limit' => 1,
+                ]);
+                if ($res->successful()) {
+                    $coords = $res->json('features.0.geometry.coordinates');
+                    if (is_array($coords) && count($coords) >= 2) {
+                        $lng = round((float) $coords[0], 7);
+                        $lat = round((float) $coords[1], 7);
+                        $city->update(['latitude' => $lat, 'longitude' => $lng]);
+                        return ['lat' => $lat, 'lng' => $lng];
+                    }
+                }
+            } catch (\Throwable $e) {
+                Log::warning("Photon geocode failed for {$q}: " . $e->getMessage());
             }
         }
 
