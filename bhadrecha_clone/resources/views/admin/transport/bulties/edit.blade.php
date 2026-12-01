@@ -1166,8 +1166,8 @@
 <script>
     $(document).ready(function() {
         function getCompanyBranchData() {
-            const companyId = $('[name="company_id"]').val();
-            const branchId = $('[name="branch_id"]').val();
+            const companyId = $('#biltyForm [name="company_id"]').val();
+            const branchId = $('#biltyForm [name="branch_id"]').val();
             if (!companyId) {
                 Swal.fire({ icon: 'error', title: 'Error', text: 'Please select Company and Branch first.', toast: true, position: 'top-end', showConfirmButton: false, timer: 3000 });
                 return null;
@@ -1495,8 +1495,8 @@
             // Quick Add Driver
             $('#quickAddDriverForm').on('submit', function(e) {
                 e.preventDefault();
-                const companyId = $('[name="company_id"]').val() || '';
-                const branchId = $('[name="branch_id"]').val() || '';
+                const companyId = $('#biltyForm [name="company_id"]').val() || '';
+                const branchId = $('#biltyForm [name="branch_id"]').val() || '';
                 const cbData = { company_id: companyId, branch_id: branchId };
                 const btn = $(this).find('button[type="submit"]');
                 btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');

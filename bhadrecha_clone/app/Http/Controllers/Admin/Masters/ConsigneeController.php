@@ -319,10 +319,17 @@ class ConsigneeController extends Controller
             'address' => 'nullable|string|max:255',
         ]);
 
+        $inputCompany = $request->input('company_id');
+        $inputBranch = $request->input('branch_id');
         $sessionCompany = session('current_company_id');
         $sessionBranch = session('current_branch_id');
-        $validated['company_id'] = $request->input('company_id') ?: (($sessionCompany && $sessionCompany !== 'all') ? $sessionCompany : auth()->user()->company_id);
-        $validated['branch_id'] = $request->input('branch_id') ?: (($sessionBranch && $sessionBranch !== 'all') ? $sessionBranch : auth()->user()->branch_id);
+
+        $validated['company_id'] = (is_numeric($inputCompany) && (int) $inputCompany > 0)
+            ? (int) $inputCompany
+            : ((is_numeric($sessionCompany) && (int) $sessionCompany > 0) ? (int) $sessionCompany : auth()->user()->company_id);
+        $validated['branch_id'] = (is_numeric($inputBranch) && (int) $inputBranch > 0)
+            ? (int) $inputBranch
+            : ((is_numeric($sessionBranch) && (int) $sessionBranch > 0) ? (int) $sessionBranch : auth()->user()->branch_id);
         $validated['status'] = 'active';
         if (array_key_exists('phone', $validated) && $validated['phone'] === '') {
             $validated['phone'] = null;

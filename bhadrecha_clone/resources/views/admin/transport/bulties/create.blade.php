@@ -1163,8 +1163,8 @@
 <script>
     $(document).ready(function() {
         function getCompanyBranchData() {
-            const companyId = $('[name="company_id"]').val() || '{{ auth()->user()->company_id }}';
-            const branchId = $('#branch_id').val() || $('[name="branch_id"]').val() || '{{ $branchId ?? "" }}';
+            const companyId = $('#biltyForm [name="company_id"]').val() || '{{ auth()->user()->company_id }}';
+            const branchId = $('#branch_id').val() || $('#biltyForm [name="branch_id"]').val() || '{{ $branchId ?? "" }}';
             if (!companyId) {
                 Swal.fire({ icon: 'error', title: 'Error', text: 'Please select Company and Branch first.', toast: true, position: 'top-end', showConfirmButton: false, timer: 3000 });
                 return null;
@@ -1584,8 +1584,8 @@
                     method: 'GET',
                     data: { 
                         term: term,
-                        company_id: $('[name="company_id"]').val() || '{{ auth()->user()->company_id }}',
-                        branch_id: $('#branch_id').val() || $('[name="branch_id"]').val() || '{{ $branchId ?? "" }}'
+                        company_id: $('#biltyForm [name="company_id"]').val() || '{{ auth()->user()->company_id }}',
+                        branch_id: $('#branch_id').val() || $('#biltyForm [name="branch_id"]').val() || '{{ $branchId ?? "" }}'
                     },
                     success: function(consignees) {
                         if (consignees.length > 0) {
@@ -1698,8 +1698,8 @@
             // Quick Add Driver
             $('#quickAddDriverForm').on('submit', function(e) {
                 e.preventDefault();
-                const companyId = $('[name="company_id"]').val() || '';
-                const branchId = $('[name="branch_id"]').val() || '';
+                const companyId = $('#biltyForm [name="company_id"]').val() || '';
+                const branchId = $('#biltyForm [name="branch_id"]').val() || '';
                 const cbData = { company_id: companyId, branch_id: branchId };
                 const btn = $(this).find('button[type="submit"]');
                 btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
@@ -1841,7 +1841,7 @@
         $(document).on('input blur', '#lr_no', function() {
             clearTimeout(lrCheckTimer);
             const lrVal = $(this).val().trim();
-            const branchId = $('#branch_id').val() || $('[name="branch_id"]').val() || '';
+            const branchId = $('#branch_id').val() || $('#biltyForm [name="branch_id"]').val() || '';
             const $feedback = $('#lrDuplicateFeedback');
 
             if (!lrVal) {
@@ -2408,8 +2408,8 @@
                     data: {
                         _token: "{{ csrf_token() }}",
                         raw_text: rawText,
-                        company_id: $('#company_id').val() || $('[name="company_id"]').val() || '',
-                        branch_id: $('#branch_id').val() || $('[name="branch_id"]').val() || '',
+                        company_id: $('#company_id').val() || $('#biltyForm [name="company_id"]').val() || '',
+                        branch_id: $('#branch_id').val() || $('#biltyForm [name="branch_id"]').val() || '',
                     },
                 });
 
