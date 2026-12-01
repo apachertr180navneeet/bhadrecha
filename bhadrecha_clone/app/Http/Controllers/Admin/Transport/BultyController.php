@@ -224,14 +224,14 @@ class BultyController extends Controller
         }
 
         $companies = [];
-        if (auth()->user()->isSuperAdmin() || empty(auth()->user()->company_id) || auth()->user()->hasRole(['Admin', 'Super Admin']) || auth()->user()->can('manage companies')) {
+        if (auth()->user()->hasAllCompanyAccess() || empty(auth()->user()->company_id) || auth()->user()->hasRole(['Admin', 'Super Admin']) || auth()->user()->can('manage companies')) {
             $companies = Company::where('status', 'active')->get();
         }
 
         $user = auth()->user();
-        if ($user->isSuperAdmin() || $user->isCompanyAdmin()) {
+        if ($user->hasAllCompanyAccess() || $user->isCompanyAdmin()) {
             $branches = Branch::where('status', 'active');
-            if ($user->isCompanyAdmin() && $user->company_id) {
+            if ($user->isCompanyAdmin() && !$user->hasAllCompanyAccess() && $user->company_id) {
                 $branches->where('company_id', $user->company_id);
             }
             $branches = $branches->get();
@@ -567,14 +567,14 @@ class BultyController extends Controller
         }
 
         $companies = [];
-        if (auth()->user()->isSuperAdmin() || empty(auth()->user()->company_id) || auth()->user()->hasRole(['Admin', 'Super Admin']) || auth()->user()->can('manage companies')) {
+        if (auth()->user()->hasAllCompanyAccess() || empty(auth()->user()->company_id) || auth()->user()->hasRole(['Admin', 'Super Admin']) || auth()->user()->can('manage companies')) {
             $companies = Company::where('status', 'active')->get();
         }
 
         $user = auth()->user();
-        if ($user->isSuperAdmin() || $user->isCompanyAdmin()) {
+        if ($user->hasAllCompanyAccess() || $user->isCompanyAdmin()) {
             $branches = Branch::where('status', 'active');
-            if ($user->isCompanyAdmin() && $user->company_id) {
+            if ($user->isCompanyAdmin() && !$user->hasAllCompanyAccess() && $user->company_id) {
                 $branches->where('company_id', $user->company_id);
             }
             $branches = $branches->get();
@@ -706,7 +706,7 @@ class BultyController extends Controller
             abort(401);
         }
 
-        if ($user->isSuperAdmin()) {
+        if ($user->hasAllCompanyAccess()) {
             return;
         }
 

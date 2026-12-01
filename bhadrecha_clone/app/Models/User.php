@@ -281,9 +281,22 @@ class User extends Authenticatable implements JWTSubject
         return $this->isSuperAdmin() || $this->isCompanyAdmin() || $this->isBranchManager();
     }
 
-    public function canAccessCompany($companyId)
+    public function hasAllCompanyAccess(): bool
     {
         if ($this->isSuperAdmin()) {
+            return true;
+        }
+
+        try {
+            return $this->hasRole('Bilty Masters');
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    public function canAccessCompany($companyId)
+    {
+        if ($this->hasAllCompanyAccess()) {
             return true;
         }
 
@@ -301,10 +314,10 @@ class User extends Authenticatable implements JWTSubject
         }
 
         if ($branchId === 'all') {
-            return $this->isSuperAdmin() || $this->isCompanyAdmin() || count($this->assigned_branch_ids) > 1;
+            return $this->hasAllCompanyAccess() || $this->isCompanyAdmin() || count($this->assigned_branch_ids) > 1;
         }
 
-        if ($this->isSuperAdmin()) {
+        if ($this->hasAllCompanyAccess()) {
             return true;
         }
 

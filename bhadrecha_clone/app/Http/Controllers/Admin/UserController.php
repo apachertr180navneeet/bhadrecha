@@ -122,7 +122,7 @@ class UserController extends Controller
             $query->where('company_id', $companyId);
         }
         $user = auth()->user();
-        if ($user && !$user->isSuperAdmin() && !$user->isCompanyAdmin() && !empty($user->assigned_branch_ids)) {
+        if ($user && !$user->hasAllCompanyAccess() && !$user->isCompanyAdmin() && !empty($user->assigned_branch_ids)) {
             $query->whereIn('id', $user->assigned_branch_ids);
         }
         $branches = $query->orderBy('name')->get();

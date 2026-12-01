@@ -31,7 +31,7 @@ class SuperAdminController extends Controller
 
         $branchFilter = ($currentBranchId && $currentBranchId !== 'all') ? (int)$currentBranchId : null;
 
-        if ($user->isSuperAdmin()) {
+        if ($user->hasAllCompanyAccess()) {
             $kpi = $this->getSuperAdminKPIs($branchFilter);
         } elseif ($user->isCompanyAdmin()) {
             $kpi = $this->getCompanyAdminKPIs($user->company_id, $branchFilter);
@@ -42,7 +42,7 @@ class SuperAdminController extends Controller
 
         $query = ActivityLog::with(['user', 'company', 'branch'])->orderBy('created_at', 'desc')->limit(10);
 
-        if (!$user->isSuperAdmin()) {
+        if (!$user->hasAllCompanyAccess()) {
             $query->where('company_id', $user->company_id);
         }
 
@@ -472,13 +472,13 @@ class SuperAdminController extends Controller
         $companyId = $request->company_id;
 
         if ($companyId === 'all') {
-            if (!auth()->user()->isSuperAdmin()) {
+            if (!auth()->user()->hasAllCompanyAccess()) {
                 return back()->with('error', 'Unauthorized: only super admin can view all companies.');
             }
             session(['current_company_id' => 'all', 'current_branch_id' => null]);
         } elseif ($companyId) {
             $user = auth()->user();
-            if (!$user->isSuperAdmin() && !$user->canAccessCompany($companyId)) {
+            if (!$user->hasAllCompanyAccess() && !$user->canAccessCompany($companyId)) {
                 return back()->with('error', 'Unauthorized company access.');
             }
             session(['current_company_id' => $companyId, 'current_branch_id' => null]);

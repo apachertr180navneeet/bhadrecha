@@ -85,8 +85,9 @@ class AdminAuthController extends Controller
                     $user->last_login_at = now();
                     $user->save();
 
-                    session(['current_company_id' => $user->company_id]);
-                    session(['current_branch_id' => $user->branch_id]);
+                    $hasAllCompanies = $user->hasAllCompanyAccess() && !$user->isSuperAdmin();
+                    session(['current_company_id' => $hasAllCompanies ? 'all' : $user->company_id]);
+                    session(['current_branch_id' => $hasAllCompanies ? 'all' : $user->branch_id]);
                     session(['login_at' => now()->toDateTimeString()]);
 
                     return redirect()->route("admin.dashboard")->with("success", "Welcome to your dashboard.");
@@ -165,9 +166,10 @@ class AdminAuthController extends Controller
         $user->last_login_at = now();
         $user->save();
 
+        $hasAllCompanies = $user->hasAllCompanyAccess() && !$user->isSuperAdmin();
         session([
-            'current_company_id' => $user->company_id,
-            'current_branch_id' => $user->branch_id,
+            'current_company_id' => $hasAllCompanies ? 'all' : $user->company_id,
+            'current_branch_id' => $hasAllCompanies ? 'all' : $user->branch_id,
             '2fa_verified' => true,
             'login_at' => now()->toDateTimeString(),
         ]);

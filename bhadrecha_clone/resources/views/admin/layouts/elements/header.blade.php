@@ -16,7 +16,7 @@
 				$headerUser = auth()->user();
 				$headerBranches = collect();
 				if ($headerUser) {
-					if ($headerUser->isSuperAdmin()) {
+					if ($headerUser->hasAllCompanyAccess()) {
 						$headerBranches = \App\Models\Branch::where('status', 'active')->orderBy('name')->get();
 					} elseif ($headerUser->isCompanyAdmin()) {
 						$headerBranches = \App\Models\Branch::where('company_id', $headerUser->company_id)->where('status', 'active')->orderBy('name')->get();
@@ -26,7 +26,7 @@
 				}
 				$headerCurrentBranchId = session('current_branch_id');
 			@endphp
-			@if($headerBranches->count() > 1 || ($headerUser && ($headerUser->isSuperAdmin() || $headerUser->isCompanyAdmin())))
+			@if($headerBranches->count() > 1 || ($headerUser && ($headerUser->hasAllCompanyAccess() || $headerUser->isCompanyAdmin())))
 			@php
 				$activeBranchObj = ($headerCurrentBranchId && $headerCurrentBranchId !== 'all')
 					? $headerBranches->firstWhere('id', $headerCurrentBranchId)

@@ -1229,7 +1229,7 @@ class TripController extends Controller
         $fuelPumps = FuelPump::with('fuelCompany')->orderBy('name')->get();
         
         $user = auth()->user();
-        if ($user && $user->isSuperAdmin()) {
+        if ($user && $user->hasAllCompanyAccess()) {
             $companies = \App\Models\Company::orderBy('name')->get();
         } elseif ($user && $user->company_id) {
             $companies = \App\Models\Company::where('id', $user->company_id)->get();
@@ -1815,7 +1815,7 @@ class TripController extends Controller
         $adblueCompanies = AdBlueCompany::orderBy('name')->get();
         
         $user = auth()->user();
-        if ($user && $user->isSuperAdmin()) {
+        if ($user && $user->hasAllCompanyAccess()) {
             $companies = \App\Models\Company::orderBy('name')->get();
         } elseif ($user && $user->company_id) {
             $companies = \App\Models\Company::where('id', $user->company_id)->get();

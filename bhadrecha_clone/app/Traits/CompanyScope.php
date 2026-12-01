@@ -18,7 +18,7 @@ trait CompanyScope
             $hasCompany = in_array('company_id', $model->getFillable());
             $hasBranch = in_array('branch_id', $model->getFillable());
 
-            if ($user->isSuperAdmin()) {
+            if ($user->hasAllCompanyAccess()) {
                 $sessionCompanyId = session('current_company_id');
                 $sessionBranchId = session('current_branch_id');
 
