@@ -1677,7 +1677,7 @@
                 },
                 error: function(xhr) {
                     btn.prop('disabled', false).html('Save Consignor');
-                    const msg = xhr.responseJSON?.errors ? Object.values(xhr.responseJSON.errors).flat().join('<br>') : 'Error.';
+                    const msg = xhr.responseJSON?.errors ? Object.values(xhr.responseJSON.errors).flat().join('<br>') : (xhr.responseJSON?.message || 'Something went wrong. Please try again.');
                     $error.removeClass('d-none').html(msg);
                 }
             });
@@ -1704,7 +1704,7 @@
                 },
                 error: function(xhr) {
                     btn.prop('disabled', false).html('Save Consignee');
-                    const msg = xhr.responseJSON?.errors ? Object.values(xhr.responseJSON.errors).flat().join('<br>') : 'Error.';
+                    const msg = xhr.responseJSON?.errors ? Object.values(xhr.responseJSON.errors).flat().join('<br>') : (xhr.responseJSON?.message || 'Something went wrong. Please try again.');
                     $error.removeClass('d-none').html(msg);
                 }
             });
@@ -1775,7 +1775,7 @@
                 },
                 error: function(xhr) {
                     btn.prop('disabled', false).html('Save Item');
-                    const msg = xhr.responseJSON?.errors ? Object.values(xhr.responseJSON.errors).flat().join('<br>') : 'Error.';
+                    const msg = xhr.responseJSON?.errors ? Object.values(xhr.responseJSON.errors).flat().join('<br>') : (xhr.responseJSON?.message || 'Something went wrong. Please try again.');
                     $error.removeClass('d-none').html(msg);
                 }
             });
@@ -1900,7 +1900,7 @@
                     Swal.fire({ icon: 'success', title: 'Success!', text: 'City added and selected successfully.', toast: true, position: 'top-end', showConfirmButton: false, timer: 3000 });
                 },
                 error: function(xhr) {
-                    var msg = xhr.responseJSON?.errors ? Object.values(xhr.responseJSON.errors).flat().join('<br>') : 'Error.';
+                    var msg = xhr.responseJSON?.errors ? Object.values(xhr.responseJSON.errors).flat().join('<br>') : (xhr.responseJSON?.message || 'Something went wrong. Please try again.');
                     $error.removeClass('d-none').html(msg);
                 },
                 complete: function() { $btn.prop('disabled', false).text('Save City'); }

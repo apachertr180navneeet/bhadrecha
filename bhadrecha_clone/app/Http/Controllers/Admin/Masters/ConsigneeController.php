@@ -314,17 +314,38 @@ class ConsigneeController extends Controller
         }
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'phone' => 'nullable|string|max:20',
+            'phone' => ['nullable', 'string', 'max:20', Rule::unique('consignees', 'phone')],
             'gstin' => 'nullable|string|max:20',
-            'address' => 'nullable|string',
+            'address' => 'nullable|string|max:255',
         ]);
 
+        $sessionCompany = session('current_company_id');
         $sessionBranch = session('current_branch_id');
-        $validated['company_id'] = $request->input('company_id', auth()->user()->company_id);
+        $validated['company_id'] = $request->input('company_id') ?: (($sessionCompany && $sessionCompany !== 'all') ? $sessionCompany : auth()->user()->company_id);
         $validated['branch_id'] = $request->input('branch_id') ?: (($sessionBranch && $sessionBranch !== 'all') ? $sessionBranch : auth()->user()->branch_id);
         $validated['status'] = 'active';
+        if (array_key_exists('phone', $validated) && $validated['phone'] === '') {
+            $validated['phone'] = null;
+        }
 
-        $consignee = Consignee::create($validated);
+        if (empty($validated['company_id'])) {
+            return response()->json([
+                'errors' => ['company_id' => ['Please select a Company first.']],
+            ], 422);
+        }
+
+        try {
+            $consignee = Consignee::create($validated);
+        } catch (\Illuminate\Database\QueryException $e) {
+            if (str_contains($e->getMessage(), "Column 'phone' cannot be null")) {
+                return response()->json([
+                    'errors' => ['phone' => ['Phone number is required.']],
+                ], 422);
+            }
+            return response()->json([
+                'errors' => ['name' => ['Unable to save consignee: ' . $e->getMessage()]],
+            ], 422);
+        }
 
         ActivityLog::log('consignee_quick_created', "Quick created consignee: {$consignee->name}", $consignee);
 

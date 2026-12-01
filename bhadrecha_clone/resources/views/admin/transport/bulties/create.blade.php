@@ -1981,7 +1981,7 @@
                     Swal.fire({ icon: 'success', title: 'Success!', text: 'City added and selected successfully.', toast: true, position: 'top-end', showConfirmButton: false, timer: 3000 });
                 },
                 error: function(xhr) {
-                    var msg = xhr.responseJSON?.errors ? Object.values(xhr.responseJSON.errors).flat().join('<br>') : 'Error.';
+                    var msg = xhr.responseJSON?.errors ? Object.values(xhr.responseJSON.errors).flat().join('<br>') : (xhr.responseJSON?.message || 'Something went wrong. Please try again.');
                     $error.removeClass('d-none').html(msg);
                 },
                 complete: function() { $btn.prop('disabled', false).text('Save City'); }

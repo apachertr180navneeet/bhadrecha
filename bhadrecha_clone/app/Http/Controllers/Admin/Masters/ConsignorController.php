@@ -298,21 +298,43 @@ class ConsignorController extends Controller
 
     public function quickStore(Request $request)
     {
-        if (!auth()->user()->can('create consignors') && !auth()->user()->isSuperAdmin()) {
+        if (!auth()->user()->can('create consignors') && !auth()->user()->can('create bulties') && !auth()->user()->isSuperAdmin()) {
             return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
         }
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'phone' => 'nullable|string|max:20',
+            'phone' => ['nullable', 'string', 'max:20', Rule::unique('consignors', 'phone')],
             'gstin' => 'nullable|string|max:20',
-            'address' => 'nullable|string',
+            'address' => 'nullable|string|max:255',
         ]);
 
-    $validated['company_id'] = $request->input('company_id', auth()->user()->company_id);
-    $validated['branch_id'] = $request->input('branch_id', auth()->user()->branch_id);
-    $validated['status'] = 'active';
+        $sessionCompany = session('current_company_id');
+        $sessionBranch = session('current_branch_id');
+        $validated['company_id'] = $request->input('company_id') ?: (($sessionCompany && $sessionCompany !== 'all') ? $sessionCompany : auth()->user()->company_id);
+        $validated['branch_id'] = $request->input('branch_id') ?: (($sessionBranch && $sessionBranch !== 'all') ? $sessionBranch : auth()->user()->branch_id);
+        $validated['status'] = 'active';
+        if (array_key_exists('phone', $validated) && $validated['phone'] === '') {
+            $validated['phone'] = null;
+        }
 
-        $consignor = Consignor::create($validated);
+        if (empty($validated['company_id'])) {
+            return response()->json([
+                'errors' => ['company_id' => ['Please select a Company first.']],
+            ], 422);
+        }
+
+        try {
+            $consignor = Consignor::create($validated);
+        } catch (\Illuminate\Database\QueryException $e) {
+            if (str_contains($e->getMessage(), "Column 'phone' cannot be null")) {
+                return response()->json([
+                    'errors' => ['phone' => ['Phone number is required.']],
+                ], 422);
+            }
+            return response()->json([
+                'errors' => ['name' => ['Unable to save consignor: ' . $e->getMessage()]],
+            ], 422);
+        }
 
         ActivityLog::log('consignor_quick_created', "Quick created consignor: {$consignor->name}", $consignor);
 
