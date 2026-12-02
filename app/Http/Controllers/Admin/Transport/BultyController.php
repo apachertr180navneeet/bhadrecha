@@ -560,7 +560,7 @@ class BultyController extends Controller
         $companyId = $request->input('company_id') ?: $user->company_id;
         $branchId = $request->input('branch_id') ?: ($user->branch_id ?: ($user->assigned_branch_ids[0] ?? null));
 
-        if ($branchId && !$user->canAccessBranch($branchId)) {
+        if ($branchId && !$user->isBranchManager() && !$user->canAccessBranch($branchId)) {
             return back()->withErrors(['branch_id' => 'You are not authorized to create bilties for this branch.'])->withInput();
         }
 
@@ -747,7 +747,7 @@ class BultyController extends Controller
         $companyId = $request->input('company_id') ?: ($user->company_id ?: $bulty->company_id);
         $branchId = $request->input('branch_id') ?: ($user->branch_id ?: $bulty->branch_id);
 
-        if ($branchId && !$user->canAccessBranch($branchId)) {
+        if ($branchId && !$user->isBranchManager() && !$user->canAccessBranch($branchId)) {
             return back()->withErrors(['branch_id' => 'You are not authorized to assign this branch.'])->withInput();
         }
         if ($companyId) {
