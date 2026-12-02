@@ -57,6 +57,13 @@ class BultyController extends Controller
             $query->where('status', $request->status);
         }
 
+        if ($request->filled('company_id')) {
+            if (method_exists(auth()->user(), 'canAccessCompany') && !auth()->user()->canAccessCompany($request->company_id)) {
+                abort(403, 'Unauthorized access to this company records.');
+            }
+            $query->where('company_id', $request->company_id);
+        }
+
         if ($request->filled('branch_id')) {
             if (!auth()->user()->canAccessBranch($request->branch_id)) {
                 abort(403, 'Unauthorized access to this branch records.');
@@ -93,7 +100,35 @@ class BultyController extends Controller
 
         $bulties = $query->paginate(15)->withQueryString();
 
-        return view('admin.transport.bulties.index', compact('bulties', 'statusCounts', 'dateSort', 'totalRemainingAmount'));
+        $user = auth()->user();
+        if ($user->isSuperAdmin() || empty($user->company_id) || $user->hasRole(['Admin', 'Super Admin']) || $user->can('manage companies')) {
+            $companies = Company::where('status', 'active')->orderBy('name')->get(['id', 'name']);
+        } else {
+            $companyIds = collect([$user->company_id])->filter();
+            if (method_exists($user, 'accessibleCompanies')) {
+                $companyIds = $companyIds->merge($user->accessibleCompanies()->pluck('companies.id'));
+            }
+            $companies = Company::where('status', 'active')->whereIn('id', $companyIds->unique())->orderBy('name')->get(['id', 'name']);
+        }
+
+        $branchQuery = Branch::where('status', 'active')->orderBy('name');
+        if ($user->isSuperAdmin()) {
+            // All active branches
+        } elseif ($user->isCompanyAdmin() && $user->company_id) {
+            $branchQuery->where('company_id', $user->company_id);
+        } elseif (!empty($user->assigned_branch_ids)) {
+            $branchQuery->whereIn('id', $user->assigned_branch_ids);
+        } elseif ($user->branch_id) {
+            $branchQuery->where('id', $user->branch_id);
+        } else {
+            $branchQuery->whereRaw('1 = 0');
+        }
+        if ($request->filled('company_id')) {
+            $branchQuery->where('company_id', $request->company_id);
+        }
+        $branches = $branchQuery->get(['id', 'name', 'company_id']);
+
+        return view('admin.transport.bulties.index', compact('bulties', 'statusCounts', 'dateSort', 'totalRemainingAmount', 'companies', 'branches'));
     }
 
     public function exportExcel(Request $request)
@@ -124,6 +159,13 @@ class BultyController extends Controller
 
         if ($request->filled('status')) {
             $query->where('status', $request->status);
+        }
+
+        if ($request->filled('company_id')) {
+            if (method_exists(auth()->user(), 'canAccessCompany') && !auth()->user()->canAccessCompany($request->company_id)) {
+                abort(403, 'Unauthorized access to this company records.');
+            }
+            $query->where('company_id', $request->company_id);
         }
 
         if ($request->filled('branch_id')) {

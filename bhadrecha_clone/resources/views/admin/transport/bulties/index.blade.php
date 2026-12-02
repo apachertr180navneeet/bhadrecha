@@ -105,7 +105,7 @@
                 @if(request()->filled('status'))
                     <input type="hidden" name="status" value="{{ request('status') }}">
                 @endif
-                <div class="col-12 col-lg-3">
+                <div class="col-12 col-md-6 col-lg-4">
                     <div class="erp-tb-input-wrap">
                         <i class="bx bx-search"></i>
                         <input type="text" name="search" placeholder="Search LR No, Truck, Consignor..." value="{{ request('search') }}">
@@ -126,7 +126,67 @@
                     </div>
                 </div>
 
-                <div class="col-6 col-md-3 col-lg-2 dropdown">
+                <div class="col-6 col-md-4 col-lg-2 dropdown">
+                    @php
+                        $curCompanyId = request('company_id', '');
+                        $curCompanyObj = $companies->firstWhere('id', $curCompanyId);
+                    @endphp
+                    <input type="hidden" name="company_id" id="bulty-company-input" value="{{ $curCompanyId }}">
+                    <button type="button" class="erp-tb-dd-btn dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="text-truncate">{{ $curCompanyObj ? $curCompanyObj->name : 'All Companies' }}</span>
+                        <i class="bx bx-chevron-down text-light opacity-75"></i>
+                    </button>
+                    <ul class="dropdown-menu erp-tb-dd-menu" style="max-height: 260px; overflow-y: auto;">
+                        <li>
+                            <a href="javascript:void(0)" class="dropdown-item erp-tb-dd-opt {{ $curCompanyId === '' ? 'active' : '' }}"
+                                onclick="document.getElementById('bulty-company-input').value=''; document.getElementById('bulty-branch-input').value=''; this.closest('form').submit();">
+                                <span>All Companies</span>
+                                @if($curCompanyId === '')<i class="bx bx-check fs-6"></i>@endif
+                            </a>
+                        </li>
+                        @foreach($companies as $company)
+                        <li>
+                            <a href="javascript:void(0)" class="dropdown-item erp-tb-dd-opt {{ (string)$curCompanyId === (string)$company->id ? 'active' : '' }}"
+                                onclick="document.getElementById('bulty-company-input').value='{{ $company->id }}'; document.getElementById('bulty-branch-input').value=''; this.closest('form').submit();">
+                                <span>{{ $company->name }}</span>
+                                @if((string)$curCompanyId === (string)$company->id)<i class="bx bx-check fs-6"></i>@endif
+                            </a>
+                        </li>
+                        @endforeach
+                    </ul>
+                </div>
+
+                <div class="col-6 col-md-4 col-lg-2 dropdown">
+                    @php
+                        $curBranchId = request('branch_id', '');
+                        $curBranchObj = $branches->firstWhere('id', $curBranchId);
+                    @endphp
+                    <input type="hidden" name="branch_id" id="bulty-branch-input" value="{{ $curBranchId }}">
+                    <button type="button" class="erp-tb-dd-btn dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="text-truncate">{{ $curBranchObj ? $curBranchObj->name : 'All Branches' }}</span>
+                        <i class="bx bx-chevron-down text-light opacity-75"></i>
+                    </button>
+                    <ul class="dropdown-menu erp-tb-dd-menu" style="max-height: 260px; overflow-y: auto;">
+                        <li>
+                            <a href="javascript:void(0)" class="dropdown-item erp-tb-dd-opt {{ $curBranchId === '' ? 'active' : '' }}"
+                                onclick="document.getElementById('bulty-branch-input').value=''; this.closest('form').submit();">
+                                <span>All Branches</span>
+                                @if($curBranchId === '')<i class="bx bx-check fs-6"></i>@endif
+                            </a>
+                        </li>
+                        @foreach($branches as $branch)
+                        <li>
+                            <a href="javascript:void(0)" class="dropdown-item erp-tb-dd-opt {{ (string)$curBranchId === (string)$branch->id ? 'active' : '' }}"
+                                onclick="document.getElementById('bulty-branch-input').value='{{ $branch->id }}'; this.closest('form').submit();">
+                                <span>{{ $branch->name }}</span>
+                                @if((string)$curBranchId === (string)$branch->id)<i class="bx bx-check fs-6"></i>@endif
+                            </a>
+                        </li>
+                        @endforeach
+                    </ul>
+                </div>
+
+                <div class="col-6 col-md-4 col-lg-2 dropdown">
                     @php
                         $billStatusLabels = ['' => 'All Bill Status', 'pending' => 'Bill Pending', 'billed' => 'Bill Generated', 'paid' => 'Bill Paid'];
                         $curBillStatus = request('bill_status', '');
@@ -149,7 +209,7 @@
                     </ul>
                 </div>
 
-                <div class="col-6 col-md-3 col-lg-2 dropdown">
+                <div class="col-6 col-md-4 col-lg-2 dropdown">
                     <input type="hidden" name="date_sort" id="bulty-date-sort-input" value="{{ request('date_sort', 'latest') }}">
                     <button type="button" class="erp-tb-dd-btn dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
                         <span class="text-truncate">{{ request('date_sort') == 'oldest' ? 'Oldest to Latest' : 'Latest to Oldest' }}</span>
@@ -173,9 +233,9 @@
                     </ul>
                 </div>
 
-                <div class="col-12 col-lg-1 d-flex gap-1 justify-content-lg-end">
+                <div class="col-12 col-md-4 col-lg-auto d-flex gap-1 justify-content-lg-end">
                     <button type="submit" class="btn-tb-filter flex-grow-1 flex-lg-grow-0">Filter</button>
-                    @if(request()->filled('search') || request()->filled('from_date') || request()->filled('to_date') || request()->filled('bill_status') || request('date_sort') === 'oldest')
+                    @if(request()->filled('search') || request()->filled('from_date') || request()->filled('to_date') || request()->filled('company_id') || request()->filled('branch_id') || request()->filled('bill_status') || request('date_sort') === 'oldest')
                         <a href="{{ route('admin.transport.bulties.index') }}" class="btn-tb-clear" title="Clear Filters"><i class="bx bx-x"></i></a>
                     @endif
                 </div>
