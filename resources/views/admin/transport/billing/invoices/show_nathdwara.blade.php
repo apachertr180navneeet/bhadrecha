@@ -266,8 +266,8 @@
                     <tr style="border-bottom: 2px solid #000; font-weight: bold;">
                         <td style="border-right: 2px solid #000; padding: 4px;">SR NO</td>
                         <td style="border-right: 2px solid #000; padding: 4px;">DESCRIPTION</td>
-                        <td style="border-right: 2px solid #000; padding: 4px;">BILL NO</td>
-                        <td style="border-right: 2px solid #000; padding: 4px;">MN NO</td>
+                        <td style="border-right: 2px solid #000; padding: 4px; white-space: nowrap;">BILL NO</td>
+                        <td style="border-right: 2px solid #000; padding: 4px; white-space: nowrap;">MN NO</td>
                         <td style="border-right: 2px solid #000; padding: 4px;">NUMBER OF DI</td>
                         <td style="border-right: 2px solid #000; padding: 4px;">MT</td>
                         <td style="border-right: 2px solid #000; padding: 4px;">BILLING AMOUNT</td>
@@ -280,8 +280,8 @@
                     <tr style="border-bottom: 2px solid #000; font-weight: bold;">
                         <td style="border-right: 2px solid #000; padding: 8px;">1</td>
                         <td style="border-right: 2px solid #000; padding: 8px;">{{ $desc }}</td>
-                        <td style="border-right: 2px solid #000; padding: 8px;">{{ $billNo }}</td>
-                        <td style="border-right: 2px solid #000; padding: 8px;">{{ $mnNo }}</td>
+                        <td style="border-right: 2px solid #000; padding: 8px; white-space: nowrap;">{{ $billNo }}</td>
+                        <td style="border-right: 2px solid #000; padding: 8px; white-space: nowrap;">{{ $mnNo }}</td>
                         <td style="border-right: 2px solid #000; padding: 8px;">{{ $invoice->no_of_lrs ?? $bulties->count() }}</td>
                         <td style="border-right: 2px solid #000; padding: 8px;">{{ $displayMt }}</td>
                         <td style="border-right: 2px solid #000; padding: 8px;">{{ number_format($totalAmt, 2, '.', '') }}</td>
@@ -345,11 +345,11 @@
                         </tr>
                     </table>
                 </div>
-                <div class="col-5 p-2 d-flex flex-column text-end position-relative">
+                <div class="col-5 d-flex flex-column text-end position-relative" style="padding: 8px 12px; overflow: hidden; word-break: break-word;">
                     <div class="fw-bold">For <span>{{ $compName }}</span></div>
                     <div style="padding: 4px 0;" class="text-end">
                         @if(!empty($compSigUrl))
-                            <img src="{{ $compSigUrl }}" alt="Signature" style="max-height: 45px; max-width: 140px; object-fit: contain;">
+                            <img src="{{ $compSigUrl }}" alt="Signature" style="max-height: 45px; max-width: 100%; object-fit: contain;">
                         @else
                             <div style="height: 30px;"></div>
                         @endif
@@ -543,30 +543,82 @@
 </div>
 
 <style>
+    .print-container {
+        max-width: 1050px;
+        margin: 16px auto 32px;
+        background: #fff;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        border-radius: 6px;
+        overflow-x: auto;
+    }
+    .print-container * {
+        box-sizing: border-box;
+    }
+    .print-container h2,
+    .print-container h3,
+    .print-container h4,
+    .print-container td,
+    .print-container th,
+    .print-container div {
+        color: #000;
+    }
+    .print-container .row {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        width: 100% !important;
+    }
     @media print {
+        @page {
+            size: A4 portrait;
+            margin: 8mm;
+        }
         body {
-            background-color: #fff;
-        }
-        .hide-on-print {
-            display: none !important;
-        }
-        .layout-menu, .layout-navbar, .footer {
-            display: none !important;
-        }
-        .layout-page {
+            background-color: #fff !important;
+            margin: 0 !important;
             padding: 0 !important;
         }
+        .hide-on-print,
+        .layout-menu,
+        .layout-navbar,
+        .layout-menu-toggle,
+        .content-backdrop,
+        .footer {
+            display: none !important;
+        }
+        .layout-page,
+        .content-wrapper,
+        .container-xxl,
+        .container-fluid,
         .container-p-y {
             padding: 0 !important;
+            margin: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            background: #fff !important;
         }
         .print-container {
-            width: 100%;
-            margin: 0;
-            padding: 0;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            box-shadow: none !important;
+            border-radius: 0 !important;
+            overflow: visible !important;
+        }
+        .print-container > .card-body {
+            padding: 0 !important;
         }
         .page-break {
             page-break-after: always;
             break-after: page;
+            height: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            font-size: 0 !important;
+            line-height: 0 !important;
+            overflow: hidden !important;
+            color: transparent !important;
         }
     }
 </style>
