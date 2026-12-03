@@ -95,15 +95,7 @@ class BultyController extends Controller
         $bulties = $query->paginate(15)->withQueryString();
 
         $user = auth()->user();
-        if ($user->isSuperAdmin() || empty($user->company_id) || $user->hasRole(['Admin', 'Super Admin']) || $user->can('manage companies')) {
-            $companies = Company::where('status', 'active')->orderBy('name')->get(['id', 'name']);
-        } else {
-            $companyIds = collect([$user->company_id])->filter();
-            if (method_exists($user, 'accessibleCompanies')) {
-                $companyIds = $companyIds->merge($user->accessibleCompanies()->pluck('companies.id'));
-            }
-            $companies = Company::where('status', 'active')->whereIn('id', $companyIds->unique())->orderBy('name')->get(['id', 'name']);
-        }
+        $companies = Company::where('status', 'active')->orderBy('name')->get(['id', 'name']);
 
         $branchQuery = Branch::where('status', 'active')->orderBy('name');
         if ($request->filled('company_id')) {
