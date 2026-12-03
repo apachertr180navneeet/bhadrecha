@@ -26,7 +26,7 @@
 				}
 				$headerCurrentBranchId = session('current_branch_id');
 			@endphp
-			@if($headerBranches->count() > 1 || ($headerUser && ($headerUser->isSuperAdmin() || $headerUser->isCompanyAdmin())))
+			@if((!$headerUser || !$headerUser->isBranchManager()) && ($headerBranches->count() > 1 || ($headerUser && ($headerUser->isSuperAdmin() || $headerUser->isCompanyAdmin()))))
 			@php
 				$activeBranchObj = ($headerCurrentBranchId && $headerCurrentBranchId !== 'all')
 					? $headerBranches->firstWhere('id', $headerCurrentBranchId)

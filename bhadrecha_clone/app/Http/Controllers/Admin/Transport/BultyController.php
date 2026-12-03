@@ -53,10 +53,6 @@ class BultyController extends Controller
             });
         }
 
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
-        }
-
         if ($request->filled('company_id')) {
             $query->where('company_id', $request->company_id);
         }
@@ -78,10 +74,15 @@ class BultyController extends Controller
             $query->whereYear('lr_date', $yearFilter);
         }
 
-        $statusCounts = Bulty::selectRaw("status, COUNT(*) as count")
+        $statusCounts = (clone $query)
+            ->selectRaw("status, COUNT(*) as count")
             ->groupBy('status')
             ->pluck('count', 'status')
             ->toArray();
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
 
         $totalRemainingAmount = (float) (clone $query)->sum('remaining_amount');
 

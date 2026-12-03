@@ -4,10 +4,11 @@
 @php
     $user = auth()->user();
     $isSuperAdmin = $user->isSuperAdmin();
+    $hasAllCompanyAccess = $user->hasAllCompanyAccess();
     $isCompanyAdmin = $user->isCompanyAdmin();
 
     $currentCompanyId = session('current_company_id');
-    $companies = $isSuperAdmin
+    $companies = $hasAllCompanyAccess
         ? \App\Models\Company::where('status','active')->orderBy('name')->get()
         : $user->accessibleCompanies()->where('status','active')->orderBy('name')->get();
     if ($user->company_id) {
@@ -18,7 +19,7 @@
     }
 
     $currentBranchId = session('current_branch_id');
-    if ($isSuperAdmin) {
+    if ($hasAllCompanyAccess) {
         $branches = \App\Models\Branch::where('status', 'active')->orderBy('name')->get();
     } elseif ($isCompanyAdmin) {
         $branches = \App\Models\Branch::where('company_id', $user->company_id)->where('status', 'active')->orderBy('name')->get();
@@ -91,7 +92,7 @@
                     <form method="POST" action="{{ route('admin.switch-company') }}" class="mb-0">
                         @csrf
                         <select name="company_id" class="form-select form-select-sm" onchange="this.form.submit()">
-                            @if($isSuperAdmin)
+                            @if($hasAllCompanyAccess)
                                 <option value="all" {{ $currentCompanyId === 'all' ? 'selected' : '' }}>All Companies</option>
                             @endif
                             @foreach($companies as $company)
