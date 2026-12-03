@@ -106,19 +106,18 @@ class BultyController extends Controller
         }
 
         $branchQuery = Branch::where('status', 'active')->orderBy('name');
-        if ($user->isSuperAdmin()) {
-            // All active branches
-        } elseif (($user->isCompanyAdmin() || $user->isBranchManager()) && $user->company_id) {
-            $branchQuery->where('company_id', $user->company_id);
-        } elseif (!empty($user->assigned_branch_ids)) {
-            $branchQuery->whereIn('id', $user->assigned_branch_ids);
-        } elseif ($user->branch_id) {
-            $branchQuery->where('id', $user->branch_id);
-        } else {
-            $branchQuery->whereRaw('1 = 0');
-        }
         if ($request->filled('company_id')) {
             $branchQuery->where('company_id', $request->company_id);
+        } elseif (!$user->isSuperAdmin() && !$user->isBranchManager()) {
+            if ($user->isCompanyAdmin() && $user->company_id) {
+                $branchQuery->where('company_id', $user->company_id);
+            } elseif (!empty($user->assigned_branch_ids)) {
+                $branchQuery->whereIn('id', $user->assigned_branch_ids);
+            } elseif ($user->branch_id) {
+                $branchQuery->where('id', $user->branch_id);
+            } else {
+                $branchQuery->whereRaw('1 = 0');
+            }
         }
         $branches = $branchQuery->get(['id', 'name', 'company_id']);
 
