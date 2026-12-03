@@ -58,16 +58,10 @@ class BultyController extends Controller
         }
 
         if ($request->filled('company_id')) {
-            if (method_exists(auth()->user(), 'canAccessCompany') && !auth()->user()->canAccessCompany($request->company_id)) {
-                abort(403, 'Unauthorized access to this company records.');
-            }
             $query->where('company_id', $request->company_id);
         }
 
         if ($request->filled('branch_id')) {
-            if (!auth()->user()->canAccessBranch($request->branch_id)) {
-                abort(403, 'Unauthorized access to this branch records.');
-            }
             $query->where('branch_id', $request->branch_id);
         }
 
@@ -114,7 +108,7 @@ class BultyController extends Controller
         $branchQuery = Branch::where('status', 'active')->orderBy('name');
         if ($user->isSuperAdmin()) {
             // All active branches
-        } elseif ($user->isCompanyAdmin() && $user->company_id) {
+        } elseif (($user->isCompanyAdmin() || $user->isBranchManager()) && $user->company_id) {
             $branchQuery->where('company_id', $user->company_id);
         } elseif (!empty($user->assigned_branch_ids)) {
             $branchQuery->whereIn('id', $user->assigned_branch_ids);
@@ -162,16 +156,10 @@ class BultyController extends Controller
         }
 
         if ($request->filled('company_id')) {
-            if (method_exists(auth()->user(), 'canAccessCompany') && !auth()->user()->canAccessCompany($request->company_id)) {
-                abort(403, 'Unauthorized access to this company records.');
-            }
             $query->where('company_id', $request->company_id);
         }
 
         if ($request->filled('branch_id')) {
-            if (!auth()->user()->canAccessBranch($request->branch_id)) {
-                abort(403, 'Unauthorized access to this branch records.');
-            }
             $query->where('branch_id', $request->branch_id);
         }
 
@@ -271,9 +259,9 @@ class BultyController extends Controller
         }
 
         $user = auth()->user();
-        if ($user->hasAllCompanyAccess() || $user->isCompanyAdmin()) {
+        if ($user->hasAllCompanyAccess() || $user->isCompanyAdmin() || $user->isBranchManager()) {
             $branches = Branch::where('status', 'active');
-            if ($user->isCompanyAdmin() && !$user->hasAllCompanyAccess() && $user->company_id) {
+            if (($user->isCompanyAdmin() || $user->isBranchManager()) && !$user->hasAllCompanyAccess() && $user->company_id) {
                 $branches->where('company_id', $user->company_id);
             }
             $branches = $branches->get();
@@ -492,6 +480,10 @@ class BultyController extends Controller
 
     public function store(Request $request)
     {
+        if (!auth()->user()->can('create bulties')) {
+            abort(403, 'Unauthorized action.');
+        }
+
         $request->validate([
             'consignor_pod' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
             'consignee_pod' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
@@ -632,9 +624,9 @@ class BultyController extends Controller
         }
 
         $user = auth()->user();
-        if ($user->hasAllCompanyAccess() || $user->isCompanyAdmin()) {
+        if ($user->hasAllCompanyAccess() || $user->isCompanyAdmin() || $user->isBranchManager()) {
             $branches = Branch::where('status', 'active');
-            if ($user->isCompanyAdmin() && !$user->hasAllCompanyAccess() && $user->company_id) {
+            if (($user->isCompanyAdmin() || $user->isBranchManager()) && !$user->hasAllCompanyAccess() && $user->company_id) {
                 $branches->where('company_id', $user->company_id);
             }
             $branches = $branches->get();

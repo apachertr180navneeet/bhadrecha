@@ -185,16 +185,22 @@
                             <td>
                                 <div class="d-flex justify-content-center gap-1">
                                     @if(($inv->invoice_type ?? 'freight') === 'toll')
+                                        @if(auth()->user()->isSuperAdmin() || auth()->user()->isCompanyAdmin() || auth()->user()->canAny(['view invoices', 'print invoices', 'view billing', 'view toll bills']))
                                         <a href="{{ route('admin.transport.invoices.toll-print', $inv->id) }}" class="btn btn-tbl-action btn-tbl-print" title="View / Print Toll Bill">
                                             <i class="bx bx-printer"></i>
                                         </a>
+                                        @endif
                                     @else
+                                        @if(auth()->user()->isSuperAdmin() || auth()->user()->isCompanyAdmin() || auth()->user()->canAny(['view invoices', 'print invoices', 'view billing']))
                                         <a href="{{ route('admin.transport.invoices.show', $inv->id) }}" class="btn btn-tbl-action btn-tbl-view" title="View / Print">
                                             <i class="bx bx-show"></i>
                                         </a>
+                                        @endif
+                                        @if(auth()->user()->isSuperAdmin() || auth()->user()->isCompanyAdmin() || auth()->user()->canAny(['create billing', 'edit billing', 'view invoices', 'print invoices']))
                                         <a href="{{ route('admin.transport.invoices.bill-generate', $inv->id) }}" class="btn btn-tbl-action btn-tbl-pay" title="Bill Generate">
                                             <i class="bx bx-receipt"></i>
                                         </a>
+                                        @endif
                                     @endif
                                     @if(auth()->user()->isSuperAdmin() || auth()->user()->can('delete invoices') || auth()->user()->can('delete billing'))
                                     <form action="{{ route('admin.transport.invoices.destroy', $inv->id) }}" method="POST" class="d-inline" onsubmit="confirmDelete(event, this);">

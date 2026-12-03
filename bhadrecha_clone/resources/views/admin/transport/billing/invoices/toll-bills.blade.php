@@ -175,9 +175,11 @@
                         <tr>
                             <td>
                                 <div class="d-flex justify-content-center gap-1">
+                                    @if(auth()->user()->isSuperAdmin() || auth()->user()->isCompanyAdmin() || auth()->user()->canAny(['view invoices', 'print invoices', 'view billing', 'view toll bills']))
                                     <a href="{{ route('admin.transport.invoices.show', $inv->id) }}" class="btn btn-tbl-action btn-tbl-print" title="View / Reprint Toll Bill">
                                         <i class="bx bx-printer"></i>
                                     </a>
+                                    @endif
                                     @if(auth()->user()->isSuperAdmin() || auth()->user()->can('delete invoices') || auth()->user()->can('delete billing'))
                                     <form action="{{ route('admin.transport.invoices.destroy', $inv->id) }}" method="POST" class="d-inline" onsubmit="confirmDelete(event, this);">
                                         @csrf

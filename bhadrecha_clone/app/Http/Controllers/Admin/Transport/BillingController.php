@@ -17,8 +17,26 @@ use App\Exports\InvoiceExport;
 
 class BillingController extends Controller
 {
+    private function authorizeBilling(array $permissions, string $message = 'Unauthorized action.'): void
+    {
+        $user = auth()->user();
+        if (!$user) {
+            abort(401);
+        }
+        if ($user->isSuperAdmin() || $user->isCompanyAdmin()) {
+            return;
+        }
+        foreach ($permissions as $permission) {
+            if ($user->can($permission)) {
+                return;
+            }
+        }
+        abort(403, $message);
+    }
+
     public function index(Request $request)
     {
+        $this->authorizeBilling(['view billing', 'create billing'], 'Unauthorized action. You do not have permission to view billing.');
         $query = Bulty::with([
             'consignor', 'consignee', 'originCity', 'destinationCity', 'bultyDetail', 'branch', 'company'
         ])->where('bill_status', 'unbilled')
@@ -87,6 +105,7 @@ class BillingController extends Controller
 
     public function matchLrs(Request $request)
     {
+        $this->authorizeBilling(['view billing', 'create billing']);
         $raw = $request->input('lr_numbers', '');
         $tokens = array_values(array_unique(array_filter(array_map('trim', preg_split('/[\s,\r\n]+/', $raw)))));
 
@@ -121,6 +140,7 @@ class BillingController extends Controller
 
     public function create(Request $request)
     {
+        $this->authorizeBilling(['create billing', 'create invoices'], 'Unauthorized action. You do not have permission to create bills.');
         $ids = $request->query('ids');
         $lrNos = $request->query('lr_nos');
 
@@ -181,6 +201,7 @@ class BillingController extends Controller
 
     public function generate(Request $request)
     {
+        $this->authorizeBilling(['create billing', 'create invoices'], 'Unauthorized action. You do not have permission to generate bills.');
         $request->validate([
             'ids' => 'required_without:lr_nos|nullable|string',
             'lr_nos' => 'required_without:ids|nullable|string',
@@ -549,6 +570,7 @@ class BillingController extends Controller
 
     public function invoiceHistory(Request $request)
     {
+        $this->authorizeBilling(['view invoices', 'view billing'], 'Unauthorized action. You do not have permission to view invoices.');
         $query = Invoice::with(['consignor', 'company', 'user', 'freightBulties.consignee', 'tollBulties.consignee']);
 
         if ($request->filled('invoice_type') && in_array($request->invoice_type, ['freight', 'toll'])) {
@@ -628,6 +650,7 @@ class BillingController extends Controller
 
     public function tollBills(Request $request)
     {
+        $this->authorizeBilling(['view toll bills', 'view invoices', 'view billing'], 'Unauthorized action. You do not have permission to view toll bills.');
         $query = Invoice::with(['consignor', 'company', 'user', 'tollBulties.consignee'])
             ->where('invoice_type', 'toll');
 
@@ -699,6 +722,7 @@ class BillingController extends Controller
 
     public function billGenerate(Invoice $invoice)
     {
+        $this->authorizeBilling(['view invoices', 'print invoices', 'view billing', 'create billing'], 'Unauthorized action. You do not have permission to view or generate bills.');
         $bultyRelation = $invoice->invoice_type === 'toll' ? 'tollBulties' : 'freightBulties';
         $invoice->load([$bultyRelation => function($q) {
             $q->with([
@@ -713,6 +737,7 @@ class BillingController extends Controller
 
     public function showInvoice(Invoice $invoice)
     {
+        $this->authorizeBilling(['view invoices', 'print invoices', 'view billing'], 'Unauthorized action. You do not have permission to view invoices.');
         $bultyRelation = $invoice->invoice_type === 'toll' ? 'tollBulties' : 'freightBulties';
         if (!method_exists($invoice, $bultyRelation)) {
             abort(404, "Invalid invoice type: {$invoice->invoice_type}");
@@ -747,6 +772,7 @@ class BillingController extends Controller
 
     public function tollPrint(Invoice $invoice)
     {
+        $this->authorizeBilling(['view invoices', 'print invoices', 'view toll bills', 'view billing'], 'Unauthorized action. You do not have permission to print toll bills.');
         $bultyRelation = $invoice->invoice_type === 'toll' ? 'tollBulties' : 'freightBulties';
         $invoice->load([
             'consignor', 
@@ -768,6 +794,7 @@ class BillingController extends Controller
 
     public function exportInvoiceExcel(Invoice $invoice)
     {
+        $this->authorizeBilling(['export invoices', 'view invoices', 'view billing'], 'Unauthorized action. You do not have permission to export invoices.');
         $bultyRelation = $invoice->invoice_type === 'toll' ? 'tollBulties' : 'freightBulties';
         $invoice->load([
             'consignor', 
@@ -909,6 +936,7 @@ class BillingController extends Controller
 
     public function saveTollInvoice(Request $request, Invoice $invoice)
     {
+        $this->authorizeBilling(['create billing', 'create invoices', 'edit billing', 'edit invoices'], 'Unauthorized action. You do not have permission to save toll invoices.');
         if ($request->filled('bill_number') && $invoice->invoice_type !== 'toll') {
             $request->validate([
                 'bill_number' => [
@@ -1304,6 +1332,7 @@ class BillingController extends Controller
 
     public function updateStatus(Request $request, Invoice $invoice)
     {
+        $this->authorizeBilling(['edit invoices', 'edit billing'], 'Unauthorized action. You do not have permission to update invoice status.');
         $request->validate([
             'status' => 'required|in:pending,paid,cancelled'
         ]);
