@@ -53,10 +53,6 @@ class BultyController extends Controller
             });
         }
 
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
-        }
-
         if ($request->filled('bill_status')) {
             $this->applyBillStatusFilter($query, $request->bill_status);
         }
@@ -77,19 +73,20 @@ class BultyController extends Controller
             $query->whereDate('lr_date', '<=', $request->to_date);
         }
 
-        if ($request->filled('bill_status')) {
-            $this->applyBillStatusFilter($query, $request->bill_status);
-        }
-
         $yearFilter = session('current_year');
         if ($yearFilter && $yearFilter !== 'all') {
             $query->whereYear('lr_date', $yearFilter);
         }
 
-        $statusCounts = Bulty::selectRaw("status, COUNT(*) as count")
+        $statusCounts = (clone $query)
+            ->selectRaw("status, COUNT(*) as count")
             ->groupBy('status')
             ->pluck('count', 'status')
             ->toArray();
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
 
         $totalRemainingAmount = (float) (clone $query)->sum('remaining_amount');
 
