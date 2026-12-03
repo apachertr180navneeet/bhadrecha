@@ -761,11 +761,6 @@ class BultyController extends Controller
             return;
         }
 
-        // Verify company access for non-superadmin
-        if ($bulty->company_id && method_exists($user, 'canAccessCompany') && !$user->canAccessCompany($bulty->company_id)) {
-            abort(403, 'Unauthorized action. You do not have access to this company.');
-        }
-
         if ($permission) {
             if ($permission === 'approve bulty material document' || $permission === 'approve bilty material document') {
                 $canApproveMaterial = $user->isCompanyAdmin()
