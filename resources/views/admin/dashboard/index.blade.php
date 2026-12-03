@@ -18,13 +18,18 @@
     }
 
     $currentBranchId = session('current_branch_id');
+    $branchQuery = \App\Models\Branch::where('status', 'active')->orderBy('name');
     if ($isSuperAdmin) {
-        $branches = \App\Models\Branch::where('status', 'active')->orderBy('name')->get();
+        // All active branches
     } elseif ($isCompanyAdmin) {
-        $branches = \App\Models\Branch::where('company_id', $user->company_id)->where('status', 'active')->orderBy('name')->get();
+        $branchQuery->where('company_id', $user->company_id);
     } else {
-        $branches = \App\Models\Branch::whereIn('id', $user->assigned_branch_ids)->where('status', 'active')->orderBy('name')->get();
+        $branchQuery->whereIn('id', $user->assigned_branch_ids);
     }
+    if (!empty($currentCompanyId) && $currentCompanyId !== 'all') {
+        $branchQuery->where('company_id', $currentCompanyId);
+    }
+    $branches = $branchQuery->get();
 @endphp
 
 <div class="container-fluid flex-grow-1 container-p-y">
