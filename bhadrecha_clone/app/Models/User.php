@@ -283,7 +283,7 @@ class User extends Authenticatable implements JWTSubject
 
     public function hasAllCompanyAccess(): bool
     {
-        if ($this->isSuperAdmin()) {
+        if ($this->isSuperAdmin() || $this->isBranchManager()) {
             return true;
         }
 
