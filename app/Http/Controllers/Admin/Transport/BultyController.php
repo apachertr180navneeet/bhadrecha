@@ -685,7 +685,7 @@ class BultyController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
-        if (!auth()->user()->canAccessBranch($bulty->branch_id)) {
+        if (!auth()->user()->isBranchManager() && !auth()->user()->canAccessBranch($bulty->branch_id)) {
             abort(403, 'Unauthorized access to this bilty branch.');
         }
 
@@ -723,7 +723,7 @@ class BultyController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
-        if (!auth()->user()->canAccessBranch($bulty->branch_id)) {
+        if (!auth()->user()->isBranchManager() && !auth()->user()->canAccessBranch($bulty->branch_id)) {
             abort(403, 'Unauthorized access to this bilty branch.');
         }
 
