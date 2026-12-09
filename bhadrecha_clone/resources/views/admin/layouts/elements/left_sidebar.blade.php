@@ -37,12 +37,12 @@
             </a>
         </li>
 
-        @canany(['view bulties', 'view trips', 'view trip details', 'view fuel outstanding', 'view adblue outstanding', 'view billing', 'view letterheads'])
+        @if(auth()->user()?->isSuperAdmin() || auth()->user()?->isBranchManager() || auth()->user()?->canAny(['view bulties', 'view trips', 'view trip details', 'view fuel outstanding', 'view adblue outstanding', 'view billing', 'view letterheads', 'view lr advance details']))
             <li class="menu-divider"></li>
             <li class="menu-header small text-uppercase">
                 <span class="menu-header-text">Transport Operations</span>
             </li>
-        @endcanany
+        @endif
 
         @can('view bulties')
             <li class="menu-item {{ request()->is('admin/transport/bulties*') ? 'active open' : '' }}">
@@ -61,6 +61,15 @@
                 </a>
             </li>
         @endcanany
+
+        @if(auth()->user()?->isSuperAdmin() || auth()->user()?->isBranchManager() || auth()->user()?->canAny(['view lr advance details', 'view bulties', 'view trips']))
+            <li class="menu-item {{ request()->is('admin/transport/lr-advance-slips*') ? 'active' : '' }}">
+                <a href="{{ route('admin.transport.lr-advance-slips.index') }}" class="menu-link">
+                    <i class="menu-icon tf-icons bx bx-spreadsheet"></i>
+                    <div data-i18n="LR Advance Detail Slip">LR Advance Detail Slip</div>
+                </a>
+            </li>
+        @endif
 
         @can('view fuel outstanding')
             <li class="menu-item {{ request()->is('admin/transport/trips/fuel-outstanding*') ? 'active' : '' }}">

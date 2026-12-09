@@ -30,6 +30,7 @@ use App\Http\Controllers\Admin\Document\DocumentActivityController;
 use App\Http\Controllers\Admin\Document\DocumentReportController;
 
 use App\Http\Controllers\Admin\Transport\BultyController;
+use App\Http\Controllers\Admin\Transport\LrAdvanceDetailSlipController;
 use App\Http\Controllers\Admin\Transport\TripController;
 
 use App\Http\Controllers\Admin\Masters\ConsignorController;
@@ -388,6 +389,9 @@ Route::name('admin.')->prefix('admin')->group(function () {
             Route::put('trips/{trip}', [TripController::class, 'update'])->name('trips.update');
             Route::delete('trips/{trip}', [TripController::class, 'destroy'])->name('trips.destroy');
             Route::post('trips/{trip}/toggle-status', [TripController::class, 'toggleStatus'])->name('trips.toggle-status');
+
+            Route::get('lr-advance-slips/search-lrs', [LrAdvanceDetailSlipController::class, 'searchLrs'])->name('lr-advance-slips.search-lrs');
+            Route::resource('lr-advance-slips', LrAdvanceDetailSlipController::class);
 
             Route::get('billing', [\App\Http\Controllers\Admin\Transport\BillingController::class, 'index'])->name('billing');
             Route::post('billing/match-lrs', [\App\Http\Controllers\Admin\Transport\BillingController::class, 'matchLrs'])->name('billing.match-lrs');
