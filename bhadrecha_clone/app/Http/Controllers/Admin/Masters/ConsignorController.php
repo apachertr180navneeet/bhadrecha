@@ -292,28 +292,25 @@ class ConsignorController extends Controller
         }
 
         $cleanPhoneTerm = preg_replace('/\D/', '', $term);
-        $requestedCompanyId = $request->input('company_id');
 
-        if ($user->hasAllCompanyAccess()) {
-            $companyId = ($requestedCompanyId && $requestedCompanyId !== 'all')
-                ? $requestedCompanyId
-                : (session('current_company_id') ?: null);
-        } elseif ($requestedCompanyId && $requestedCompanyId !== 'all' && $user->canAccessCompany($requestedCompanyId)) {
-            $companyId = $requestedCompanyId;
-        } else {
-            $companyId = $user->company_id;
-        }
-
-        // Bypass CompanyScope branch restriction so cross-branch consignors in the company can be searched
+        // Bypass CompanyScope so cross-branch consignors (and cross-company for all-company users like Branch Manager) are searchable
         $query = Consignor::withoutGlobalScope('company')
             ->where(function ($q) {
                 $q->where('status', 'active')->orWhereNull('status');
             });
 
-        if ($companyId && $companyId !== 'all') {
-            $query->where(function ($q) use ($companyId) {
-                $q->where('company_id', $companyId)->orWhereNull('company_id');
-            });
+        if (!$user->hasAllCompanyAccess()) {
+            $allowedCompanyIds = $user->accessibleCompanies()->pluck('companies.id')->all();
+            if ($user->company_id) {
+                $allowedCompanyIds[] = $user->company_id;
+            }
+            $allowedCompanyIds = array_values(array_unique(array_filter($allowedCompanyIds)));
+
+            if (!empty($allowedCompanyIds)) {
+                $query->where(function ($q) use ($allowedCompanyIds) {
+                    $q->whereIn('company_id', $allowedCompanyIds)->orWhereNull('company_id');
+                });
+            }
         }
 
         $query->where(function ($q) use ($term, $cleanPhoneTerm) {
