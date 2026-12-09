@@ -1497,37 +1497,72 @@
                     });
                 }, 200);
             });
+            function escapePartyHtml(str) {
+                return String(str ?? '').replace(/[&<>"']/g, function(m) {
+                    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+                });
+            }
+
+            let consignorSearchTimer = null;
+            let consignorSearchXhr = null;
+            let consignorResults = [];
+
             $('#consignor_name').on('input', function() {
-                const term = $(this).val();
+                const term = $(this).val().trim();
+                $('#consignor_id').val('');
+                $(this).removeClass('is-valid');
+
+                clearTimeout(consignorSearchTimer);
+                if (consignorSearchXhr) {
+                    consignorSearchXhr.abort();
+                    consignorSearchXhr = null;
+                }
+
                 if (term.length < 2) {
+                    consignorResults = [];
                     $('#consignor_suggestions').hide().empty();
                     return;
                 }
 
-                $.ajax({
-                    url: "{{ route('admin.masters.consignors.search') }}",
-                    method: 'GET',
-                    data: { term: term },
-                    success: function(consignors) {
-                        if (consignors.length > 0) {
-                            let html = '';
-                            consignors.forEach(c => {
-                                html += `<div class="suggestion-item" data-id="${c.id}" data-json='${JSON.stringify(c).replace(/'/g, "&apos;")}'>
-                                            <span class="v-num">${c.name}</span>
-                                            <span class="v-type">${c.phone || 'N/A'}</span>
-                                         </div>`;
-                            });
-                            $('#consignor_suggestions').html(html).show();
-                        } else {
-                            $('#consignor_suggestions').hide().empty();
+                consignorSearchTimer = setTimeout(function() {
+                    consignorSearchXhr = $.ajax({
+                        url: "{{ route('admin.masters.consignors.search') }}",
+                        method: 'GET',
+                        data: {
+                            term: term,
+                            company_id: $('#biltyForm [name="company_id"]').val() || '{{ auth()->user()->company_id }}',
+                            branch_id: $('#branch_id').val() || $('#biltyForm [name="branch_id"]').val() || '{{ $branchId ?? "" }}'
+                        },
+                        success: function(consignors) {
+                            consignorResults = Array.isArray(consignors) ? consignors : [];
+                            if (consignorResults.length > 0) {
+                                let html = '';
+                                consignorResults.forEach((c, idx) => {
+                                    html += `<div class="suggestion-item" data-index="${idx}">
+                                                <span class="v-num">${escapePartyHtml(c.name)}</span>
+                                                <span class="v-type">${escapePartyHtml(c.phone || 'N/A')}</span>
+                                             </div>`;
+                                });
+                                $('#consignor_suggestions').html(html).show();
+                            } else {
+                                $('#consignor_suggestions').hide().empty();
+                            }
+                        },
+                        error: function(xhr, status) {
+                            if (status !== 'abort') {
+                                $('#consignor_suggestions').hide().empty();
+                            }
                         }
-                    }
-                });
+                    });
+                }, 200);
             });
 
             $(document).on('click', '#consignor_suggestions .suggestion-item', function() {
-                const c = $(this).data('json');
-                populateConsignor(c);
+                const idx = $(this).data('index');
+                const c = consignorResults[idx];
+                if (c) {
+                    populateConsignor(c);
+                }
                 $('#consignor_suggestions').hide().empty();
             });
 
@@ -1549,7 +1584,7 @@
                 setTimeout(() => {
                     if ($('#consignor_suggestions').is(':visible')) return;
 
-                    const consignorName = $(this).val();
+                    const consignorName = $(this).val().trim();
                     if (consignorName.length < 2 || $('#consignor_id').val() !== '') return;
 
                     // If user typed a phone number, try to find by phone
@@ -1558,7 +1593,11 @@
                         $.ajax({
                             url: "{{ route('admin.masters.consignors.search') }}",
                             method: 'GET',
-                            data: { term: consignorName },
+                            data: {
+                                term: consignorName,
+                                company_id: $('#biltyForm [name="company_id"]').val() || '{{ auth()->user()->company_id }}',
+                                branch_id: $('#branch_id').val() || $('#biltyForm [name="branch_id"]').val() || '{{ $branchId ?? "" }}'
+                            },
                             success: function(consignors) {
                                 $('#consignor_loader').addClass('d-none');
                                 if (consignors.length === 1 && consignors[0].phone === consignorName) {
@@ -1572,41 +1611,66 @@
             });
 
             // Consignee Autocomplete
+            let consigneeSearchTimer = null;
+            let consigneeSearchXhr = null;
+            let consigneeResults = [];
+
             $('#consignee_name').on('input', function() {
-                const term = $(this).val();
+                const term = $(this).val().trim();
+                $('#consignee_id').val('');
+                $(this).removeClass('is-valid');
+
+                clearTimeout(consigneeSearchTimer);
+                if (consigneeSearchXhr) {
+                    consigneeSearchXhr.abort();
+                    consigneeSearchXhr = null;
+                }
+
                 if (term.length < 2) {
+                    consigneeResults = [];
                     $('#consignee_suggestions').hide().empty();
                     return;
                 }
 
-                $.ajax({
-                    url: "{{ route('admin.masters.consignees.search') }}",
-                    method: 'GET',
-                    data: { 
-                        term: term,
-                        company_id: $('#biltyForm [name="company_id"]').val() || '{{ auth()->user()->company_id }}',
-                        branch_id: $('#branch_id').val() || $('#biltyForm [name="branch_id"]').val() || '{{ $branchId ?? "" }}'
-                    },
-                    success: function(consignees) {
-                        if (consignees.length > 0) {
-                            let html = '';
-                            consignees.forEach(c => {
-                                html += `<div class="suggestion-item" data-id="${c.id}" data-json='${JSON.stringify(c).replace(/'/g, "&apos;")}'>
-                                            <span class="v-num">${c.name}</span>
-                                            <span class="v-type">${c.phone || 'N/A'}</span>
-                                         </div>`;
-                            });
-                            $('#consignee_suggestions').html(html).show();
-                        } else {
-                            $('#consignee_suggestions').hide().empty();
+                consigneeSearchTimer = setTimeout(function() {
+                    consigneeSearchXhr = $.ajax({
+                        url: "{{ route('admin.masters.consignees.search') }}",
+                        method: 'GET',
+                        data: { 
+                            term: term,
+                            company_id: $('#biltyForm [name="company_id"]').val() || '{{ auth()->user()->company_id }}',
+                            branch_id: $('#branch_id').val() || $('#biltyForm [name="branch_id"]').val() || '{{ $branchId ?? "" }}'
+                        },
+                        success: function(consignees) {
+                            consigneeResults = Array.isArray(consignees) ? consignees : [];
+                            if (consigneeResults.length > 0) {
+                                let html = '';
+                                consigneeResults.forEach((c, idx) => {
+                                    html += `<div class="suggestion-item" data-index="${idx}">
+                                                <span class="v-num">${escapePartyHtml(c.name)}</span>
+                                                <span class="v-type">${escapePartyHtml(c.phone || 'N/A')}</span>
+                                             </div>`;
+                                });
+                                $('#consignee_suggestions').html(html).show();
+                            } else {
+                                $('#consignee_suggestions').hide().empty();
+                            }
+                        },
+                        error: function(xhr, status) {
+                            if (status !== 'abort') {
+                                $('#consignee_suggestions').hide().empty();
+                            }
                         }
-                    }
-                });
+                    });
+                }, 200);
             });
 
             $(document).on('click', '#consignee_suggestions .suggestion-item', function() {
-                const c = $(this).data('json');
-                populateConsignee(c);
+                const idx = $(this).data('index');
+                const c = consigneeResults[idx];
+                if (c) {
+                    populateConsignee(c);
+                }
                 $('#consignee_suggestions').hide().empty();
             });
 
@@ -1628,7 +1692,7 @@
                 setTimeout(() => {
                     if ($('#consignee_suggestions').is(':visible')) return;
 
-                    const consigneeName = $(this).val();
+                    const consigneeName = $(this).val().trim();
                     if (consigneeName.length < 2 || $('#consignee_id').val() !== '') return;
 
                     if (/^\d{10,}$/.test(consigneeName)) {
@@ -1636,7 +1700,11 @@
                         $.ajax({
                             url: "{{ route('admin.masters.consignees.search') }}",
                             method: 'GET',
-                            data: { term: consigneeName },
+                            data: {
+                                term: consigneeName,
+                                company_id: $('#biltyForm [name="company_id"]').val() || '{{ auth()->user()->company_id }}',
+                                branch_id: $('#branch_id').val() || $('#biltyForm [name="branch_id"]').val() || '{{ $branchId ?? "" }}'
+                            },
                             success: function(consignees) {
                                 $('#consignee_loader').addClass('d-none');
                                 if (consignees.length === 1 && consignees[0].phone === consigneeName) {

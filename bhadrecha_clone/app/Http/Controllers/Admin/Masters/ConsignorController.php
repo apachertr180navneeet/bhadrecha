@@ -281,16 +281,55 @@ class ConsignorController extends Controller
 
     public function search(Request $request)
     {
-        if (!auth()->user()->can('view consignors') && !auth()->user()->isSuperAdmin()) {
+        $user = auth()->user();
+        if (!$user->can('view consignors') && !$user->can('create bulties') && !$user->can('edit bulties') && !$user->isSuperAdmin()) {
             return response()->json([], 403);
         }
 
-        $term = $request->term;
-        $consignors = Consignor::where('name', 'like', "%{$term}%")
-            ->orWhere('phone', 'like', "%{$term}%")
-            ->orWhere('gstin', 'like', "%{$term}%")
-            ->orWhere('vendor_code', 'like', "%{$term}%")
-            ->limit(10)
+        $term = trim((string) $request->input('term', ''));
+        if ($term === '') {
+            return response()->json([]);
+        }
+
+        $cleanPhoneTerm = preg_replace('/\D/', '', $term);
+        $requestedCompanyId = $request->input('company_id');
+
+        if ($user->hasAllCompanyAccess()) {
+            $companyId = ($requestedCompanyId && $requestedCompanyId !== 'all')
+                ? $requestedCompanyId
+                : (session('current_company_id') ?: null);
+        } elseif ($requestedCompanyId && $requestedCompanyId !== 'all' && $user->canAccessCompany($requestedCompanyId)) {
+            $companyId = $requestedCompanyId;
+        } else {
+            $companyId = $user->company_id;
+        }
+
+        // Bypass CompanyScope branch restriction so cross-branch consignors in the company can be searched
+        $query = Consignor::withoutGlobalScope('company')
+            ->where(function ($q) {
+                $q->where('status', 'active')->orWhereNull('status');
+            });
+
+        if ($companyId && $companyId !== 'all') {
+            $query->where(function ($q) use ($companyId) {
+                $q->where('company_id', $companyId)->orWhereNull('company_id');
+            });
+        }
+
+        $query->where(function ($q) use ($term, $cleanPhoneTerm) {
+            $q->where('name', 'like', "%{$term}%")
+              ->orWhere('phone', 'like', "%{$term}%")
+              ->orWhere('gstin', 'like', "%{$term}%")
+              ->orWhere('vendor_code', 'like', "%{$term}%");
+            if (strlen($cleanPhoneTerm) >= 3) {
+                $q->orWhereRaw("REPLACE(REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '+', ''), '.', '') LIKE ?", ["%{$cleanPhoneTerm}%"]);
+            }
+        });
+
+        $consignors = $query
+            ->orderByRaw('CASE WHEN name LIKE ? THEN 0 ELSE 1 END', ["{$term}%"])
+            ->orderBy('name')
+            ->limit(25)
             ->get();
 
         return response()->json($consignors);

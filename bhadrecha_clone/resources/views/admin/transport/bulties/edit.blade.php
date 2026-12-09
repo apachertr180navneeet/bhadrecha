@@ -1568,37 +1568,73 @@
         $('#freight_charges, #other_charges, #advance_amount, #damage_amount, #shortage_amount').on('input change', runCalculations);
         runCalculations();
 
+        function escapePartyHtml(str) {
+            return String(str ?? '').replace(/[&<>"']/g, function(m) {
+                return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+            });
+        }
+
         // ===== Consignor Autocomplete =====
+        let consignorSearchTimer = null;
+        let consignorSearchXhr = null;
+        let consignorResults = [];
+
         $('#consignor_name').on('input', function() {
-            const term = $(this).val();
+            const term = $(this).val().trim();
+            $('#consignor_id').val('');
+            $(this).removeClass('is-valid');
+
+            clearTimeout(consignorSearchTimer);
+            if (consignorSearchXhr) {
+                consignorSearchXhr.abort();
+                consignorSearchXhr = null;
+            }
+
             if (term.length < 2) {
+                consignorResults = [];
                 $('#consignor_suggestions').hide().empty();
                 return;
             }
-            $.ajax({
-                url: "{{ route('admin.masters.consignors.search') }}",
-                method: 'GET',
-                data: { term: term },
-                success: function(items) {
-                    if (items.length > 0) {
-                        let html = '';
-                        items.forEach(c => {
-                            html += `<div class="suggestion-item" data-id="${c.id}" data-json='${JSON.stringify(c).replace(/'/g, "&apos;")}'>
-                                        <span class="v-num">${c.name}</span>
-                                        <span class="v-type">${c.phone || 'N/A'}</span>
-                                     </div>`;
-                        });
-                        $('#consignor_suggestions').html(html).show();
-                    } else {
-                        $('#consignor_suggestions').hide().empty();
+
+            consignorSearchTimer = setTimeout(function() {
+                consignorSearchXhr = $.ajax({
+                    url: "{{ route('admin.masters.consignors.search') }}",
+                    method: 'GET',
+                    data: {
+                        term: term,
+                        company_id: $('#biltyForm [name="company_id"]').val() || '{{ $bulty->company_id ?? auth()->user()->company_id }}',
+                        branch_id: $('#branch_id').val() || $('#biltyForm [name="branch_id"]').val() || '{{ $bulty->branch_id ?? "" }}'
+                    },
+                    success: function(items) {
+                        consignorResults = Array.isArray(items) ? items : [];
+                        if (consignorResults.length > 0) {
+                            let html = '';
+                            consignorResults.forEach((c, idx) => {
+                                html += `<div class="suggestion-item" data-index="${idx}">
+                                            <span class="v-num">${escapePartyHtml(c.name)}</span>
+                                            <span class="v-type">${escapePartyHtml(c.phone || 'N/A')}</span>
+                                         </div>`;
+                            });
+                            $('#consignor_suggestions').html(html).show();
+                        } else {
+                            $('#consignor_suggestions').hide().empty();
+                        }
+                    },
+                    error: function(xhr, status) {
+                        if (status !== 'abort') {
+                            $('#consignor_suggestions').hide().empty();
+                        }
                     }
-                }
-            });
+                });
+            }, 200);
         });
 
         $(document).on('click', '#consignor_suggestions .suggestion-item', function() {
-            const c = $(this).data('json');
-            populateConsignor(c);
+            const idx = $(this).data('index');
+            const c = consignorResults[idx];
+            if (c) {
+                populateConsignor(c);
+            }
             $('#consignor_suggestions').hide().empty();
         });
 
@@ -1613,37 +1649,74 @@
 
 
         // ===== Consignee Autocomplete =====
+        let consigneeSearchTimer = null;
+        let consigneeSearchXhr = null;
+        let consigneeResults = [];
+
         $('#consignee_name').on('input', function() {
-            const term = $(this).val();
+            const term = $(this).val().trim();
+            $('#consignee_id').val('');
+            $(this).removeClass('is-valid');
+
+            clearTimeout(consigneeSearchTimer);
+            if (consigneeSearchXhr) {
+                consigneeSearchXhr.abort();
+                consigneeSearchXhr = null;
+            }
+
             if (term.length < 2) {
+                consigneeResults = [];
                 $('#consignee_suggestions').hide().empty();
                 return;
             }
-            $.ajax({
-                url: "{{ route('admin.masters.consignees.search') }}",
-                method: 'GET',
-                data: { term: term },
-                success: function(items) {
-                    if (items.length > 0) {
-                        let html = '';
-                        items.forEach(c => {
-                            html += `<div class="suggestion-item" data-id="${c.id}" data-json='${JSON.stringify(c).replace(/'/g, "&apos;")}'>
-                                        <span class="v-num">${c.name}</span>
-                                        <span class="v-type">${c.phone || 'N/A'}</span>
-                                     </div>`;
-                        });
-                        $('#consignee_suggestions').html(html).show();
-                    } else {
-                        $('#consignee_suggestions').hide().empty();
+
+            consigneeSearchTimer = setTimeout(function() {
+                consigneeSearchXhr = $.ajax({
+                    url: "{{ route('admin.masters.consignees.search') }}",
+                    method: 'GET',
+                    data: {
+                        term: term,
+                        company_id: $('#biltyForm [name="company_id"]').val() || '{{ $bulty->company_id ?? auth()->user()->company_id }}',
+                        branch_id: $('#branch_id').val() || $('#biltyForm [name="branch_id"]').val() || '{{ $bulty->branch_id ?? "" }}'
+                    },
+                    success: function(items) {
+                        consigneeResults = Array.isArray(items) ? items : [];
+                        if (consigneeResults.length > 0) {
+                            let html = '';
+                            consigneeResults.forEach((c, idx) => {
+                                html += `<div class="suggestion-item" data-index="${idx}">
+                                            <span class="v-num">${escapePartyHtml(c.name)}</span>
+                                            <span class="v-type">${escapePartyHtml(c.phone || 'N/A')}</span>
+                                         </div>`;
+                            });
+                            $('#consignee_suggestions').html(html).show();
+                        } else {
+                            $('#consignee_suggestions').hide().empty();
+                        }
+                    },
+                    error: function(xhr, status) {
+                        if (status !== 'abort') {
+                            $('#consignee_suggestions').hide().empty();
+                        }
                     }
-                }
-            });
+                });
+            }, 200);
         });
 
         $(document).on('click', '#consignee_suggestions .suggestion-item', function() {
-            const c = $(this).data('json');
-            populateConsignee(c);
+            const idx = $(this).data('index');
+            const c = consigneeResults[idx];
+            if (c) {
+                populateConsignee(c);
+            }
             $('#consignee_suggestions').hide().empty();
+        });
+
+        $(document).on('click', function(e) {
+            if (!$(e.target).closest('.position-relative').length) {
+                $('#consignor_suggestions').hide();
+                $('#consignee_suggestions').hide();
+            }
         });
 
         function populateConsignee(c) {

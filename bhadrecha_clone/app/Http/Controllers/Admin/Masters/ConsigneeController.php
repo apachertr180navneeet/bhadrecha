@@ -276,33 +276,56 @@ class ConsigneeController extends Controller
 
     public function search(Request $request)
     {
-        if (!auth()->user()->can('view consignees') && !auth()->user()->can('create bulties') && !auth()->user()->isSuperAdmin()) {
+        $user = auth()->user();
+        if (!$user->can('view consignees') && !$user->can('create bulties') && !$user->can('edit bulties') && !$user->isSuperAdmin()) {
             return response()->json([], 403);
         }
 
-        $term = $request->term;
-        $user = auth()->user();
-        $companyId = $user->isSuperAdmin() 
-            ? ($request->input('company_id') ?: (session('current_company_id') ?: null)) 
-            : $user->company_id;
+        $term = trim((string) $request->input('term', ''));
+        if ($term === '') {
+            return response()->json([]);
+        }
 
-        // When creating bilty from another branch, allow finding consignees belonging to the company
+        $cleanPhoneTerm = preg_replace('/\D/', '', $term);
+        $requestedCompanyId = $request->input('company_id');
+
+        if ($user->hasAllCompanyAccess()) {
+            $companyId = ($requestedCompanyId && $requestedCompanyId !== 'all')
+                ? $requestedCompanyId
+                : (session('current_company_id') ?: null);
+        } elseif ($requestedCompanyId && $requestedCompanyId !== 'all' && $user->canAccessCompany($requestedCompanyId)) {
+            $companyId = $requestedCompanyId;
+        } else {
+            $companyId = $user->company_id;
+        }
+
+        // When creating/editing bilty from another branch, allow finding consignees belonging to the company
         // or without branch restriction so cross-branch consignees can be chosen properly
-        $query = Consignee::withoutGlobalScope('company')->where('status', 'active');
+        $query = Consignee::withoutGlobalScope('company')
+            ->where(function ($q) {
+                $q->where('status', 'active')->orWhereNull('status');
+            });
 
         if ($companyId && $companyId !== 'all') {
-            $query->where(function($q) use ($companyId) {
+            $query->where(function ($q) use ($companyId) {
                 $q->where('company_id', $companyId)->orWhereNull('company_id');
             });
         }
 
-        $query->where(function($q) use ($term) {
+        $query->where(function ($q) use ($term, $cleanPhoneTerm) {
             $q->where('name', 'like', "%{$term}%")
               ->orWhere('phone', 'like', "%{$term}%")
               ->orWhere('gstin', 'like', "%{$term}%");
+            if (strlen($cleanPhoneTerm) >= 3) {
+                $q->orWhereRaw("REPLACE(REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '+', ''), '.', '') LIKE ?", ["%{$cleanPhoneTerm}%"]);
+            }
         });
 
-        $consignees = $query->limit(15)->get();
+        $consignees = $query
+            ->orderByRaw('CASE WHEN name LIKE ? THEN 0 ELSE 1 END', ["{$term}%"])
+            ->orderBy('name')
+            ->limit(25)
+            ->get();
 
         return response()->json($consignees);
     }
