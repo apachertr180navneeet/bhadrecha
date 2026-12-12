@@ -141,7 +141,7 @@
                                 value="{{ isset($editRecord) ? ($editRecord->branch?->name ?? '-') : '' }}">
                         </div>
 
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <label class="form-label small fw-bold text-dark mb-1" for="advance_amount">Advance Amount (₹) <span class="text-danger">*</span></label>
                             <div class="input-group input-group-sm">
                                 <span class="input-group-text erp-rupee-prefix">₹</span>
@@ -153,7 +153,43 @@
                             @error('advance_amount') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col-md-3">
+                            <label class="form-label small fw-bold text-dark mb-1" for="utr_number">UTR Number</label>
+                            <input type="text" name="utr_number" id="utr_number"
+                                class="form-control form-control-sm @error('utr_number') is-invalid @enderror"
+                                placeholder="Enter UTR / Transaction No..."
+                                value="{{ old('utr_number', $editRecord->utr_number ?? '') }}">
+                            @error('utr_number') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label small fw-bold text-dark mb-1" for="bank_name">Bank Name</label>
+                            <input type="text" name="bank_name" id="bank_name"
+                                class="form-control form-control-sm @error('bank_name') is-invalid @enderror"
+                                placeholder="Enter Bank Name..."
+                                value="{{ old('bank_name', $editRecord->bank_name ?? '') }}">
+                            @error('bank_name') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label small fw-bold text-dark mb-1" for="bank_account_no">Account No.</label>
+                            <input type="text" name="bank_account_no" id="bank_account_no"
+                                class="form-control form-control-sm @error('bank_account_no') is-invalid @enderror"
+                                placeholder="Enter Account Number..."
+                                value="{{ old('bank_account_no', $editRecord->bank_account_no ?? '') }}">
+                            @error('bank_account_no') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label small fw-bold text-dark mb-1" for="bank_ifsc">IFSC Code</label>
+                            <input type="text" name="bank_ifsc" id="bank_ifsc"
+                                class="form-control form-control-sm text-uppercase @error('bank_ifsc') is-invalid @enderror"
+                                placeholder="Enter IFSC Code..."
+                                value="{{ old('bank_ifsc', $editRecord->bank_ifsc ?? '') }}">
+                            @error('bank_ifsc') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+
+                        <div class="col-md-7">
                             <label class="form-label small fw-bold text-dark mb-1" for="remarks">Remarks / Notes</label>
                             <input type="text" name="remarks" id="remarks"
                                 class="form-control form-control-sm @error('remarks') is-invalid @enderror"
@@ -248,6 +284,8 @@
                         <th>Company</th>
                         <th>Branch</th>
                         <th class="text-end">Advance Amount</th>
+                        <th>UTR Number</th>
+                        <th>Bank Details</th>
                         <th>Remarks</th>
                     </tr>
                 </thead>
@@ -276,11 +314,24 @@
                             <td>{{ $row->company?->name ?? '-' }}</td>
                             <td class="text-muted">{{ $row->branch?->name ?? '-' }}</td>
                             <td class="text-end fw-bold text-success text-nowrap">₹{{ number_format($row->advance_amount, 2) }}</td>
+                            <td class="text-nowrap">{{ $row->utr_number ?: '-' }}</td>
+                            <td class="text-muted">
+                                @if($row->bank_name || $row->bank_account_no || $row->bank_ifsc)
+                                    <div class="fw-semibold text-dark">{{ $row->bank_name ?: '-' }}</div>
+                                    <small class="text-muted">
+                                        @if($row->bank_account_no)A/C: {{ $row->bank_account_no }}@endif
+                                        @if($row->bank_account_no && $row->bank_ifsc) · @endif
+                                        @if($row->bank_ifsc)IFSC: {{ $row->bank_ifsc }}@endif
+                                    </small>
+                                @else
+                                    -
+                                @endif
+                            </td>
                             <td class="text-wrap text-muted">{{ $row->remarks ?: '-' }}</td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="text-center py-5 text-muted">
+                            <td colspan="10" class="text-center py-5 text-muted">
                                 <i class="bx bx-money inv-empty-icon d-block mb-2"></i>
                                 <div class="fw-semibold">No Bilty Advance records found.</div>
                             </td>
@@ -292,6 +343,8 @@
                     <tr>
                         <td colspan="6" class="text-end">Total Filtered Advance Amount:</td>
                         <td class="text-end text-success text-nowrap">₹{{ number_format($totalAdvance, 2) }}</td>
+                        <td></td>
+                        <td></td>
                         <td></td>
                     </tr>
                 </tfoot>

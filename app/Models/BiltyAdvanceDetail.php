@@ -19,6 +19,10 @@ class BiltyAdvanceDetail extends Model
         'branch_id',
         'date',
         'advance_amount',
+        'utr_number',
+        'bank_name',
+        'bank_account_no',
+        'bank_ifsc',
         'remarks',
     ];
 

@@ -69,6 +69,10 @@ class BiltyAdvanceDetailController extends Controller
             'bulty_id' => 'required|exists:bulties,id',
             'date' => 'required|date',
             'advance_amount' => 'required|numeric|min:0',
+            'utr_number' => 'nullable|string|max:100',
+            'bank_name' => 'nullable|string|max:150',
+            'bank_account_no' => 'nullable|string|max:50',
+            'bank_ifsc' => 'nullable|string|max:20',
             'remarks' => 'nullable|string|max:1000',
         ]);
 
@@ -98,6 +102,10 @@ class BiltyAdvanceDetailController extends Controller
             'bulty_id' => 'required|exists:bulties,id',
             'date' => 'required|date',
             'advance_amount' => 'required|numeric|min:0',
+            'utr_number' => 'nullable|string|max:100',
+            'bank_name' => 'nullable|string|max:150',
+            'bank_account_no' => 'nullable|string|max:50',
+            'bank_ifsc' => 'nullable|string|max:20',
             'remarks' => 'nullable|string|max:1000',
         ]);
 
@@ -186,6 +194,10 @@ class BiltyAdvanceDetailController extends Controller
             'Company',
             'Branch',
             'Advance Amount (Rs.)',
+            'UTR Number',
+            'Bank Name',
+            'Account No.',
+            'IFSC Code',
             'Remarks',
         ];
 
@@ -198,6 +210,10 @@ class BiltyAdvanceDetailController extends Controller
                 $row->company?->name ?? '-',
                 $row->branch?->name ?? '-',
                 number_format($row->advance_amount, 2, '.', ''),
+                $row->utr_number ?? '',
+                $row->bank_name ?? '',
+                $row->bank_account_no ?? '',
+                $row->bank_ifsc ?? '',
                 $row->remarks ?? '',
             ];
         }
