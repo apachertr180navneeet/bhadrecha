@@ -5,7 +5,7 @@
     <div class="d-flex justify-content-between align-items-center mb-3">
         <div>
             <h4 class="fw-bold mb-0">Edit LR Advance Detail Slip ({{ $slip->slip_no }})</h4>
-            <small class="text-muted">BHADRECHA LOGISTICS SELPER — Update Trip &amp; LR Expense Entry</small>
+            <small class="text-muted">Update Trip &amp; LR Expense Entry</small>
         </div>
         <div class="d-flex gap-2">
             <a href="{{ route('admin.transport.lr-advance-slips.show', $slip) }}" class="btn btn-outline-info btn-sm">

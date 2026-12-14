@@ -294,7 +294,7 @@
     </div>
 </div>
 
-@push('scripts')
+@section('script')
 <script>
 $(function() {
     let rowIdx = {{ count($rows) }};
@@ -523,4 +523,4 @@ $(function() {
     });
 });
 </script>
-@endpush
+@endsection
