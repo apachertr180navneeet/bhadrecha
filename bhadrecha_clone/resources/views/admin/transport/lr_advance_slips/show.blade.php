@@ -72,10 +72,25 @@
         </div>
     </div>
 
+    @php
+        $headerCompany = strtoupper(trim((string) ($slip->company?->name ?? '')));
+        $headerBranch = strtoupper(trim((string) ($slip->branch?->name ?? '')));
+        $displayPrimaryLr = trim((string) ($slip->primary_lr_no ?? ''));
+        if ($displayPrimaryLr === '') {
+            $displayPrimaryLr = trim((string) ($slip->primaryBulty?->lr_no ?? ''));
+        }
+        $calculatedLess = (float) $slip->hp_pump_advance + (float) $slip->three_bulty_amount + (float) $slip->deductionItems->sum('amount');
+        $effectiveLess = $slip->manual_less_amount !== null ? (float) $slip->manual_less_amount : $calculatedLess;
+    @endphp
     <div class="card border-0 shadow-sm p-3 lr-slip-sheet">
         <table class="lr-slip-table">
             <tr>
-                <td colspan="3" class="lr-slip-title">BHADRECHA LOGISTICS SELPER</td>
+                <td colspan="3" class="lr-slip-title">
+                    <div style="font-size: 16px; font-weight: 700;">{{ $headerCompany ?: 'ADVANCE SLIP' }}</div>
+                    @if($headerBranch !== '')
+                        <div style="font-size: 12px; font-weight: 600; margin-top: 2px;">Branch: {{ $headerBranch }}</div>
+                    @endif
+                </td>
             </tr>
             <tr>
                 <td style="width: 44%;">तारीख</td>
@@ -109,15 +124,21 @@
             </tr>
             <tr>
                 <td>L.R</td>
-                <td class="lr-cell-yellow">{{ $slip->primary_lr_no ?: '-' }}</td>
+                <td class="lr-cell-yellow">{{ $displayPrimaryLr !== '' ? $displayPrimaryLr : '-' }}</td>
                 <td></td>
             </tr>
 
             @foreach($slip->items as $item)
+                @php
+                    $rowLr = trim((string) ($item->lr_no ?? ''));
+                    if ($rowLr === '') {
+                        $rowLr = trim((string) ($item->bulty?->lr_no ?? ''));
+                    }
+                @endphp
                 <tr>
                     <td>{{ $item->particular_name }}</td>
                     <td>{{ $item->amount > 0 ? number_format((float) $item->amount, 0, '.', '') : '' }}</td>
-                    <td class="lr-cell-yellow">{{ $item->lr_no ?? '' }}</td>
+                    <td class="lr-cell-yellow">{{ $rowLr }}</td>
                 </tr>
             @endforeach
 
@@ -136,6 +157,26 @@
                 <td>{{ $slip->three_bulty_amount > 0 ? number_format((float) $slip->three_bulty_amount, 0, '.', '') : '' }}</td>
                 <td></td>
             </tr>
+            @foreach($slip->deductionItems as $ded)
+                <tr>
+                    <td>{{ $ded->particular_name }} (-)</td>
+                    <td>{{ $ded->amount > 0 ? number_format((float) $ded->amount, 0, '.', '') : '' }}</td>
+                    <td></td>
+                </tr>
+            @endforeach
+            @if($slip->manual_less_amount !== null)
+                <tr>
+                    <td>कुल कटौती / Less (Adjusted)</td>
+                    <td>{{ number_format($effectiveLess, 0, '.', '') }}</td>
+                    <td></td>
+                </tr>
+            @elseif($slip->deductionItems->count() > 0 && $calculatedLess > 0)
+                <tr>
+                    <td>कुल कटौती / Total Less (-)</td>
+                    <td>{{ number_format($calculatedLess, 0, '.', '') }}</td>
+                    <td></td>
+                </tr>
+            @endif
             <tr>
                 <td>कुल एडवांस</td>
                 <td>{{ number_format((float) $slip->net_advance, 0, '.', '') }}</td>

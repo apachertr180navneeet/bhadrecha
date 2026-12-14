@@ -65,7 +65,7 @@ class LrAdvanceDetailSlipController extends Controller
         $user = auth()->user();
         $companies = $user->hasAllCompanyAccess()
             ? Company::where('status', 'active')->orderBy('name')->get()
-            : collect();
+            : ($user->company_id ? Company::where('id', $user->company_id)->get() : collect());
         $branches = $this->accessibleBranches($user);
         $defaultParticulars = LrAdvanceDetailSlip::DEFAULT_PARTICULARS;
         $nextSlipNo = LrAdvanceDetailSlip::generateSlipNo();
@@ -87,10 +87,22 @@ class LrAdvanceDetailSlipController extends Controller
         $slip = DB::transaction(function () use ($request, $validated) {
             $user = auth()->user();
             $itemsData = $this->prepareItems($request->input('items', []));
+            $deductionsData = $this->prepareDeductions($request->input('deductions', []));
             $gross = collect($itemsData)->sum('amount');
             $hpPump = (float) ($validated['hp_pump_advance'] ?? 0);
             $threeBulty = (float) ($validated['three_bulty_amount'] ?? 0);
-            $net = $gross - $hpPump - $threeBulty;
+            $deductionsSum = collect($deductionsData)->sum('amount');
+            $calculatedLess = $hpPump + $threeBulty + $deductionsSum;
+            $manualLess = ($request->filled('manual_less_amount') && $request->input('manual_less_amount') !== '')
+                ? (float) $validated['manual_less_amount']
+                : null;
+            $totalLess = $manualLess !== null ? $manualLess : $calculatedLess;
+            $net = $gross - $totalLess;
+
+            $primaryLrNo = strtoupper(trim((string) ($validated['primary_lr_no'] ?? '')));
+            if ($primaryLrNo === '' && !empty($validated['primary_bulty_id'])) {
+                $primaryLrNo = strtoupper(trim((string) (Bulty::withoutGlobalScope('company')->where('id', $validated['primary_bulty_id'])->value('lr_no') ?? '')));
+            }
 
             $slip = LrAdvanceDetailSlip::create([
                 'company_id' => $validated['company_id'] ?? ($user->company_id ?: session('current_company_id')),
@@ -106,10 +118,12 @@ class LrAdvanceDetailSlipController extends Controller
                 'origin' => trim((string) ($validated['origin'] ?? '')),
                 'destination' => trim((string) ($validated['destination'] ?? '')),
                 'primary_bulty_id' => $validated['primary_bulty_id'] ?? null,
-                'primary_lr_no' => strtoupper(trim((string) ($validated['primary_lr_no'] ?? ''))),
+                'primary_lr_no' => $primaryLrNo,
                 'gross_advance' => $gross,
                 'hp_pump_advance' => $hpPump,
                 'three_bulty_amount' => $threeBulty,
+                'manual_less_amount' => $manualLess,
+                'total_less_amount' => $totalLess,
                 'net_advance' => $net,
                 'staff_id' => $validated['staff_id'] ?? $user->id,
                 'staff_name' => trim((string) ($validated['staff_name'] ?? $user->name)),
@@ -117,8 +131,9 @@ class LrAdvanceDetailSlipController extends Controller
                 'created_by' => $user->id,
             ]);
 
-            if (!empty($itemsData)) {
-                $slip->items()->createMany($itemsData);
+            $allItems = array_merge($itemsData, $deductionsData);
+            if (!empty($allItems)) {
+                $slip->allItems()->createMany($allItems);
             }
 
             return $slip;
@@ -132,7 +147,7 @@ class LrAdvanceDetailSlipController extends Controller
     public function show(LrAdvanceDetailSlip $lrAdvanceSlip)
     {
         $this->authorizeView();
-        $lrAdvanceSlip->load(['company', 'branch', 'vehicle', 'driver', 'primaryBulty', 'items.bulty']);
+        $lrAdvanceSlip->load(['company', 'branch', 'vehicle', 'driver', 'primaryBulty', 'items.bulty', 'deductionItems']);
 
         return view('admin.transport.lr_advance_slips.show', ['slip' => $lrAdvanceSlip]);
     }
@@ -140,12 +155,12 @@ class LrAdvanceDetailSlipController extends Controller
     public function edit(LrAdvanceDetailSlip $lrAdvanceSlip)
     {
         $this->authorizeEdit();
-        $lrAdvanceSlip->load('items');
+        $lrAdvanceSlip->load(['items', 'deductionItems']);
 
         $user = auth()->user();
         $companies = $user->hasAllCompanyAccess()
             ? Company::where('status', 'active')->orderBy('name')->get()
-            : collect();
+            : ($user->company_id ? Company::where('id', $user->company_id)->get() : collect());
         $branches = $this->accessibleBranches($user);
         $defaultParticulars = LrAdvanceDetailSlip::DEFAULT_PARTICULARS;
 
@@ -165,10 +180,22 @@ class LrAdvanceDetailSlipController extends Controller
 
         DB::transaction(function () use ($request, $validated, $lrAdvanceSlip) {
             $itemsData = $this->prepareItems($request->input('items', []));
+            $deductionsData = $this->prepareDeductions($request->input('deductions', []));
             $gross = collect($itemsData)->sum('amount');
             $hpPump = (float) ($validated['hp_pump_advance'] ?? 0);
             $threeBulty = (float) ($validated['three_bulty_amount'] ?? 0);
-            $net = $gross - $hpPump - $threeBulty;
+            $deductionsSum = collect($deductionsData)->sum('amount');
+            $calculatedLess = $hpPump + $threeBulty + $deductionsSum;
+            $manualLess = ($request->filled('manual_less_amount') && $request->input('manual_less_amount') !== '')
+                ? (float) $validated['manual_less_amount']
+                : null;
+            $totalLess = $manualLess !== null ? $manualLess : $calculatedLess;
+            $net = $gross - $totalLess;
+
+            $primaryLrNo = strtoupper(trim((string) ($validated['primary_lr_no'] ?? '')));
+            if ($primaryLrNo === '' && !empty($validated['primary_bulty_id'])) {
+                $primaryLrNo = strtoupper(trim((string) (Bulty::withoutGlobalScope('company')->where('id', $validated['primary_bulty_id'])->value('lr_no') ?? '')));
+            }
 
             $lrAdvanceSlip->update([
                 'company_id' => $validated['company_id'] ?? $lrAdvanceSlip->company_id,
@@ -183,18 +210,21 @@ class LrAdvanceDetailSlipController extends Controller
                 'origin' => trim((string) ($validated['origin'] ?? '')),
                 'destination' => trim((string) ($validated['destination'] ?? '')),
                 'primary_bulty_id' => $validated['primary_bulty_id'] ?? null,
-                'primary_lr_no' => strtoupper(trim((string) ($validated['primary_lr_no'] ?? ''))),
+                'primary_lr_no' => $primaryLrNo,
                 'gross_advance' => $gross,
                 'hp_pump_advance' => $hpPump,
                 'three_bulty_amount' => $threeBulty,
+                'manual_less_amount' => $manualLess,
+                'total_less_amount' => $totalLess,
                 'net_advance' => $net,
                 'staff_name' => trim((string) ($validated['staff_name'] ?? $lrAdvanceSlip->staff_name)),
                 'remarks' => $validated['remarks'] ?? null,
             ]);
 
-            $lrAdvanceSlip->items()->delete();
-            if (!empty($itemsData)) {
-                $lrAdvanceSlip->items()->createMany($itemsData);
+            $lrAdvanceSlip->allItems()->delete();
+            $allItems = array_merge($itemsData, $deductionsData);
+            if (!empty($allItems)) {
+                $lrAdvanceSlip->allItems()->createMany($allItems);
             }
         });
 
@@ -266,6 +296,7 @@ class LrAdvanceDetailSlipController extends Controller
             'primary_lr_no' => 'nullable|string|max:80',
             'hp_pump_advance' => 'nullable|numeric|min:0',
             'three_bulty_amount' => 'nullable|numeric|min:0',
+            'manual_less_amount' => 'nullable|numeric|min:0',
             'staff_id' => 'nullable|exists:users,id',
             'staff_name' => 'nullable|string|max:120',
             'remarks' => 'nullable|string|max:1000',
@@ -274,6 +305,9 @@ class LrAdvanceDetailSlipController extends Controller
             'items.*.amount' => 'nullable|numeric|min:0',
             'items.*.bulty_id' => 'nullable|exists:bulties,id',
             'items.*.lr_no' => 'nullable|string|max:80',
+            'deductions' => 'nullable|array',
+            'deductions.*.particular_name' => 'nullable|string|max:200',
+            'deductions.*.amount' => 'nullable|numeric|min:0',
         ]);
     }
 
@@ -296,11 +330,45 @@ class LrAdvanceDetailSlipController extends Controller
                 continue;
             }
 
+            $bultyId = !empty($row['bulty_id']) ? (int) $row['bulty_id'] : null;
+            if ($lrNo === '' && $bultyId) {
+                $lrNo = strtoupper(trim((string) (Bulty::withoutGlobalScope('company')->where('id', $bultyId)->value('lr_no') ?? '')));
+            }
+
             $prepared[] = [
+                'item_type' => 'addition',
                 'particular_name' => $name,
                 'amount' => $amount,
-                'bulty_id' => !empty($row['bulty_id']) ? (int) $row['bulty_id'] : null,
+                'bulty_id' => $bultyId,
                 'lr_no' => $lrNo !== '' ? $lrNo : null,
+                'sort_order' => $sort++,
+            ];
+        }
+
+        return $prepared;
+    }
+
+    private function prepareDeductions(array $rawDeductions): array
+    {
+        $prepared = [];
+        $sort = 1;
+        foreach ($rawDeductions as $row) {
+            $name = trim((string) ($row['particular_name'] ?? ''));
+            $amount = (float) ($row['amount'] ?? 0);
+
+            if ($name === '' && $amount <= 0) {
+                continue;
+            }
+            if ($name === '') {
+                $name = 'LESS / DEDUCTION';
+            }
+
+            $prepared[] = [
+                'item_type' => 'deduction',
+                'particular_name' => $name,
+                'amount' => $amount,
+                'bulty_id' => null,
+                'lr_no' => null,
                 'sort_order' => $sort++,
             ];
         }

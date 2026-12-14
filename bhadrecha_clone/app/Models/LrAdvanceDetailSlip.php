@@ -52,6 +52,8 @@ class LrAdvanceDetailSlip extends Model
         'gross_advance',
         'hp_pump_advance',
         'three_bulty_amount',
+        'manual_less_amount',
+        'total_less_amount',
         'net_advance',
         'staff_id',
         'staff_name',
@@ -64,6 +66,8 @@ class LrAdvanceDetailSlip extends Model
         'gross_advance' => 'decimal:2',
         'hp_pump_advance' => 'decimal:2',
         'three_bulty_amount' => 'decimal:2',
+        'manual_less_amount' => 'decimal:2',
+        'total_less_amount' => 'decimal:2',
         'net_advance' => 'decimal:2',
     ];
 
@@ -83,9 +87,27 @@ class LrAdvanceDetailSlip extends Model
         return $prefix . str_pad((string) $nextNum, 4, '0', STR_PAD_LEFT);
     }
 
+    public function allItems()
+    {
+        return $this->hasMany(LrAdvanceDetailSlipItem::class, 'lr_advance_detail_slip_id')
+            ->orderBy('sort_order')
+            ->orderBy('id');
+    }
+
     public function items()
     {
         return $this->hasMany(LrAdvanceDetailSlipItem::class, 'lr_advance_detail_slip_id')
+            ->where(function ($q) {
+                $q->where('item_type', 'addition')->orWhereNull('item_type');
+            })
+            ->orderBy('sort_order')
+            ->orderBy('id');
+    }
+
+    public function deductionItems()
+    {
+        return $this->hasMany(LrAdvanceDetailSlipItem::class, 'lr_advance_detail_slip_id')
+            ->where('item_type', 'deduction')
             ->orderBy('sort_order')
             ->orderBy('id');
     }

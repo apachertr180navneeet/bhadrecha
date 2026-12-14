@@ -19,6 +19,25 @@
             ])->toArray();
         }
     }
+
+    $existingDeductions = $isEdit ? $slip->deductionItems : collect();
+    $deductionRows = old('deductions');
+    if ($deductionRows === null) {
+        if ($isEdit && $existingDeductions->count() > 0) {
+            $deductionRows = $existingDeductions->map(fn($d) => [
+                'particular_name' => $d->particular_name,
+                'amount' => $d->amount > 0 ? (float) $d->amount : '',
+            ])->toArray();
+        } else {
+            $deductionRows = [
+                ['particular_name' => '', 'amount' => ''],
+            ];
+        }
+    }
+    $selectedCompanyId = old('company_id', $isEdit ? $slip->company_id : auth()->user()->company_id);
+    $selectedBranchId = old('branch_id', $isEdit ? $slip->branch_id : (session('current_branch_id') !== 'all' ? session('current_branch_id') : auth()->user()->branch_id));
+    $selectedCompanyName = $companies->firstWhere('id', $selectedCompanyId)?->name ?? ($isEdit ? ($slip->company?->name ?? '') : '');
+    $selectedBranchName = $branches->firstWhere('id', $selectedBranchId)?->name ?? ($isEdit ? ($slip->branch?->name ?? '') : '');
 @endphp
 
 @if($errors->any())
@@ -30,6 +49,21 @@
         </ul>
     </div>
 @endif
+
+{{-- Dynamic Selected Company / Branch Header Banner --}}
+<div class="card border-0 shadow-sm mb-3" style="background: #fff8c5; border-left: 4px solid #f59e0b !important;">
+    <div class="card-body py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <div class="fw-bold text-dark fs-5 text-uppercase" id="slip_header_company_name">
+                {{ $selectedCompanyName ?: 'Select Company' }}
+            </div>
+            <div class="small fw-semibold text-dark" id="slip_header_branch_name">
+                {{ $selectedBranchName ? 'Branch: ' . strtoupper($selectedBranchName) : 'Branch: Not Selected' }}
+            </div>
+        </div>
+        <span class="badge bg-warning text-dark fw-semibold">Advance Slip Header Preview</span>
+    </div>
+</div>
 
 <div class="row g-4">
     {{-- Left: Slip Metadata --}}
@@ -52,10 +86,10 @@
                     @if($companies->count() > 0)
                         <div class="col-md-6">
                             <label class="form-label small fw-semibold">Company</label>
-                            <select name="company_id" class="form-select form-select-sm">
+                            <select name="company_id" id="slip_company_id" class="form-select form-select-sm">
                                 <option value="">Select Company</option>
                                 @foreach($companies as $c)
-                                    <option value="{{ $c->id }}" {{ old('company_id', $isEdit ? $slip->company_id : auth()->user()->company_id) == $c->id ? 'selected' : '' }}>{{ $c->name }}</option>
+                                    <option value="{{ $c->id }}" {{ $selectedCompanyId == $c->id ? 'selected' : '' }}>{{ $c->name }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -63,10 +97,10 @@
 
                     <div class="{{ $companies->count() > 0 ? 'col-md-6' : 'col-12' }}">
                         <label class="form-label small fw-semibold">Branch</label>
-                        <select name="branch_id" class="form-select form-select-sm">
+                        <select name="branch_id" id="slip_branch_id" class="form-select form-select-sm">
                             <option value="">Select Branch</option>
                             @foreach($branches as $b)
-                                <option value="{{ $b->id }}" {{ old('branch_id', $isEdit ? $slip->branch_id : (session('current_branch_id') !== 'all' ? session('current_branch_id') : auth()->user()->branch_id)) == $b->id ? 'selected' : '' }}>{{ $b->name }}</option>
+                                <option value="{{ $b->id }}" data-company-id="{{ $b->company_id }}" {{ $selectedBranchId == $b->id ? 'selected' : '' }}>{{ $b->name }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -169,7 +203,7 @@
                             </tr>
                         @endforeach
                     </tbody>
-                    <tfoot class="table-light">
+                    <tbody class="table-light">
                         <tr>
                             <th class="text-end">कुल एडवांस (Gross Total)</th>
                             <th>
@@ -191,6 +225,55 @@
                             </th>
                             <th colspan="2" class="small text-muted">Deducted from Gross</th>
                         </tr>
+                        <tr class="table-warning">
+                            <th colspan="2" class="text-start py-2">
+                                <i class="bx bx-minus-circle text-danger me-1"></i> Additional Less / Deduction Items (-)
+                            </th>
+                            <th colspan="2" class="text-end py-2">
+                                <button type="button" class="btn btn-xs btn-outline-danger" id="btn_add_deduction_row">
+                                    <i class="bx bx-plus"></i> Add More
+                                </button>
+                            </th>
+                        </tr>
+                    </tbody>
+                    <tbody id="deductions_tbody">
+                            @foreach($deductionRows as $dIdx => $dRow)
+                                <tr>
+                                    <td>
+                                        <input type="text" name="deductions[{{ $dIdx }}][particular_name]" class="form-control form-control-sm border-0 fw-semibold" value="{{ $dRow['particular_name'] ?? '' }}" placeholder="Less / Deduction description (e.g. Toll, Diesel, Penalty)">
+                                    </td>
+                                    <td>
+                                        <input type="number" step="0.01" min="0" name="deductions[{{ $dIdx }}][amount]" class="form-control form-control-sm text-end text-danger fw-semibold deduction-amount-input" value="{{ $dRow['amount'] ?? '' }}" placeholder="0">
+                                    </td>
+                                    <td class="small text-muted text-center">Less (-)</td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn btn-sm btn-link text-danger p-0 btn-remove-deduction-row" title="Remove">
+                                            <i class="bx bx-x fs-5"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            @endforeach
+                    </tbody>
+                    <tfoot class="table-light">
+                        <tr>
+                            <th class="text-end">Calculated Total Less (-)</th>
+                            <th>
+                                <input type="text" id="display_calculated_less" class="form-control form-control-sm text-end fw-semibold text-danger bg-white" value="0.00" readonly>
+                            </th>
+                            <th colspan="2" class="small text-muted">Auto sum of all deductions</th>
+                        </tr>
+                        <tr>
+                            <th class="text-end">Editable Less / Adjustment (-)</th>
+                            <th>
+                                <input type="number" step="0.01" min="0" name="manual_less_amount" id="manual_less_amount" class="form-control form-control-sm text-end fw-bold text-danger" value="{{ old('manual_less_amount', $isEdit && $slip->manual_less_amount !== null ? (float) $slip->manual_less_amount : '') }}" placeholder="Auto (leave blank)">
+                            </th>
+                            <th colspan="2">
+                                <button type="button" class="btn btn-xs btn-outline-secondary" id="btn_reset_manual_less" title="Use calculated less">
+                                    <i class="bx bx-reset"></i> Auto
+                                </button>
+                                <span class="small text-muted ms-1">Override total less</span>
+                            </th>
+                        </tr>
                         <tr class="table-success">
                             <th class="text-end fs-6">कुल एडवांस (Net Advance)</th>
                             <th>
@@ -198,7 +281,7 @@
                             </th>
                             <th colspan="2"></th>
                         </tr>
-                    </tfoot>
+                        </tfoot>
                 </table>
             </div>
             <div class="card-footer bg-white d-flex justify-content-end gap-2">
@@ -215,6 +298,42 @@
 <script>
 $(function() {
     let rowIdx = {{ count($rows) }};
+    let deductionIdx = {{ count($deductionRows) }};
+
+    function updateCompanyBranchPreview() {
+        const $comp = $('#slip_company_id');
+        const $br = $('#slip_branch_id');
+        const compText = $comp.length && $comp.val() ? $comp.find('option:selected').text().trim() : '{{ $selectedCompanyName }}';
+        const brText = $br.length && $br.val() ? $br.find('option:selected').text().trim() : '';
+
+        $('#slip_header_company_name').text(compText ? compText.toUpperCase() : 'SELECT COMPANY');
+        $('#slip_header_branch_name').text(brText ? ('Branch: ' + brText.toUpperCase()) : 'Branch: Not Selected');
+    }
+
+    function filterBranchesByCompany() {
+        const compId = $('#slip_company_id').val();
+        const $branch = $('#slip_branch_id');
+        if (!$branch.length) return;
+        let currentVisible = false;
+        $branch.find('option').each(function() {
+            const val = $(this).val();
+            if (!val) return;
+            const optCompId = String($(this).data('company-id') || '');
+            const show = !compId || optCompId === String(compId);
+            $(this).toggle(show).prop('disabled', !show);
+            if (show && String(val) === String($branch.val())) {
+                currentVisible = true;
+            }
+        });
+        if ($branch.val() && !currentVisible) {
+            $branch.val('');
+        }
+        updateCompanyBranchPreview();
+    }
+
+    $('#slip_company_id').on('change', filterBranchesByCompany);
+    $('#slip_branch_id').on('change', updateCompanyBranchPreview);
+    filterBranchesByCompany();
 
     function recalcSlipTotals() {
         let gross = 0;
@@ -224,14 +343,47 @@ $(function() {
         });
         const hpPump = parseFloat($('#hp_pump_advance').val()) || 0;
         const threeBulty = parseFloat($('#three_bulty_amount').val()) || 0;
-        const net = gross - hpPump - threeBulty;
+        let customDeductions = 0;
+        $('.deduction-amount-input').each(function() {
+            const v = parseFloat($(this).val());
+            if (!isNaN(v) && v > 0) customDeductions += v;
+        });
+        const calculatedLess = hpPump + threeBulty + customDeductions;
+        const manualRaw = $('#manual_less_amount').val();
+        const effectiveLess = (manualRaw !== '' && !isNaN(parseFloat(manualRaw)))
+            ? parseFloat(manualRaw)
+            : calculatedLess;
+        const net = gross - effectiveLess;
 
         $('#display_gross_advance').val(gross.toFixed(2));
+        $('#display_calculated_less').val(calculatedLess.toFixed(2));
         $('#display_net_advance').val(net.toFixed(2));
     }
 
-    $(document).on('input', '.item-amount-input, #hp_pump_advance, #three_bulty_amount', recalcSlipTotals);
+    $(document).on('input', '.item-amount-input, #hp_pump_advance, #three_bulty_amount, .deduction-amount-input, #manual_less_amount', recalcSlipTotals);
+    $('#btn_reset_manual_less').on('click', function() {
+        $('#manual_less_amount').val('');
+        recalcSlipTotals();
+    });
     recalcSlipTotals();
+
+    $('#btn_add_deduction_row').on('click', function() {
+        const idx = deductionIdx++;
+        const tr = `<tr>
+            <td><input type="text" name="deductions[${idx}][particular_name]" class="form-control form-control-sm border-0 fw-semibold" placeholder="Less / Deduction description (e.g. Toll, Diesel, Penalty)"></td>
+            <td><input type="number" step="0.01" min="0" name="deductions[${idx}][amount]" class="form-control form-control-sm text-end text-danger fw-semibold deduction-amount-input" placeholder="0"></td>
+            <td class="small text-muted text-center">Less (-)</td>
+            <td class="text-center">
+                <button type="button" class="btn btn-sm btn-link text-danger p-0 btn-remove-deduction-row" title="Remove"><i class="bx bx-x fs-5"></i></button>
+            </td>
+        </tr>`;
+        $('#deductions_tbody').append(tr);
+    });
+
+    $(document).on('click', '.btn-remove-deduction-row', function() {
+        $(this).closest('tr').remove();
+        recalcSlipTotals();
+    });
 
     $('#btn_add_particular_row').on('click', function() {
         const idx = rowIdx++;

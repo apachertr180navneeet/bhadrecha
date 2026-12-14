@@ -13,6 +13,7 @@ class LrAdvanceDetailSlipItem extends Model
 
     protected $fillable = [
         'lr_advance_detail_slip_id',
+        'item_type',
         'particular_name',
         'amount',
         'bulty_id',
