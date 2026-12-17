@@ -46,10 +46,10 @@ class BiltyAdvanceDetailController extends Controller
 
         $editRecord = null;
         if ($request->filled('edit')) {
-            $editRecord = BiltyAdvanceDetail::find($request->edit);
+            $editRecord = BiltyAdvanceDetail::with(['builty.company', 'builty.branch', 'company', 'branch'])->find($request->edit);
         }
 
-        $bulties = Bulty::with(['company', 'branch'])->orderBy('id', 'desc')->get();
+        $bulties = Bulty::withoutGlobalScope('company')->with(['company', 'branch'])->orderBy('id', 'desc')->limit(100)->get();
         $companies = Company::active()->get();
         $branches = Branch::active()->get();
 
@@ -76,7 +76,7 @@ class BiltyAdvanceDetailController extends Controller
             'remarks' => 'nullable|string|max:1000',
         ]);
 
-        $bulty = Bulty::findOrFail($request->bulty_id);
+        $bulty = Bulty::withoutGlobalScope('company')->findOrFail($request->bulty_id);
 
         $validated['company_id'] = $bulty->company_id;
         $validated['branch_id'] = $bulty->branch_id;
@@ -109,7 +109,7 @@ class BiltyAdvanceDetailController extends Controller
             'remarks' => 'nullable|string|max:1000',
         ]);
 
-        $bulty = Bulty::findOrFail($request->bulty_id);
+        $bulty = Bulty::withoutGlobalScope('company')->findOrFail($request->bulty_id);
 
         $validated['company_id'] = $bulty->company_id;
         $validated['branch_id'] = $bulty->branch_id;
@@ -145,7 +145,7 @@ class BiltyAdvanceDetailController extends Controller
         $bultyId = $record->bulty_id;
         $record->delete();
 
-        $bulty = Bulty::find($bultyId);
+        $bulty = Bulty::withoutGlobalScope('company')->find($bultyId);
         if ($bulty) {
             $totalAdv = (float)$bulty->biltyAdvanceDetails()->sum('advance_amount');
             $bulty->update([
@@ -224,9 +224,85 @@ class BiltyAdvanceDetailController extends Controller
         );
     }
 
+    public function searchLrs(Request $request)
+    {
+        $term = trim((string) $request->input('q', $request->input('term', '')));
+        $branchId = $request->input('branch_id');
+        $perPage = 20;
+
+        $user = auth()->user();
+        $query = Bulty::withoutGlobalScope('company')
+            ->with([
+                'company:id,name',
+                'branch:id,name',
+                'consignor:id,name,phone',
+                'consignee:id,name,phone',
+                'vehicle:id,vehicle_number',
+            ]);
+
+        if ($user && !$user->isSuperAdmin() && !$user->isBranchManager() && $user->company_id) {
+            $accessibleCompanyIds = collect([$user->company_id]);
+            if (method_exists($user, 'accessibleCompanies')) {
+                $accessibleCompanyIds = $accessibleCompanyIds->merge($user->accessibleCompanies()->pluck('companies.id'));
+            }
+            $query->whereIn('company_id', $accessibleCompanyIds->filter()->unique()->values()->all());
+        }
+
+        if (!empty($branchId) && $branchId !== 'all') {
+            $query->where('branch_id', $branchId);
+        }
+
+        if ($term !== '') {
+            $query->where(function ($q) use ($term) {
+                $q->where('lr_no', 'like', "%{$term}%")
+                    ->orWhereHas('consignor', function ($cq) use ($term) {
+                        $cq->where('name', 'like', "%{$term}%")
+                            ->orWhere('phone', 'like', "%{$term}%");
+                    })
+                    ->orWhereHas('consignee', function ($cq) use ($term) {
+                        $cq->where('name', 'like', "%{$term}%")
+                            ->orWhere('phone', 'like', "%{$term}%");
+                    })
+                    ->orWhereHas('vehicle', function ($vq) use ($term) {
+                        $vq->where('vehicle_number', 'like', "%{$term}%");
+                    })
+                    ->orWhereHas('driver', function ($dq) use ($term) {
+                        $dq->where('phone', 'like', "%{$term}%");
+                    });
+            });
+        }
+
+        $paginator = $query->orderByDesc('lr_date')->orderByDesc('id')->paginate($perPage);
+
+        $results = $paginator->getCollection()->map(function ($b) {
+            $companyName = $b->company?->name ?? 'No Company';
+            $branchName = $b->branch?->name ?? 'No Branch';
+            $lrDate = $b->lr_date ? \Carbon\Carbon::parse($b->lr_date)->format('d-m-Y') : '-';
+            return [
+                'id' => $b->id,
+                'text' => "{$b->lr_no} ({$companyName} - {$branchName})",
+                'lr_no' => $b->lr_no,
+                'company_name' => $companyName,
+                'branch_name' => $branchName,
+                'lr_date' => $lrDate,
+                'consignor' => $b->consignor?->name ?? '-',
+                'consignee' => $b->consignee?->name ?? '-',
+                'vehicle_number' => $b->vehicle?->vehicle_number ?? '-',
+                'status' => ucfirst(str_replace('_', ' ', (string) ($b->status ?? '-'))),
+            ];
+        })->values();
+
+        return response()->json([
+            'results' => $results,
+            'pagination' => [
+                'more' => $paginator->hasMorePages(),
+            ],
+        ]);
+    }
+
     public function getBultyInfo($id)
     {
-        $bulty = Bulty::with(['company', 'branch'])->find($id);
+        $bulty = Bulty::withoutGlobalScope('company')->with(['company', 'branch'])->find($id);
 
         if (!$bulty) {
             return response()->json(['error' => 'LR not found'], 444);

@@ -104,41 +104,59 @@
 
                 <div class="billing-panel-box-white mb-0">
                     <div class="row g-2">
-                        <div class="col-md-3">
-                            <label class="form-label small fw-bold text-dark mb-1" for="bulty_id">Select LR (Lorry Receipt) <span class="text-danger">*</span></label>
-                            <select name="bulty_id" id="bulty_id" class="form-select form-select-sm @error('bulty_id') is-invalid @enderror" required>
-                                <option value="">-- Select LR Number --</option>
-                                @foreach($bulties as $bulty)
-                                    <option value="{{ $bulty->id }}"
-                                        data-company="{{ $bulty->company?->name ?? 'N/A' }}"
-                                        data-branch="{{ $bulty->branch?->name ?? 'N/A' }}"
-                                        {{ (old('bulty_id', $editRecord->bulty_id ?? '') == $bulty->id) ? 'selected' : '' }}>
-                                        {{ $bulty->lr_no }} ({{ $bulty->company?->name ?? 'No Co.' }} - {{ $bulty->branch?->name ?? 'No Br.' }})
-                                    </option>
+                        <div class="col-md-2">
+                            <label class="form-label small fw-bold text-dark mb-1" for="lr_search_branch_filter">LR Branch Filter</label>
+                            <select id="lr_search_branch_filter" class="form-select form-select-sm no-select2">
+                                <option value="all">All Branches</option>
+                                @foreach($branches as $br)
+                                    <option value="{{ $br->id }}">{{ $br->name }}</option>
                                 @endforeach
                             </select>
-                            @error('bulty_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
 
-                        <div class="col-md-3">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold text-dark mb-1" for="bulty_id">Global LR Search (Lorry Receipt) <span class="text-danger">*</span></label>
+                            @php
+                                $selectedBultyId = old('bulty_id', $editRecord->bulty_id ?? '');
+                                $selectedBultyObj = $selectedBultyId
+                                    ? (($editRecord && $editRecord->builty && (int)$editRecord->builty->id === (int)$selectedBultyId)
+                                        ? $editRecord->builty
+                                        : \App\Models\Bulty::withoutGlobalScope('company')->with(['company:id,name', 'branch:id,name'])->find($selectedBultyId))
+                                    : null;
+                            @endphp
+                            <select name="bulty_id" id="bulty_id" class="form-select form-select-sm no-select2 @error('bulty_id') is-invalid @enderror" required>
+                                <option value="">-- Search LR No, Party, Mobile, Vehicle --</option>
+                                @if($selectedBultyObj)
+                                    <option value="{{ $selectedBultyObj->id }}"
+                                        data-company="{{ $selectedBultyObj->company?->name ?? 'N/A' }}"
+                                        data-branch="{{ $selectedBultyObj->branch?->name ?? 'N/A' }}"
+                                        selected>
+                                        {{ $selectedBultyObj->lr_no }} ({{ $selectedBultyObj->company?->name ?? 'No Co.' }} - {{ $selectedBultyObj->branch?->name ?? 'No Br.' }})
+                                    </option>
+                                @endif
+                            </select>
+                            @error('bulty_id') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
+                        </div>
+
+                        <div class="col-md-2">
                             <label class="form-label small fw-bold text-dark mb-1" for="date">Date <span class="text-danger">*</span></label>
                             <input type="date" max="9999-12-31" name="date" id="date" class="form-control form-control-sm @error('date') is-invalid @enderror"
                                 value="{{ old('date', isset($editRecord->date) ? $editRecord->date->format('Y-m-d') : date('Y-m-d')) }}" required>
                             @error('date') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
 
-                        <div class="col-md-3">
+                        <div class="col-md-2">
                             <label class="form-label small fw-bold text-dark mb-1">Company (Auto-fetched)</label>
                             <input type="text" id="company_display" class="form-control form-control-sm bg-light" readonly
-                                placeholder="Select LR to fetch Company"
-                                value="{{ isset($editRecord) ? ($editRecord->company?->name ?? '-') : '' }}">
+                                placeholder="Select LR"
+                                value="{{ isset($editRecord) ? ($editRecord->company?->name ?? '-') : ($selectedBultyObj?->company?->name ?? '') }}">
                         </div>
 
-                        <div class="col-md-3">
+                        <div class="col-md-2">
                             <label class="form-label small fw-bold text-dark mb-1">Branch (Auto-fetched)</label>
                             <input type="text" id="branch_display" class="form-control form-control-sm bg-light" readonly
-                                placeholder="Select LR to fetch Branch"
-                                value="{{ isset($editRecord) ? ($editRecord->branch?->name ?? '-') : '' }}">
+                                placeholder="Select LR"
+                                value="{{ isset($editRecord) ? ($editRecord->branch?->name ?? '-') : ($selectedBultyObj?->branch?->name ?? '') }}">
                         </div>
 
                         <div class="col-md-3">
@@ -362,33 +380,125 @@
 @endsection
 
 @section('script')
+<style>
+    .select2-container--default .select2-results__option--highlighted .lr-res-meta,
+    .select2-container--default .select2-results__option--highlighted .lr-res-sub {
+        color: rgba(255, 255, 255, 0.9) !important;
+    }
+    .select2-container--default .select2-results__option--highlighted .lr-res-branch {
+        background: rgba(255, 255, 255, 0.22) !important;
+        color: #fff !important;
+    }
+</style>
 <script>
 $(document).ready(function() {
-    function updateCompanyAndBranch() {
-        var selectedOption = $('#bulty_id').find(':selected');
-        var companyName = selectedOption.data('company');
-        var branchName = selectedOption.data('branch');
+    var searchLrUrl = "{{ route('admin.reports.bilty-advance-details.search-lrs') }}";
 
-        if (companyName) {
-            $('#company_display').val(companyName);
-        } else {
-            $('#company_display').val('');
-        }
-
-        if (branchName) {
-            $('#branch_display').val(branchName);
-        } else {
-            $('#branch_display').val('');
-        }
+    function escapeHtml(text) {
+        return $('<div>').text(text || '').html();
     }
 
-    $('#bulty_id').on('change', function() {
-        updateCompanyAndBranch();
+    function formatLrResult(item) {
+        if (item.loading) return item.text;
+        if (!item.id) return item.text;
+
+        var lrNo = escapeHtml(item.lr_no || item.text);
+        var status = escapeHtml(item.status || '-');
+        var lrDate = escapeHtml(item.lr_date || '-');
+        var company = escapeHtml(item.company_name || 'N/A');
+        var branch = escapeHtml(item.branch_name || 'N/A');
+        var consignor = escapeHtml(item.consignor || '-');
+        var consignee = escapeHtml(item.consignee || '-');
+        var vehicle = escapeHtml(item.vehicle_number || '-');
+
+        return $(
+            '<div class="py-1">' +
+                '<div class="d-flex justify-content-between align-items-center gap-2">' +
+                    '<span class="fw-bold">' + lrNo + '</span>' +
+                    '<span class="badge bg-label-info lr-res-branch" style="font-size: 0.68rem;">' + status + '</span>' +
+                '</div>' +
+                '<div class="small fw-semibold lr-res-meta" style="color:#062E39;">' +
+                    company + ' &bull; ' + branch +
+                '</div>' +
+                '<div class="text-muted lr-res-sub" style="font-size: 0.72rem;">' +
+                    lrDate + ' | ' + vehicle + ' | ' + consignor + ' &rarr; ' + consignee +
+                '</div>' +
+            '</div>'
+        );
+    }
+
+    function formatLrSelection(item) {
+        if (!item.id) return item.text;
+        if (item.lr_no) {
+            return item.lr_no + ' (' + (item.company_name || 'No Co.') + ' - ' + (item.branch_name || 'No Br.') + ')';
+        }
+        return item.text;
+    }
+
+    if ($.fn.select2) {
+        if ($('#bulty_id').data('select2')) {
+            $('#bulty_id').select2('destroy');
+        }
+        $('#bulty_id').select2({
+            width: '100%',
+            allowClear: true,
+            placeholder: '-- Search LR No, Party, Mobile, Vehicle --',
+            ajax: {
+                url: searchLrUrl,
+                dataType: 'json',
+                delay: 250,
+                data: function(params) {
+                    return {
+                        q: params.term || '',
+                        branch_id: $('#lr_search_branch_filter').val() || 'all',
+                        page: params.page || 1
+                    };
+                },
+                processResults: function(data, params) {
+                    params.page = params.page || 1;
+                    return {
+                        results: data.results || [],
+                        pagination: {
+                            more: !!(data.pagination && data.pagination.more)
+                        }
+                    };
+                },
+                cache: true
+            },
+            minimumInputLength: 0,
+            templateResult: formatLrResult,
+            templateSelection: formatLrSelection
+        });
+    }
+
+    $('#bulty_id').on('select2:select', function(e) {
+        var data = e.params.data || {};
+        $('#company_display').val(data.company_name || '');
+        $('#branch_display').val(data.branch_name || '');
     });
 
-    if ($('#bulty_id').val()) {
-        updateCompanyAndBranch();
-    }
+    $('#bulty_id').on('select2:clear', function() {
+        $('#company_display').val('');
+        $('#branch_display').val('');
+    });
+
+    $('#bulty_id').on('change', function() {
+        var selectedOption = $(this).find(':selected');
+        var companyName = selectedOption.data('company');
+        var branchName = selectedOption.data('branch');
+        if (companyName) $('#company_display').val(companyName);
+        if (branchName) $('#branch_display').val(branchName);
+        if (!$(this).val()) {
+            $('#company_display').val('');
+            $('#branch_display').val('');
+        }
+    });
+
+    $('#lr_search_branch_filter').on('change', function() {
+        if ($.fn.select2 && $('#bulty_id').data('select2')) {
+            $('#bulty_id').val(null).trigger('change');
+        }
+    });
 });
 </script>
 @endsection

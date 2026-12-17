@@ -218,6 +218,7 @@ Route::name('admin.')->prefix('admin')->group(function () {
         Route::put('reports/bilty-advance-details/{id}', [BiltyAdvanceDetailController::class, 'update'])->name('reports.bilty-advance-details.update');
         Route::delete('reports/bilty-advance-details/{id}', [BiltyAdvanceDetailController::class, 'destroy'])->name('reports.bilty-advance-details.destroy');
         Route::get('reports/bilty-advance-details/export', [BiltyAdvanceDetailController::class, 'exportExcel'])->name('reports.bilty-advance-details.export');
+        Route::get('reports/bilty-advance-details/search-lrs', [BiltyAdvanceDetailController::class, 'searchLrs'])->name('reports.bilty-advance-details.search-lrs');
         Route::get('reports/bilty-advance-details/bulty-info/{id}', [BiltyAdvanceDetailController::class, 'getBultyInfo'])->name('reports.bilty-advance-details.bulty-info');
 
         // Cash Ledger Module
