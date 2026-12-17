@@ -171,13 +171,39 @@
                             @error('advance_amount') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                         </div>
 
-                        <div class="col-md-3">
-                            <label class="form-label small fw-bold text-dark mb-1" for="utr_number">UTR Number</label>
-                            <input type="text" name="utr_number" id="utr_number"
-                                class="form-control form-control-sm @error('utr_number') is-invalid @enderror"
-                                placeholder="Enter UTR / Transaction No..."
-                                value="{{ old('utr_number', $editRecord->utr_number ?? '') }}">
-                            @error('utr_number') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        <div class="col-md-5">
+                            @php
+                                $utrValues = old('utr_numbers');
+                                if (!is_array($utrValues)) {
+                                    $utrValues = isset($editRecord) ? $editRecord->all_utr_numbers : [];
+                                }
+                                $utrValues = array_values(array_slice($utrValues, 0, 4));
+                                if (empty($utrValues)) {
+                                    $utrValues = [''];
+                                }
+                            @endphp
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label class="form-label small fw-bold text-dark mb-0">UTR Number(s) <span class="text-muted fw-normal">(Max 4)</span></label>
+                                <button type="button" id="btn_add_utr" class="btn btn-xs btn-outline-primary py-0 px-2 {{ count($utrValues) >= 4 ? 'd-none' : '' }}">
+                                    <i class="bx bx-plus"></i> Add Another UTR
+                                </button>
+                            </div>
+                            <div id="utr_fields_container" class="d-flex flex-column gap-1">
+                                @foreach($utrValues as $utrIdx => $utrVal)
+                                    <div class="input-group input-group-sm utr-input-row">
+                                        <span class="input-group-text bg-light text-muted fw-semibold utr-index-label" style="min-width: 44px;">#{{ $utrIdx + 1 }}</span>
+                                        <input type="text" name="utr_numbers[]" maxlength="100"
+                                            class="form-control @error('utr_numbers.' . $utrIdx) is-invalid @enderror"
+                                            placeholder="Enter UTR / UPI Transaction Ref..."
+                                            value="{{ $utrVal }}">
+                                        <button type="button" class="btn btn-outline-danger btn-remove-utr {{ count($utrValues) <= 1 ? 'd-none' : '' }}" title="Remove UTR">
+                                            <i class="bx bx-x"></i>
+                                        </button>
+                                    </div>
+                                @endforeach
+                            </div>
+                            @error('utr_numbers') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
+                            @error('utr_numbers.*') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                         </div>
 
                         <div class="col-md-3">
@@ -189,7 +215,7 @@
                             @error('bank_name') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
 
-                        <div class="col-md-3">
+                        <div class="col-md-2">
                             <label class="form-label small fw-bold text-dark mb-1" for="bank_account_no">Account No.</label>
                             <input type="text" name="bank_account_no" id="bank_account_no"
                                 class="form-control form-control-sm @error('bank_account_no') is-invalid @enderror"
@@ -198,7 +224,7 @@
                             @error('bank_account_no') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
 
-                        <div class="col-md-3">
+                        <div class="col-md-2">
                             <label class="form-label small fw-bold text-dark mb-1" for="bank_ifsc">IFSC Code</label>
                             <input type="text" name="bank_ifsc" id="bank_ifsc"
                                 class="form-control form-control-sm text-uppercase @error('bank_ifsc') is-invalid @enderror"
@@ -332,7 +358,18 @@
                             <td>{{ $row->company?->name ?? '-' }}</td>
                             <td class="text-muted">{{ $row->branch?->name ?? '-' }}</td>
                             <td class="text-end fw-bold text-success text-nowrap">₹{{ number_format($row->advance_amount, 2) }}</td>
-                            <td class="text-nowrap">{{ $row->utr_number ?: '-' }}</td>
+                            <td>
+                                @php $utrList = $row->all_utr_numbers; @endphp
+                                @if(!empty($utrList))
+                                    <div class="d-flex flex-wrap gap-1">
+                                        @foreach($utrList as $utrItem)
+                                            <span class="badge bg-label-info text-dark fw-semibold">{{ $utrItem }}</span>
+                                        @endforeach
+                                    </div>
+                                @else
+                                    -
+                                @endif
+                            </td>
                             <td class="text-muted">
                                 @if($row->bank_name || $row->bank_account_no || $row->bank_ifsc)
                                     <div class="fw-semibold text-dark">{{ $row->bank_name ?: '-' }}</div>
@@ -499,6 +536,38 @@ $(document).ready(function() {
             $('#bulty_id').val(null).trigger('change');
         }
     });
+
+    // Dynamic Multiple UTR Fields (Max 4)
+    function refreshUtrRows() {
+        var $rows = $('#utr_fields_container .utr-input-row');
+        $rows.each(function(index) {
+            $(this).find('.utr-index-label').text('#' + (index + 1));
+            $(this).find('.btn-remove-utr').toggleClass('d-none', $rows.length <= 1);
+        });
+        $('#btn_add_utr').toggleClass('d-none', $rows.length >= 4);
+    }
+
+    $('#btn_add_utr').on('click', function() {
+        var $container = $('#utr_fields_container');
+        var count = $container.find('.utr-input-row').length;
+        if (count >= 4) return;
+        var rowHtml =
+            '<div class="input-group input-group-sm utr-input-row">' +
+                '<span class="input-group-text bg-light text-muted fw-semibold utr-index-label" style="min-width: 44px;">#' + (count + 1) + '</span>' +
+                '<input type="text" name="utr_numbers[]" maxlength="100" class="form-control" placeholder="Enter UTR / UPI Transaction Ref...">' +
+                '<button type="button" class="btn btn-outline-danger btn-remove-utr" title="Remove UTR"><i class="bx bx-x"></i></button>' +
+            '</div>';
+        $container.append(rowHtml);
+        refreshUtrRows();
+    });
+
+    $(document).on('click', '.btn-remove-utr', function() {
+        if ($('#utr_fields_container .utr-input-row').length <= 1) return;
+        $(this).closest('.utr-input-row').remove();
+        refreshUtrRows();
+    });
+
+    refreshUtrRows();
 });
 </script>
 @endsection

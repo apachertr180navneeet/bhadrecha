@@ -63,18 +63,41 @@ class BiltyAdvanceDetailController extends Controller
         ));
     }
 
-    public function store(Request $request)
+    private function validateAdvanceRequest(Request $request): array
     {
         $validated = $request->validate([
             'bulty_id' => 'required|exists:bulties,id',
             'date' => 'required|date',
             'advance_amount' => 'required|numeric|min:0',
             'utr_number' => 'nullable|string|max:100',
+            'utr_numbers' => 'nullable|array|max:4',
+            'utr_numbers.*' => 'nullable|string|max:100',
             'bank_name' => 'nullable|string|max:150',
             'bank_account_no' => 'nullable|string|max:50',
             'bank_ifsc' => 'nullable|string|max:20',
             'remarks' => 'nullable|string|max:1000',
         ]);
+
+        $rawUtrs = $validated['utr_numbers'] ?? [];
+        if (empty($rawUtrs) && !empty($validated['utr_number'])) {
+            $rawUtrs = explode(',', (string) $validated['utr_number']);
+        }
+
+        $cleanUtrs = array_slice(
+            array_values(array_filter(array_map(fn ($v) => trim((string) $v), $rawUtrs), fn ($v) => $v !== '')),
+            0,
+            4
+        );
+
+        $validated['utr_numbers'] = !empty($cleanUtrs) ? $cleanUtrs : null;
+        $validated['utr_number'] = !empty($cleanUtrs) ? mb_substr(implode(', ', $cleanUtrs), 0, 100) : null;
+
+        return $validated;
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $this->validateAdvanceRequest($request);
 
         $bulty = Bulty::withoutGlobalScope('company')->findOrFail($request->bulty_id);
 
@@ -98,16 +121,7 @@ class BiltyAdvanceDetailController extends Controller
     {
         $record = BiltyAdvanceDetail::findOrFail($id);
 
-        $validated = $request->validate([
-            'bulty_id' => 'required|exists:bulties,id',
-            'date' => 'required|date',
-            'advance_amount' => 'required|numeric|min:0',
-            'utr_number' => 'nullable|string|max:100',
-            'bank_name' => 'nullable|string|max:150',
-            'bank_account_no' => 'nullable|string|max:50',
-            'bank_ifsc' => 'nullable|string|max:20',
-            'remarks' => 'nullable|string|max:1000',
-        ]);
+        $validated = $this->validateAdvanceRequest($request);
 
         $bulty = Bulty::withoutGlobalScope('company')->findOrFail($request->bulty_id);
 
@@ -210,7 +224,7 @@ class BiltyAdvanceDetailController extends Controller
                 $row->company?->name ?? '-',
                 $row->branch?->name ?? '-',
                 number_format($row->advance_amount, 2, '.', ''),
-                $row->utr_number ?? '',
+                implode(', ', $row->all_utr_numbers),
                 $row->bank_name ?? '',
                 $row->bank_account_no ?? '',
                 $row->bank_ifsc ?? '',
