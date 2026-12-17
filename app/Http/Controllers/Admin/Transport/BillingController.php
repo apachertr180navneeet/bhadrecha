@@ -456,6 +456,7 @@ class BillingController extends Controller
                     'rcm_payable' => $rcmPayable,
                 ]);
 
+                $linkedBultyIds = [];
                 foreach ($groupBulties as $bulty) {
                     // Auto-set qty_mt from sum of bultyItem weights
                     $itemWeight = $bulty->bultyItems ? $bulty->bultyItems->pluck('weight')->map(fn($w) => (float)$w)->sum() : 0;
@@ -470,13 +471,19 @@ class BillingController extends Controller
                         $bulty->update([
                             'toll_invoice_id' => $invoice->id,
                         ]);
+                        $linkedBultyIds[] = $bulty->id;
                     } else {
                         if ($bulty->bill_status !== 'unbilled') continue;
                         $bulty->update([
                             'bill_status' => 'billed',
                             'invoice_id' => $invoice->id,
                         ]);
+                        $linkedBultyIds[] = $bulty->id;
                     }
+                }
+
+                if (!empty($linkedBultyIds)) {
+                    $invoice->linkedBulties()->syncWithoutDetaching($linkedBultyIds);
                 }
 
                 return $invoice;
@@ -610,6 +617,10 @@ class BillingController extends Controller
                                       $qc->where('name', 'LIKE', "%{$search}%");
                                   });
                           });
+                  })
+                  ->orWhereHas('linkedBulties', function ($qb) use ($search) {
+                      $qb->withoutGlobalScope('company')
+                          ->where('lr_no', 'LIKE', "%{$search}%");
                   });
             });
         }
@@ -1378,6 +1389,7 @@ class BillingController extends Controller
                 ]);
             }
 
+            $invoice->linkedBulties()->detach();
             $invoice->delete();
         });
 

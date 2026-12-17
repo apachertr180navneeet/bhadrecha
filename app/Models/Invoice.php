@@ -159,6 +159,11 @@ class Invoice extends Model
         return $this->hasMany(Bulty::class, 'toll_invoice_id');
     }
 
+    public function linkedBulties()
+    {
+        return $this->belongsToMany(Bulty::class, 'invoice_bulties', 'invoice_id', 'bulty_id')->withTimestamps();
+    }
+
     public function tollDetails()
     {
         return $this->hasMany(TollInvoiceDetail::class, 'toll_invoice_id');
