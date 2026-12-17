@@ -117,6 +117,9 @@
 
 <table style="width: 100%; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 11px; background-color: #ffffff;">
     <tr>
+        <td colspan="10" style="border: 2px solid #000; text-align: center; font-weight: bold; font-size: 13px; padding: 4px; letter-spacing: 1px;">TAX INVOICE</td>
+    </tr>
+    <tr>
         <td colspan="5" style="border: 2px solid #000; border-right: none; font-weight: bold; padding: 4px;">GSTN: {{ $compGst }}</td>
         <td colspan="5" style="border: 2px solid #000; border-left: none; font-weight: bold; text-align: right; padding: 4px;">PAN: {{ $compPan }} <br/> {{ $compOwner }} {{ $compPh }}</td>
     </tr>

@@ -311,6 +311,7 @@
                     
                     <!-- NATHDWARA SHEET 1: SUMMARY -->
                     <div id="nathdwara-sheet-1" style="border: 2px solid #000; padding: 0; margin-bottom: 20px;">
+                        <div class="text-center py-1 fw-bold" style="border-bottom: 2px solid #000; font-size: 13px; letter-spacing: 1px;">TAX INVOICE</div>
                         <!-- Top header -->
                         <div class="d-flex justify-content-between p-2" style="border-bottom: 2px solid #000; font-weight: bold;">
                             <div>GSTN: <span id="nath-comp-gst"></span></div>

@@ -91,6 +91,7 @@
     
     <!-- SHEET 1: MAIN FREIGHT BILL -->
     <div id="freight-preview-sheet" style="border: 2px solid #000; padding: 0; box-sizing: border-box;">
+        <div class="text-center fw-bold" style="border-bottom: 2px solid #000; padding: 4px; font-size: 12px; letter-spacing: 1px;">TAX INVOICE</div>
         
         <!-- Header Top -->
         <div class="d-flex justify-content-between align-items-center" style="border-bottom: 2px solid #000; padding: 4px 8px; font-weight: bold; font-size: 10px;">
