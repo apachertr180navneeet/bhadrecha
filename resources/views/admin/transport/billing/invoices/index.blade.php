@@ -85,7 +85,7 @@
             <form method="GET" action="{{ route('admin.transport.invoices.index') }}" class="row g-2 align-items-end">
                 <div class="col-lg-3 col-md-4 col-sm-6">
                     <label class="form-label">Search</label>
-                    <input type="text" name="search" class="form-control form-control-sm" placeholder="Invoice No, Consignor, Consignee..." value="{{ request('search') }}">
+                    <input type="text" name="search" class="form-control form-control-sm" placeholder="Invoice No, LR No, Consignor, Consignee..." value="{{ request('search') }}">
                 </div>
                 <div class="col-lg-2 col-md-4 col-sm-6">
                     <label class="form-label">Type</label>

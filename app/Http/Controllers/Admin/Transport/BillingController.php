@@ -593,11 +593,23 @@ class BillingController extends Controller
                   ->orWhereHas('consignor', function ($qc) use ($search) {
                       $qc->where('name', 'LIKE', "%{$search}%");
                   })
-                  ->orWhereHas('freightBulties.consignee', function ($qc) use ($search) {
-                      $qc->where('name', 'LIKE', "%{$search}%");
+                  ->orWhereHas('freightBulties', function ($qb) use ($search) {
+                      $qb->withoutGlobalScope('company')
+                          ->where(function ($sub) use ($search) {
+                              $sub->where('lr_no', 'LIKE', "%{$search}%")
+                                  ->orWhereHas('consignee', function ($qc) use ($search) {
+                                      $qc->where('name', 'LIKE', "%{$search}%");
+                                  });
+                          });
                   })
-                  ->orWhereHas('tollBulties.consignee', function ($qc) use ($search) {
-                      $qc->where('name', 'LIKE', "%{$search}%");
+                  ->orWhereHas('tollBulties', function ($qb) use ($search) {
+                      $qb->withoutGlobalScope('company')
+                          ->where(function ($sub) use ($search) {
+                              $sub->where('lr_no', 'LIKE', "%{$search}%")
+                                  ->orWhereHas('consignee', function ($qc) use ($search) {
+                                      $qc->where('name', 'LIKE', "%{$search}%");
+                                  });
+                          });
                   });
             });
         }
@@ -670,8 +682,14 @@ class BillingController extends Controller
                   ->orWhereHas('consignor', function ($qc) use ($search) {
                       $qc->where('name', 'LIKE', "%{$search}%");
                   })
-                  ->orWhereHas('tollBulties.consignee', function ($qc) use ($search) {
-                      $qc->where('name', 'LIKE', "%{$search}%");
+                  ->orWhereHas('tollBulties', function ($qb) use ($search) {
+                      $qb->withoutGlobalScope('company')
+                          ->where(function ($sub) use ($search) {
+                              $sub->where('lr_no', 'LIKE', "%{$search}%")
+                                  ->orWhereHas('consignee', function ($qc) use ($search) {
+                                      $qc->where('name', 'LIKE', "%{$search}%");
+                                  });
+                          });
                   });
             });
         }
