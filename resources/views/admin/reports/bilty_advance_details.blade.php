@@ -273,12 +273,20 @@
                 <input type="date" max="9999-12-31" name="date_to" class="form-control form-control-sm" value="{{ request('date_to') }}">
             </div>
             <div class="col-md-2 col-sm-6">
-                <label class="form-label">LR Number</label>
-                <select name="bulty_id" class="form-select form-select-sm">
+                <label class="form-label" for="filter_bulty_id">LR Number</label>
+                @php
+                    $filterBultyId = request('bulty_id');
+                    $filterBultyObj = $filterBultyId
+                        ? \App\Models\Bulty::withoutGlobalScope('company')->with(['company:id,name', 'branch:id,name'])->find($filterBultyId)
+                        : null;
+                @endphp
+                <select name="bulty_id" id="filter_bulty_id" class="form-select form-select-sm no-select2">
                     <option value="">All LRs</option>
-                    @foreach($bulties as $b)
-                        <option value="{{ $b->id }}" {{ request('bulty_id') == $b->id ? 'selected' : '' }}>{{ $b->lr_no }}</option>
-                    @endforeach
+                    @if($filterBultyObj)
+                        <option value="{{ $filterBultyObj->id }}" selected>
+                            {{ $filterBultyObj->lr_no }} ({{ $filterBultyObj->company?->name ?? 'No Co.' }} - {{ $filterBultyObj->branch?->name ?? 'No Br.' }})
+                        </option>
+                    @endif
                 </select>
             </div>
             <div class="col-md-2 col-sm-6">
@@ -495,6 +503,40 @@ $(document).ready(function() {
                     return {
                         q: params.term || '',
                         branch_id: $('#lr_search_branch_filter').val() || 'all',
+                        page: params.page || 1
+                    };
+                },
+                processResults: function(data, params) {
+                    params.page = params.page || 1;
+                    return {
+                        results: data.results || [],
+                        pagination: {
+                            more: !!(data.pagination && data.pagination.more)
+                        }
+                    };
+                },
+                cache: true
+            },
+            minimumInputLength: 0,
+            templateResult: formatLrResult,
+            templateSelection: formatLrSelection
+        });
+
+        if ($('#filter_bulty_id').data('select2')) {
+            $('#filter_bulty_id').select2('destroy');
+        }
+        $('#filter_bulty_id').select2({
+            width: '100%',
+            allowClear: true,
+            placeholder: 'All LRs (Search LR...)',
+            ajax: {
+                url: searchLrUrl,
+                dataType: 'json',
+                delay: 250,
+                data: function(params) {
+                    return {
+                        q: params.term || '',
+                        branch_id: $('select[name="branch_id"]').val() || 'all',
                         page: params.page || 1
                     };
                 },
